@@ -412,3 +412,6 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .tpl input, .tpl textarea { width: 100%; box-sizing: border-box; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 14px; outline: 0; }
 .tpl input { font-weight: 800; }
 .tpl textarea { resize: vertical; }
+.kid-row { display: flex; gap: 8px; align-items: center; }
+.kid-row input { flex: 1; min-width: 0; }
+.kid-row .c-btn { flex: none; }

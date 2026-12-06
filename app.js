@@ -49,6 +49,9 @@
     no_orders: ["Hali buyurtma bermagansiz", "У вас пока нет заказов", "No orders yet"],
     profile: ["Profil", "Профиль", "Profile"], guest: ["Mehmon", "Гость", "Guest"], no_phone: ["Raqam tasdiqlanmagan", "Номер не подтверждён", "Phone not confirmed"],
     invite: ["Do‘stlarni taklif qiling", "Пригласите друзей", "Invite friends"], invite_sub: ["Panda Kids botini ulashing", "Поделитесь ботом Panda Kids", "Share the Panda Kids bot"],
+    kid_t: ["👶 Farzandim", "👶 Мой ребёнок", "👶 My child"], kid_l: ["Tug‘ilgan oyi va yili", "Месяц и год рождения", "Birth month and year"],
+    kid_h: ["6 oylik, 1 yosh, 2 yosh... bo‘lganda shu yoshga mos mahsulotlar haqida bir marta xabar beramiz.", "Когда ребёнку исполнится 6 мес, 1 год, 2 года... сообщим о подходящих товарах.", "At 6 months, 1 year, 2 years... we will tell you about suitable products."],
+    kid_saved: ["✅ Saqlandi", "✅ Сохранено", "✅ Saved"], kid_del: ["O‘chirish", "Удалить", "Remove"],
     my_info: ["👤 Ma’lumotlarim", "👤 Мои данные", "👤 My details"], my_addr: ["📍 Manzilim (yetkazib berish uchun)", "📍 Мой адрес (для доставки)", "📍 My address (for delivery)"],
     autofill: ["Bu ma’lumotlar buyurtma berishda avtomatik to‘ldiriladi.", "Эти данные подставятся при оформлении заказа.", "These details are filled in automatically at checkout."],
     pay_methods: ["💳 To‘lov usullari", "💳 Способы оплаты", "💳 Payment methods"], pay_val: ["Naqd · Kartaga o‘tkazma", "Наличные · Перевод на карту", "Cash · Card transfer"],
@@ -190,7 +193,16 @@
   const isFav = (id) => S.favs.includes(id);
 
   function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === "pk_cart") cartSync(); }
+  function cartSync() {
+    if (DEMO || !IN_TG) return;
+    clearTimeout(cartSync._t);
+    cartSync._t = setTimeout(() => {
+      const cur = JSON.stringify(S.cart || {});
+      if (localStorage.getItem("pk_cart_sent") === cur) return;
+      api({ action: "cart", items: S.cart || {} }).then(() => { try { localStorage.setItem("pk_cart_sent", cur); } catch (e) {} }).catch(() => {});
+    }, 2500);
+  }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
   function money(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " " + ["so‘m", "сум", "sum"][LI()]; }
   function imgUrl(u, w) {
@@ -258,7 +270,10 @@
       if (!data.ok) throw new Error(data.error || "katalog");
       save("pk_catalog", data); setCatalog(data); render();
       if (S.sheetId) openSheet(S.sheetId);
-      else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const pid = new URLSearchParams(location.search).get("p"); if (pid && byId(pid)) openSheet(pid); }
+      else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const pid = new URLSearchParams(location.search).get("p"); const qs = new URLSearchParams(location.search);
+        if (pid && byId(pid)) { openSheet(pid); if (qs.get("rev")) setTimeout(() => { const x = $("#rv-text"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 500); }
+        else if (qs.get("go") === "cart") go("cart");
+        else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); } }
     } catch (e) {
       if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = fetchCatalog; }
     }
@@ -784,6 +799,10 @@
       ${isAdmin() ? `<div class="sec"><div class="menu"><button class="mi" data-nav="admin"><span>${t("adm")}</span><span class="mv">›</span></button></div></div>` : ""}
       <button class="invite" data-invite><span class="gi">🎁</span><span><b>${t("invite")}</b><small>${t("invite_sub")}</small></span><span class="chev">›</span></button>
       ${settingsHtml()}
+      ${IN_TG ? `<div class="sec"><div class="sec-h"><h2>${t("kid_t")}</h2></div>
+        <div class="f"><label>${t("kid_l")}</label><div class="kid-row"><input type="month" id="kid-m" value="${esc(S.kid != null ? S.kid : (S.me && S.me.kid) || "")}" max="${new Date().toISOString().slice(0, 7)}">
+        <button class="c-btn" data-kid-save ${S.kidBusy ? "disabled" : ""}>${S.kidBusy ? "…" : t("save")}</button></div></div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${t("kid_h")}</div></div>` : ""}
       <div class="sec"><div class="sec-h"><h2>${t("my_info")}</h2></div>
         <div class="form" style="padding:0">
           <div class="f"><label>${t("name")}</label><input data-f="name" value="${esc(f.name)}" placeholder="${t("name")}" autocomplete="name"></div>
@@ -1276,6 +1295,13 @@
     if (d.seg) { S.form[d.seg] = d.v; haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
+    if (d.kidSave !== undefined) {
+      const v = ($("#kid-m") || {}).value || "";
+      S.kidBusy = true; render();
+      api({ action: "kid", month: v }).then((r) => { S.kid = r.month || ""; if (S.me) S.me.kid = S.kid; toast(t("kid_saved")); })
+        .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.kidBusy = false; if (S.view === "profile") render(); });
+      return;
+    }
     if (d.rvSend !== undefined) { S.rv.text = ($("#rv-text") || {}).value || ""; sendReview(); return; }
     // --- admin ---
     if (d.edNew !== undefined) { S.ed = newEd(d.edNew); go("edit"); return; }
@@ -1379,7 +1405,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 17;
+  const APP_V = 18;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
