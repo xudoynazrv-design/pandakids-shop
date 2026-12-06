@@ -1264,6 +1264,11 @@
     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
+  // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
+  const APP_V = 16;
+  fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
+    if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) location.replace(location.pathname + "?r=" + v.v + location.hash);
+  }).catch(() => {});
   applyTheme();
   app.innerHTML = `<div class="empty"><div class="big">🐼</div>${t("loading")}</div>`;
   fetchCatalog();
