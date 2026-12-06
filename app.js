@@ -48,6 +48,7 @@
       id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa"),
       price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, image: imgUrl(p.image),
       description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
+      video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
     })).filter((p) => p.id && p.name);
     // Bo'limlar: jadvaldagi hammasi (tartib bo'yicha) + jadvalda yo'q mahsulot bo'limlari
     const seen = [];
@@ -99,7 +100,7 @@
     if (!p.available) badge = `<span class="badge soon">Tez kunda</span>`;
     else if (p.old_price > p.price && p.price > 0) badge = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
     const inner = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))">` : `<span class="emo">${emo(p.category)}</span>`;
-    return `<div class="pic">${inner}${badge}</div>`;
+    return `<div class="pic">${inner}${badge}${p.video ? `<span class="vbadge">▶ Video</span>` : ""}</div>`;
   }
   function priceHtml(p) {
     if (!(p.price > 0)) return `<div class="price" style="color:var(--muted);font-size:14px">—</div>`;
@@ -329,7 +330,7 @@
     const p = byId(id); if (!p) return;
     S.sheetId = id;
     const el = $("#sheet");
-    el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${pic(p)}<div class="body"><h3>${esc(p.name)}</h3>${priceHtml(p)}<div class="desc">${esc(p.description || p.category)}</div>${buyBlock(p)}</div></div>`;
+    el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${pic(p)}<div class="body"><h3>${esc(p.name)}</h3>${priceHtml(p)}<div class="desc">${esc(p.description || p.category)}</div>${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>To‘liq video obzorni ko‘ring</b><small>Instagram'da ochiladi</small></span></a>` : ""}${buyBlock(p)}</div></div>`;
     el.classList.remove("hidden");
     if (IN_TG) tg.BackButton.show();
   }
