@@ -103,6 +103,21 @@
     h_banner: ["Rasm eni bo‘yidan ~2,3 barobar uzun bo‘lsin (masalan 1200×520). Rasm bo‘lmasa, rangli fon chiqadi.", "Ширина изображения ~2,3× высоты (напр. 1200×520). Без фото — цветной фон.", "Image ~2.3× wider than tall (e.g. 1200×520). Without image — a colored background."],
     main_img: ["★ Asosiy", "★ Главное", "★ Main"],
     share_text: ["Panda Kids — bolalar uchun hamma narsa bir joyda 🐼", "Panda Kids — всё для детей в одном месте 🐼", "Panda Kids — everything for kids in one place 🐼"],
+    share: ["📤 Ulashish", "📤 Поделиться", "📤 Share"], share_p: ["Mana bu mahsulotga qarang 👇", "Посмотри этот товар 👇", "Check this out 👇"],
+    ask: ["💬 Savol berish", "💬 Задать вопрос", "💬 Ask a question"], ask_ph: ["Masalan: boshqa rangi bormi? Necha yoshgacha?", "Например: есть другой цвет? До какого возраста?", "E.g.: other colors? Up to what age?"],
+    ask_ok: ["Savolingiz yuborildi ✅ Javob botga keladi", "Вопрос отправлен ✅ Ответ придёт в бот", "Question sent ✅ The answer will come to the bot"], cancel: ["Bekor qilish", "Отмена", "Cancel"],
+    left_n: ["Faqat {n} ta qoldi", "Осталось {n} шт.", "Only {n} left"], max_stock: ["Omborda bundan ko‘p yo‘q", "Больше нет в наличии", "No more in stock"],
+    s_def: ["Tavsiya", "Рекомендуемые", "Recommended"], s_cheap: ["Arzonroq", "Дешевле", "Cheapest"], s_exp: ["Qimmatroq", "Дороже", "Most expensive"], s_new: ["Yangilari", "Новые", "Newest"],
+    f_sale: ["🔥 Chegirma", "🔥 Скидки", "🔥 On sale"], f_any: ["Har qanday narx", "Любая цена", "Any price"],
+    recent: ["👀 Siz ko‘rganlar", "👀 Вы смотрели", "👀 Recently viewed"],
+    rcpt_send: ["📸 To‘lov chekini yuborish", "📸 Отправить чек об оплате", "📸 Send payment receipt"], rcpt_again: ["📸 Chek yuborilgan ✅ · qayta yuborish", "📸 Чек отправлен ✅ · ещё раз", "📸 Receipt sent ✅ · resend"],
+    rcpt_ok: ["Chek yuborildi ✅ Tekshirib tasdiqlaymiz", "Чек отправлен ✅ Проверим и подтвердим", "Receipt sent ✅ We'll confirm it soon"], rcpt_busy: ["Chek yuborilmoqda...", "Отправка чека...", "Sending receipt..."],
+    f_stock: ["Omborda nechta bor (ixtiyoriy)"], h_stock: ["Son yozsangiz: har sotuvda o‘zi kamayadi, 0 bo‘lsa «Tugadi» bo‘ladi, 2 tadan kam qolsa guruhga eslatma keladi, mijozga «Faqat N ta qoldi» ko‘rinadi. Buyurtma bekor qilinsa, soni qaytadi. Bo‘sh qoldirsangiz — son hisoblanmaydi."],
+    adm_clients: ["👥 Mijozlar bazasi"], adm_tpl: ["⚡ Tez javoblar"], rep_day: ["Bugun"], rep_week: ["7 kun"], rep_month: ["Shu oy"],
+    cl_orders: ["ta buyurtma"], cl_paid: ["to‘langan"], cl_total: ["mijoz xarid qilgan"], cl_repeat: ["qayta xarid qilgan"], cl_users: ["botdagi foydalanuvchi"], cl_search: ["Ism, telefon yoki @username..."],
+    tpl_hint: ["Mijoz botga yozganda yoki mahsulot haqida savol berganda, admin guruhida shu tugmalar chiqadi — bosilsa javob mijozga darhol boradi. {karta} o‘rniga karta raqami, {telefon} o‘rniga telefon qo‘yiladi."],
+    tpl_name: ["Tugma nomi (qisqa)"], tpl_text: ["Javob matni"], tpl_add: ["➕ Shablon qo‘shish"],
+    rep_auto2: ["Avtomatik: kunlik — har kuni 22:00 da, haftalik — har dushanba 09:00 da, oylik — har oyning 1-kuni 09:00 da admin guruhiga o‘zi keladi."],
     notify_me: ["🔔 Kelganda xabar bering", "🔔 Сообщить о поступлении", "🔔 Notify me"], notify_on: ["✅ Kelganda xabar beramiz", "✅ Сообщим о поступлении", "✅ We'll notify you"],
     notify_short: ["🔔 Kelganda ayting", "🔔 Сообщить", "🔔 Notify me"], notify_sub: ["Mahsulot qaytsa, botda xabar keladi. Bekor qilish uchun yana bosing.", "Когда товар появится, бот напишет вам. Нажмите ещё раз, чтобы отменить.", "The bot will message you when it's back. Tap again to cancel."],
     notify_ok: ["Kelganda xabar beramiz 🔔", "Сообщим, когда появится 🔔", "We'll let you know 🔔"], notify_off: ["Bekor qilindi", "Отменено", "Cancelled"],
@@ -161,7 +176,7 @@
     products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
     sending: false, orderNo: "", sheetId: null, me: null, meLoading: false, meError: "",
-    lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false, waits: [], promo: { code: "", input: "" }, X: {}, pe: null,
+    lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false, waits: [], promo: { code: "", input: "" }, X: {}, pe: null, sort: "", fsale: false, fprice: "", recent: load("pk_recent", []), ask: null, rp: "day",
   };
   if (!LANGS.some((l) => l[0] === S.lang)) S.lang = "uz"; // yangi kirgan odamga doim o'zbekcha
   const LI = () => Math.max(0, LANGS.findIndex((l) => l[0] === S.lang));
@@ -218,6 +233,7 @@
         description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
         video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
         isNew: !!p.isNew, ages: Array.isArray(p.ages) ? p.ages.map(String) : [],
+        stock: p.stock == null || p.stock === "" ? null : Number(p.stock) || 0,
       };
     }).filter((p) => p.id && p.name);
     const cats = [];
@@ -252,6 +268,8 @@
   const count = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
   const total = () => Object.entries(S.cart).reduce((s, [id, q]) => s + (byId(id) ? byId(id).price * q : 0), 0);
   function setQty(id, q) {
+    const sp = byId(id);
+    if (sp && sp.stock != null && q > sp.stock) { q = sp.stock; toast(t("max_stock")); }
     if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(q, 99);
     save("pk_cart", S.cart); haptic(); render();
     if (S.sheetId) openSheet(S.sheetId, true);
@@ -270,7 +288,8 @@
     if (!p.available) b = `<span class="badge soon">${t("soon")}</span>`;
     else if (p.old_price > p.price && p.price > 0) b = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
     else if (p.isNew) b = `<span class="badge new">🆕 ${t("b_new")}</span>`;
-    return b + (p.video ? `<span class="vbadge">${t("video")}</span>` : "");
+    const left = p.available && p.stock != null && p.stock > 0 && p.stock <= 5 ? `<span class="badge left">${t("left_n").replace("{n}", p.stock)}</span>` : "";
+    return b + left + (p.video ? `<span class="vbadge">${t("video")}</span>` : "");
   }
   const fallback = (p) => `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))"`;
   function pic(p) {
@@ -366,8 +385,8 @@
   function viewHome() {
     const q = S.q.trim().toLowerCase();
     if (q) {
-      const list = S.products.filter((p) => [p.name, tx(p.name), p.category, tx(p.category), p.description, tx(p.description)].join(" ").toLowerCase().includes(q));
-      return heroHtml() + `<div class="sec"><div class="sec-h"><h2>${t("results")}</h2><span>${list.length} ${t("pcs")}</span></div>
+      const list = filt(S.products.filter((p) => [p.name, tx(p.name), p.category, tx(p.category), p.description, tx(p.description)].join(" ").toLowerCase().includes(q)));
+      return heroHtml() + `<div class="sec"><div class="sec-h"><h2>${t("results")}</h2><span>${list.length} ${t("pcs")}</span></div>${sortBar()}
         ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">🔍</div>${t("nothing")}${adminBtns()}</div>`}</div>`;
     }
     const sale = S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0);
@@ -377,12 +396,33 @@
     return heroHtml() + bannerHtml() +
       (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
       `<div class="cats">${tops().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
+      (recentList().length ? `<div class="sec"><div class="sec-h"><h2>${t("recent")}</h2></div><div class="row">${recentList().map(card).join("")}</div></div>` : "") +
       (sale.length ? `<div class="sec"><div class="sec-h"><h2>${t("sale")}</h2><span>${sale.length} ${t("pcs")}</span></div><div class="row">${sale.map(card).join("")}</div></div>` : "") +
       (fresh.length ? `<div class="sec"><div class="sec-h"><h2>${t("new_arr")}</h2><span>${fresh.length} ${t("pcs")}</span></div><div class="row">${fresh.map(card).join("")}</div></div>` : "") +
       (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
       (ages.length ? `<div class="sec"><div class="sec-h"><h2>${t("by_age")}</h2></div><div class="ages">${ages.map((a) => `<button class="age-b" data-age-go="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>` : "") +
       `<div class="sec"><div class="sec-h"><h2>📂 ${t("sections")}</h2><button class="link" data-go="cats">${t("all")} ›</button></div><div class="tiles">${tops().map(catTile).join("")}</div></div>` +
       `<div class="sec"><div class="sec-h"><h2>${t("for_you")}</h2></div><div class="grid" id="feed">${feedCards(0, S.feedN)}</div><div id="more" class="more">🐼</div></div>`;
+  }
+  function recentList() { return S.recent.map(byId).filter(Boolean).slice(0, 10); }
+  const PRICES = [["", 0, Infinity], ["a", 0, 200000], ["b", 200000, 500000], ["c", 500000, 1000000], ["d", 1000000, Infinity]];
+  const priceL = (k) => ({ a: "≤ 200 ming", b: "200–500 ming", c: "500 ming–1 mln", d: "1 mln +" }[k] || t("f_any"));
+  function filt(list) {
+    let a = list.slice();
+    if (S.fsale) a = a.filter((p) => p.old_price > p.price && p.price > 0);
+    const pr = PRICES.find((x) => x[0] === S.fprice);
+    if (pr && pr[0]) a = a.filter((p) => p.price >= pr[1] && p.price < pr[2]);
+    const av = (p) => (p.available ? 0 : 1);
+    if (S.sort === "cheap") a.sort((x, y) => av(x) - av(y) || (x.price || 1e12) - (y.price || 1e12));
+    else if (S.sort === "exp") a.sort((x, y) => av(x) - av(y) || y.price - x.price);
+    else if (S.sort === "new") a.sort((x, y) => av(x) - av(y) || (y.isNew ? 1 : 0) - (x.isNew ? 1 : 0));
+    else a.sort((x, y) => av(x) - av(y));
+    return a;
+  }
+  function sortBar() {
+    return `<div class="sortbar"><select id="sort-sel">${[["", "s_def"], ["cheap", "s_cheap"], ["exp", "s_exp"], ["new", "s_new"]].map(([v, k]) => `<option value="${v}" ${S.sort === v ? "selected" : ""}>↕ ${t(k)}</option>`).join("")}</select>
+      <select id="price-sel">${PRICES.map((x) => `<option value="${x[0]}" ${S.fprice === x[0] ? "selected" : ""}>💰 ${priceL(x[0])}</option>`).join("")}</select>
+      <button class="chip sm ${S.fsale ? "on" : ""}" data-fsale>${t("f_sale")}</button></div>`;
   }
   function adminBar() {
     return `<div class="adm-bar"><b>${t("adm")}</b><div class="c-btns">
@@ -402,20 +442,21 @@
     if (S.sub) list = list.filter((p) => norm(p.category) === norm(S.sub));
     const ages = AGES.filter((a) => list.some((p) => p.ages.includes(a)));
     if (S.age && ages.includes(S.age)) list = list.filter((p) => p.ages.includes(S.age));
+    list = filt(list);
     const target = S.sub || c.name;
     return header(emo(c.name) + " " + esc(tx(c.name)), `<span class="muted">${list.length} ${t("pcs")}</span>`) +
       (subs.length ? `<div class="cats subs"><button class="chip ${!S.sub ? "on" : ""}" data-sub="">${t("all")}</button>${subs.map((s) => `<button class="chip ${norm(S.sub) === norm(s.name) ? "on" : ""}" data-sub="${esc(s.name)}">${emo(s.name)} ${esc(tx(s.name))}</button>`).join("")}</div>` : "") +
       (ages.length ? `<div class="cats subs">${["", ...ages].map((a) => `<button class="chip sm ${S.age === a ? "on" : ""}" data-age="${esc(a)}">${a ? "👶 " + esc(ageL(a)) : "👶 " + t("all")}</button>`).join("")}</div>` : "") +
       (isAdmin() ? `<div class="adm-bar"><div class="c-btns"><button class="c-btn" data-ed-new="${esc(target)}">${t("adm_add")}</button>
         <button class="c-btn" data-ce-edit="${esc(target)}">${t("adm_cat_edit")}</button>${!c.parent && !S.sub ? `<button class="c-btn" data-ce-new="${esc(c.name)}">${t("adm_sub_add")}</button>` : ""}</div></div>` : "") +
-      `<div class="sec" style="padding-top:12px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>`
+      `<div class="sec" style="padding-top:8px">${sortBar()}${list.length ? `<div class="grid">${list.map(card).join("")}</div>`
         : `<div class="empty"><div class="big">${emo(target)}</div>${t("soon_cat")}${adminBtns()}</div>`}</div>`;
   }
 
   function viewAge() {
-    const list = S.products.filter((p) => p.ages.includes(S.age));
+    const list = filt(S.products.filter((p) => p.ages.includes(S.age)));
     return header("👶 " + esc(ageL(S.age))) + `<div class="cats subs">${AGES.map((a) => `<button class="chip ${S.age === a ? "on" : ""}" data-age="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div>
-      <div class="sec" style="padding-top:12px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">👶</div>${t("nothing")}</div>`}</div>`;
+      <div class="sec" style="padding-top:8px">${sortBar()}${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">👶</div>${t("nothing")}</div>`}</div>`;
   }
   function viewFavs() {
     const list = S.favs.map(byId).filter(Boolean);
@@ -492,6 +533,8 @@
         ${tile('data-go="admbanners"', "🖼", t("adm_banners").replace(/^\S+\s/, ""), S.banners.length + " " + t("pcs"))}
         ${tile('data-adm="settings"', "⚙️", t("adm_settings").replace(/^\S+\s/, ""))}
         ${tile('data-go="admreport"', "📊", t("adm_report").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admclients"', "👥", t("adm_clients").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admtpl"', "⚡", t("adm_tpl").replace(/^\S+\s/, ""))}
         ${tile('data-go="admpromos"', "🎟", t("adm_promos").replace(/^\S+\s/, ""))}
         ${tile('data-go="admref"', "🤝", t("adm_ref").replace(/^\S+\s/, ""))}
         ${tile('data-go="admbts"', "🚚", t("adm_bts").replace(/^\S+\s/, ""))}
@@ -508,7 +551,7 @@
       ${list.map((p) => `<div class="ap-row">
         <div class="ap-pic" data-open="${esc(p.id)}">${p.image ? `<img src="${esc(imgUrl(p.images[0], 200))}" alt="">` : emo(p.category)}</div>
         <div class="ap-mid" data-open="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.price > 0 ? money(p.price) : "—"}</small>
-          <small>${p.available ? "✅" : "❌"}${p.popular ? " ⭐" : ""}${p.isNew ? " 🆕" : ""}${p.video ? " 🎬" : ""} · 🖼 ${p.images.length}${S.X.waits && S.X.waits.counts && S.X.waits.counts[p.id] ? ` · 🔔 ${S.X.waits.counts[p.id]} ${t("waiting_n")}` : ""}</small></div>
+          <small>${p.available ? "✅" : "❌"}${p.popular ? " ⭐" : ""}${p.isNew ? " 🆕" : ""}${p.video ? " 🎬" : ""} · 🖼 ${p.images.length}${p.stock != null ? ` · 📦 ${p.stock} ta` : ""}${S.X.waits && S.X.waits.counts && S.X.waits.counts[p.id] ? ` · 🔔 ${S.X.waits.counts[p.id]} ${t("waiting_n")}` : ""}</small></div>
         <div class="ap-btns"><button class="c-btn" data-ed="${esc(p.id)}">✏️</button>
           <button class="c-btn ${p.available ? "" : "red"}" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? "❌" : "✅"}</button></div>
       </div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
@@ -546,6 +589,12 @@
     ["🤝 Do‘st taklifi (referal)", "Har mijozda shaxsiy havola bor (Profil → «Do‘stni taklif qiling»). Do‘sti shu havola orqali kelib birinchi xaridini qilsa — do‘stga chegirma o‘zi qo‘llanadi. Siz buyurtmani «To‘landi» qilganingizda taklif qilganga bonus promokod bot orqali o‘zi boradi.\nSummalar: «Do‘kon sozlamalari» → ref_ qatorlari. «Admin» → «Do‘st taklifi»da kim ko‘p taklif qilgani ko‘rinadi."],
     ["🚚 BTS narxlari", "«Admin» → «BTS narxlari»: har viloyat uchun taxminiy narx va muddatni yozing (bts.uz kalkulyatori yoki 1230). Mijoz savatda viloyatni tanlaydi va taxminiy narxni ko‘radi. Bo‘sh qolsa, faqat izoh chiqadi."],
     ["📊 Kunlik hisobot", "Har kuni 22:00 da admin guruhiga o‘zi keladi: yangi foydalanuvchilar, kanal/guruh a’zolari, buyurtmalar, HAQIQIY sotuv (to‘langanlar), promokodlar, kutish ro‘yxati. Istalgan payt «Admin» → «Kunlik hisobot»da ko‘rasiz.\nMuhim: sotuv aniq chiqishi uchun to‘lov kelganda buyurtmani albatta «To‘landi» qiling."],
+    ["📸 To‘lov cheki", "Kartaga to‘lagan mijoz «Buyurtmalarim»da «📸 To‘lov chekini yuborish»ni bosib chek rasmini yuboradi. Chek admin guruhiga «✅ To‘landi» va «❌ Chek noto‘g‘ri» tugmalari bilan keladi. Pul kelganini tekshirib «✅ To‘landi» bosing — buyurtma to‘langan bo‘ladi, mijozga xabar boradi, hisobotda sotuv bo‘lib chiqadi."],
+    ["💬 Mahsulot haqida savol", "Mijoz mahsulot ichidagi «💬 Savol berish»ni bosib yozadi. Savol mahsulot nomi bilan admin guruhiga keladi. Javob: shu xabarga «Reply» qilib yozing yoki pastdagi tayyor javob tugmasini bosing."],
+    ["⚡ Tez javoblar", "«Admin» → «Tez javoblar»: tayyor javob matnlari (Bor, Tugagan, Karta...). Mijoz yozganda admin guruhida shu tugmalar chiqadi — bitta bosish bilan javob ketadi. {karta} — karta raqami o‘rniga qo‘yiladi."],
+    ["📦 Ombordagi son", "Mahsulot formasida «Omborda nechta bor» ga son yozing. Har buyurtmada o‘zi kamayadi, 0 bo‘lsa «Tugadi» bo‘ladi, 2 tadan kam qolsa guruhga eslatma keladi. Buyurtma bekor qilinsa, soni qaytadi. Yangi tovar kelsa — sonini yangilang (kutganlarga xabar o‘zi boradi)."],
+    ["👥 Mijozlar bazasi", "«Admin» → «Mijozlar bazasi»: kim necha marta va qanchaga xarid qilgan, oxirgi xarid sanasi. Eng yaxshi mijozlar tepada. 📞 — qo‘ng‘iroq, ✍️ — Telegram'da yozish."],
+    ["📤 Ulashish", "Mijoz mahsulotdagi «📤 Ulashish» bilan do‘stiga yuboradi. Do‘sti havolani bossa — bot o‘sha mahsulotni ochib beradi. Bu havola ham do‘st taklifi (referal) sifatida hisoblanadi."],
     ["🤖 Bot guruhda", "Guruhda kimdir «narxi qancha», «bormi» desa, bot o‘zi javob berib botga yo‘naltiradi. Buning uchun bot guruhda ADMIN bo‘lishi kerak."],
   ];
   function viewAdmGuide() {
@@ -677,7 +726,7 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref"];
+    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl"];
     const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && (S.view === "help" || S.view === "ref")) || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
@@ -698,6 +747,7 @@
       ${o.trek ? `<div class="trek">${t("trek_l")}: <b>${esc(o.trek)}</b></div>` : ""}
       ${o.discount ? `<div class="muted">${t("discount")}: −${money(o.discount)}</div>` : ""}
       <div class="o-tot">${money(o.total)}</div>
+      ${/kart/i.test(o.payment || "") && ["Yangi", "Qabul qilindi"].includes(o.status) ? `<label class="c-btn rcpt ${o.chek ? "done" : ""}">${S.rcptBusy === o.no ? t("rcpt_busy") : o.chek ? t("rcpt_again") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(o.no)}" hidden></label>` : ""}
       <button class="c-btn" style="margin-top:8px;width:100%" data-repeat="${esc(o.no)}">${t("repeat")}</button></div>`).join("");
   }
   function repeatOrder(no) {
@@ -767,9 +817,9 @@
     </div>`;
   }
   // ---------- Admin: promokod, hisobot, BTS, referal ----------
-  async function loadX(key, op, quiet) {
+  async function loadX(key, op, quiet, extra) {
     if (!quiet) { S.X[key] = { loading: true }; render(); }
-    try { S.X[key] = await api({ action: "admin", op: op }); } catch (e) { S.X[key] = { err: e.message || "Error" }; }
+    try { S.X[key] = await api(Object.assign({ action: "admin", op: op }, extra || {})); } catch (e) { S.X[key] = { err: e.message || "Error" }; }
     if (key === "bts" && S.X.bts.list) S.X.bts.ed = S.X.bts.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, S.X.bts.list.find((x) => x.r === r) || {}));
     render();
   }
@@ -804,11 +854,33 @@
       <div class="hint">${t("h_promo")}</div></div>`;
   }
   function viewAdmReport() {
-    const head = header(t("adm_report"), `<button class="link" data-xreload="report">${t("refresh")}</button>`);
+    const head = header(t("adm_report"), `<button class="link" data-xreload="report">${t("refresh")}</button>`) +
+      `<div class="seg3" style="margin:0 16px 10px">${["day", "week", "month"].map((k) => `<button class="${S.rp === k ? "on" : ""}" data-rp="${k}">${t("rep_" + k)}</button>`).join("")}</div>`;
     const w = xState("report", head); if (w) return w;
     return head + `<div class="sec" style="padding-top:4px"><div class="report">${S.X.report.text.replace(/\n/g, "<br>")}</div>
       <button class="add" style="margin-top:12px" data-rep-send ${S.saving ? "disabled" : ""}>${S.saving ? t("sending") : t("rep_send")}</button>
-      <div class="hint">${t("rep_auto")}</div></div>`;
+      <div class="hint">${t("rep_auto2")}</div></div>`;
+  }
+  function viewAdmClients() {
+    const head = header(t("adm_clients"), `<button class="link" data-xreload="clients">${t("refresh")}</button>`);
+    const w = xState("clients", head); if (w) return w;
+    const c = S.X.clients, q = (S.cq || "").trim().toLowerCase();
+    const list = c.list.filter((x) => !q || [x.name, x.phone, x.username].join(" ").toLowerCase().includes(q));
+    return head + `<div class="sec" style="padding-top:4px">
+      <div class="stats"><div><b>${c.total}</b><span>${t("cl_total")}</span></div><div><b>${c.repeat}</b><span>${t("cl_repeat")}</span></div><div><b>${c.users}</b><span>${t("cl_users")}</span></div></div>
+      <div class="f"><input id="cq" value="${esc(S.cq || "")}" placeholder="${esc(t("cl_search"))}" autocomplete="off"></div>
+      ${list.map((x, i) => `<div class="ap-row"><div class="ap-pic">${i < 3 && !q ? ["🥇", "🥈", "🥉"][i] : "👤"}</div><div class="ap-mid"><b>${esc(x.name || "—")}</b>
+        <small>${x.n} ${t("cl_orders")} · ${t("cl_paid")} ${money(x.paid)}${x.last ? " · " + esc(x.last) : ""}</small></div>
+        <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : ""}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
+  }
+  function viewAdmTpl() {
+    const head = header(t("adm_tpl"));
+    const w = xState("tpl", head); if (w) return w;
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("tpl_hint")}</div>
+      ${S.X.tpl.list.map((x, i) => `<div class="tpl"><div class="tpl-h"><input data-tpl="${i}" data-k="nomi" value="${esc(x.nomi)}" placeholder="${esc(t("tpl_name"))}" maxlength="30">
+        <button class="c-btn red" data-tpl-del="${i}">🗑</button></div><textarea data-tpl="${i}" data-k="matn" rows="3" placeholder="${esc(t("tpl_text"))}">${esc(x.matn)}</textarea></div>`).join("")}
+      ${S.X.tpl.list.length < 12 ? `<button class="c-btn" data-tpl-add style="margin-bottom:10px">${t("tpl_add")}</button>` : ""}
+      <button class="add big-btn" data-tpl-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button></div>`;
   }
   function viewAdmBts() {
     const head = header(t("adm_bts"));
@@ -850,8 +922,8 @@
   }
 
   // ---------- Admin: mahsulot formasi ----------
-  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [] }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [] }; }
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "" }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
@@ -867,6 +939,7 @@
       <div class="f" id="e-nomi"><label>${t("f_name")}</label><input data-e="nomi" value="${esc(e.nomi)}"></div>
       <div class="f"><label>${t("f_cat")}</label><select data-e="kategoriya">${catOptions(e.kategoriya)}</select></div>
       <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"><div class="hint">${t("h_price")}</div></div>
+      <div class="f"><label>${t("f_stock")}</label><input data-e="soni" value="${esc(e.soni == null ? "" : e.soni)}" inputmode="numeric" placeholder="—"><div class="hint">${t("h_stock")}</div></div>
       <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"><div class="hint">${t("h_old")}</div></div>
       <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="4">${esc(e.tavsif)}</textarea><div class="hint">${t("h_desc")}</div></div>
       <div class="f"><label>${t("f_video")}</label><input data-e="video" value="${esc(e.video)}" placeholder="https://www.instagram.com/reel/..."><div class="hint">${t("h_video")}</div></div>
@@ -940,7 +1013,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -1002,8 +1075,9 @@
     if (v === "admorders" && !(S.ao && S.ao.list)) loadAdm("orders");
     if (v === "ref") loadMe(true);
     if (v === "checkout" && S.promo.ok && S.promo.sub !== total()) { S.promo.input = S.promo.code; S.promo.ok = false; applyPromo(); }
-    const XL = { admpromos: ["promos", "promo_list"], admreport: ["report", "report"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"] };
+    const XL = { admpromos: ["promos", "promo_list"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"], admclients: ["clients", "clients"], admtpl: ["tpl", "tpl_get"] };
     if (XL[v]) loadX(XL[v][0], XL[v][1]);
+    if (v === "admreport") loadX("report", "report", false, { period: S.rp });
     if (v === "admprods") loadX("waits", "waits", true);
   }
   function openCat(name) {
@@ -1036,7 +1110,7 @@
   }
   function openSheet(id, keepScroll) {
     const p = byId(id); if (!p) return;
-    if (S.sheetId !== id) S.rv = { stars: 0, text: "", busy: false };
+    if (S.sheetId !== id) { S.rv = { stars: 0, text: "", busy: false }; S.recent = [id].concat(S.recent.filter((x) => x !== id)).slice(0, 12); save("pk_recent", S.recent); }
     S.sheetId = id;
     const el = $("#sheet");
     const inner = el.querySelector(".sheet-in");
@@ -1046,6 +1120,9 @@
       <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}<div class="desc">${esc(desc)}</div>
       ${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>${t("video_btn")}</b><small>${t("video_sub")}</small></span></a>` : ""}
       ${buyBlock(p, true)}
+      <div class="c-btns sh-btns"><button class="c-btn" data-share="${esc(p.id)}">${t("share")}</button><button class="c-btn" data-ask="${esc(p.id)}">${t("ask")}</button></div>
+      ${S.ask && S.ask.id === p.id ? `<div class="ask-box"><textarea id="ask-text" rows="3" maxlength="500" placeholder="${esc(t("ask_ph"))}">${esc(S.ask.text)}</textarea>
+        <div class="c-btns"><button class="add" data-ask-send ${S.ask.busy ? "disabled" : ""}>${S.ask.busy ? t("sending") : t("send")}</button><button class="c-btn" data-ask-x>${t("cancel")}</button></div></div>` : ""}
       ${isAdmin() ? `<div class="adm-bar" style="margin:14px 0 0"><b>${t("adm")}</b><div class="c-btns">
         <button class="c-btn" data-ed="${esc(p.id)}">${t("adm_edit")}</button>
         <button class="c-btn" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? t("adm_sold") : t("adm_back")}</button>
@@ -1150,13 +1227,36 @@
     if (d.promoApply !== undefined) { applyPromo(); return; }
     if (d.promoRm !== undefined) { S.promo = { code: "", input: "" }; render(); return; }
     if (d.repeat) { repeatOrder(d.repeat); return; }
-    if (d.xreload) { const m = { promos: "promo_list", report: "report" }; loadX(d.xreload, m[d.xreload]); return; }
+    if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
+    if (d.rp) { S.rp = d.rp; loadX("report", "report", false, { period: S.rp }); return; }
+    if (d.fsale !== undefined) { S.fsale = !S.fsale; haptic(); render(); return; }
+    if (d.share) {
+      const p = byId(d.share); if (!p) return;
+      const uid = IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : "";
+      const link = "https://t.me/" + BOT + "?start=p_" + p.id + (uid ? "_r" + uid : "");
+      openLink("https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(t("share_p") + "\n🛍 " + tx(p.name) + (p.price ? " — " + money(p.price) : "")));
+      return;
+    }
+    if (d.ask) { if (!IN_TG) { toast(t("open_in_tg")); return; } S.ask = { id: d.ask, text: "", busy: false }; openSheet(d.ask, true); setTimeout(() => { const a = $("#ask-text"); if (a) a.focus(); }, 50); return; }
+    if (d.askX !== undefined) { const id = S.ask && S.ask.id; S.ask = null; if (id) openSheet(id, true); return; }
+    if (d.askSend !== undefined) {
+      const a = S.ask; if (!a) return;
+      a.text = ($("#ask-text") || {}).value || a.text;
+      if (a.text.trim().length < 2) { toast(t("ask_ph")); return; }
+      a.busy = true; openSheet(a.id, true);
+      api({ action: "ask", id: a.id, text: a.text.trim() }).then(() => { S.ask = null; toast(t("ask_ok")); haptic("medium"); openSheet(a.id, true); })
+        .catch((er) => { a.busy = false; openSheet(a.id, true); toast(er.message || t("send_fail")); });
+      return;
+    }
+    if (d.tplAdd !== undefined) { S.X.tpl.list.push({ nomi: "", matn: "" }); render(); return; }
+    if (d.tplDel !== undefined) { S.X.tpl.list.splice(Number(d.tplDel), 1); render(); return; }
+    if (d.tplSave !== undefined) { adminCall({ op: "tpl_save", list: S.X.tpl.list }, t("saved"), () => loadX("tpl", "tpl_get")); return; }
     if (d.peNew !== undefined) { S.pe = { k: 0, kod: "", turi: "foiz", qiymat: "", min: "", max: "", limit: "", muddat: "", izoh: "", yangi: false, faol: true }; go("promoedit"); return; }
     if (d.peEdit) { const p = S.X.promos.list.find((x) => String(x.k) === d.peEdit); if (p) { S.pe = Object.assign({}, p, { min: p.min || "", max: p.max || "", limit: p.limit || "" }); go("promoedit"); } return; }
     if (d.peTuri) { S.pe.turi = d.peTuri; haptic(); render(); return; }
     if (d.peSave !== undefined) { adminCall({ op: "promo_save", p: S.pe }, t("saved"), () => { S.hist.pop(); S.view = "admpromos"; loadX("promos", "promo_list"); }); return; }
     if (d.peDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "promo_delete", k: Number(d.peDel) }, t("deleted"), () => loadX("promos", "promo_list")); return; }
-    if (d.repSend !== undefined) { adminCall({ op: "report_send" }, "✅"); return; }
+    if (d.repSend !== undefined) { adminCall({ op: "report_send", period: S.rp }, "✅"); return; }
     if (d.btsSave !== undefined) { adminCall({ op: "bts_save", list: S.X.bts.ed }, t("saved"), () => fetchCatalog()); return; }
     if (d.cat !== undefined) { haptic(); openCat(d.cat); return; }
     if (d.sub !== undefined) { S.sub = d.sub; S.age = ""; haptic(); render(); return; }
@@ -1224,6 +1324,9 @@
     if (x.id === "aq") { S.aq = x.value; const pos = x.selectionStart; render(); const n = $("#aq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
     if (x.id === "promo-in") { S.promo.input = x.value.toUpperCase(); return; }
+    if (x.id === "ask-text") { if (S.ask) S.ask.text = x.value; return; }
+    if (x.id === "cq") { S.cq = x.value; const pos = x.selectionStart; render(); const n = $("#cq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
+    if (x.dataset.tpl !== undefined && S.X.tpl && S.X.tpl.list) { S.X.tpl.list[Number(x.dataset.tpl)][x.dataset.k] = x.value; return; }
     if (x.dataset.pe && S.pe) { S.pe[x.dataset.pe] = x.type === "checkbox" ? x.checked : x.value; return; }
     if (x.dataset.bts !== undefined && S.X.bts && S.X.bts.ed) { S.X.bts.ed[Number(x.dataset.bts)][x.dataset.k] = x.value; return; }
     const val = x.type === "checkbox" ? x.checked : x.value;
@@ -1246,6 +1349,17 @@
     if (x.dataset && (x.dataset.e || x.dataset.c || x.dataset.b) && x.tagName === "SELECT") { x.dispatchEvent(new Event("input", { bubbles: true })); return; }
     if (x.dataset && x.dataset.e && x.type === "checkbox") { S.ed[x.dataset.e] = x.checked; return; }
     if (x.dataset && x.dataset.pe && x.type === "checkbox" && S.pe) { S.pe[x.dataset.pe] = x.checked; return; }
+    if (x.id === "sort-sel") { S.sort = x.value; render(); return; }
+    if (x.id === "price-sel") { S.fprice = x.value; render(); return; }
+    if (x.dataset && x.dataset.rcpt && x.files && x.files[0]) {
+      const no = x.dataset.rcpt; S.rcptBusy = no; render();
+      try {
+        const img = await resizeImage(x.files[0], 1400);
+        await api({ action: "receipt", no: no, image: img });
+        toast(t("rcpt_ok")); haptic("medium"); S.rcptBusy = ""; loadMe(true);
+      } catch (er) { S.rcptBusy = ""; render(); toast(er.message || t("send_fail")); }
+      return;
+    }
     if (x.dataset && x.dataset.f === "region") { S.form.region = x.value; saveForm(); const b = x.closest(".f"); if (b) b.classList.remove("err"); render(); return; }
     if (x.id === "files" && S.ed) {
       const fs = [...x.files].slice(0, 8);
@@ -1265,7 +1379,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 16;
+  const APP_V = 17;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
