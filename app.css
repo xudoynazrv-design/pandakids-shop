@@ -326,3 +326,19 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .banner.yt { background: linear-gradient(135deg, #FF3B30, #B3001B); color: #fff; }
 .banner.tg { background: linear-gradient(135deg, #2AABEE, #1E88D0); color: #fff; }
 .banner.ig:not(.has-img) .b-txt, .banner.yt:not(.has-img) .b-txt, .banner.tg:not(.has-img) .b-txt { color: #fff; }
+
+/* ===== v12: yangi, sevimlilar, yosh, admin buyurtmalar ===== */
+.badge.new { background: #1FA463; }
+.heart { position: absolute; right: 8px; top: 8px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.92); color: #E5483B; font-size: 17px; line-height: 32px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.12); z-index: 2; }
+.sheet .heart { right: 58px; top: 12px; width: 36px; height: 36px; line-height: 36px; }
+.ages { display: flex; flex-wrap: wrap; gap: 8px; }
+.age-b { padding: 9px 14px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--line); font-weight: 700; font-size: 14px; }
+.age-b.on { background: var(--y-soft); border-color: var(--y); }
+.chip.sm { padding: 7px 12px; font-size: 13px; }
+.st-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.st-pick button { padding: 7px 11px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); font-size: 13px; font-weight: 600; }
+.st-pick button.on { background: var(--y); border-color: var(--y); color: #111; }
+.trek { margin: 6px 0; padding: 8px 10px; border-radius: 10px; background: var(--y-soft); font-size: 14px; }
+.sim { margin-top: 20px; }
+.sim .row { margin: 0 -16px; }
+.order .f input { width: 100%; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 15px; outline: 0; }

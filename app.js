@@ -83,6 +83,15 @@
     cat_form: ["Bo‘lim", "Раздел", "Category"], banner_form: ["Banner", "Баннер", "Banner"], adm_hint: ["O‘zgarishlar do‘konda darhol ko‘rinadi.", "Изменения сразу видны в магазине.", "Changes appear in the store right away."],
     rv_count: ["ta izoh", "отзывов", "reviews"], demo: ["🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.", "🧪 Демо-режим: заказы никуда не отправляются.", "🧪 Demo mode: orders are not sent anywhere."],
     net_err: ["Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.", "Не удалось загрузить каталог.<br>Проверьте интернет.", "Couldn't load the catalog.<br>Check your connection."],
+    new_arr: ["🆕 Yangi kelganlar", "🆕 Новинки", "🆕 New arrivals"], b_new: ["Yangi", "Новинка", "New"],
+    favs: ["❤️ Sevimlilar", "❤️ Избранное", "❤️ Favorites"], fav_empty: ["Hali hech narsa saqlanmagan.<br>Mahsulotdagi ♡ belgisini bosing.", "Пока пусто.<br>Нажмите ♡ на товаре.", "Nothing saved yet.<br>Tap ♡ on a product."],
+    fav_add: ["❤️ Sevimlilarga qo‘shildi", "❤️ Добавлено в избранное", "❤️ Added to favorites"], fav_rm: ["Sevimlilardan olindi", "Удалено из избранного", "Removed from favorites"],
+    similar: ["👀 Buni ham ko‘rishadi", "👀 Смотрят также", "👀 You may also like"], by_age: ["👶 Yosh bo‘yicha", "👶 По возрасту", "👶 By age"],
+    f_new: ["🆕 Yangi keldi (bosh sahifada ko‘rinadi)", "🆕 Новинка (на главной)", "🆕 New arrival (on home)"], f_ages: ["Qaysi yosh uchun (bir nechtasi mumkin)", "Для какого возраста (можно несколько)", "Age (several allowed)"],
+    adm_orders: ["📦 Buyurtmalarni boshqarish", "📦 Управление заказами", "📦 Manage orders"], adm_settings: ["⚙️ Do‘kon sozlamalari", "⚙️ Настройки магазина", "⚙️ Store settings"],
+    trek: ["BTS trek raqami", "Трек-номер BTS", "BTS tracking number"], status: ["Holat", "Статус", "Status"],
+    st_hint: ["Holat o‘zgarsa, mijozga bot o‘zi xabar yuboradi.", "При смене статуса бот сам уведомит клиента.", "The bot notifies the customer when the status changes."],
+    trek_l: ["🔢 Trek", "🔢 Трек", "🔢 Tracking"],
     share_text: ["Panda Kids — bolalar uchun hamma narsa bir joyda 🐼", "Panda Kids — всё для детей в одном месте 🐼", "Panda Kids — everything for kids in one place 🐼"],
   };
   const FAQ = [
@@ -112,7 +121,7 @@
     products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
     sending: false, orderNo: "", sheetId: null, me: null, meLoading: false, meError: "",
-    lang: load("pk_lang", ""), theme: load("pk_theme", ""), feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false,
+    lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false,
   };
   if (!LANGS.some((l) => l[0] === S.lang)) S.lang = "uz"; // yangi kirgan odamga doim o'zbekcha
   const LI = () => Math.max(0, LANGS.findIndex((l) => l[0] === S.lang));
@@ -120,6 +129,10 @@
   const tx = (s) => { s = String(s || ""); if (S.lang === "uz" || !s) return s; const m = S.tr[S.lang] || {}; return m[s.trim()] || s; };
   const BOT = CFG.BOT_USERNAME || "pandakidsuzbot";
   const isAdmin = () => !!(S.me && S.me.admin);
+  const AGES = ["0–6 oy", "6–12 oy", "1–3 yosh", "3–6 yosh", "6+ yosh"];
+  const AGE_L = { "0–6 oy": ["0–6 oy", "0–6 мес", "0–6 mo"], "6–12 oy": ["6–12 oy", "6–12 мес", "6–12 mo"], "1–3 yosh": ["1–3 yosh", "1–3 года", "1–3 yrs"], "3–6 yosh": ["3–6 yosh", "3–6 лет", "3–6 yrs"], "6+ yosh": ["6+ yosh", "6+ лет", "6+ yrs"] };
+  const ageL = (a) => (AGE_L[a] || [a])[LI()] || a;
+  const isFav = (id) => S.favs.includes(id);
 
   function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -164,6 +177,7 @@
         price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, images: images, image: imgUrl(images[0]),
         description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
         video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
+        isNew: !!p.isNew, ages: Array.isArray(p.ages) ? p.ages.map(String) : [],
       };
     }).filter((p) => p.id && p.name);
     const cats = [];
@@ -213,18 +227,20 @@
     let b = "";
     if (!p.available) b = `<span class="badge soon">${t("soon")}</span>`;
     else if (p.old_price > p.price && p.price > 0) b = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
+    else if (p.isNew) b = `<span class="badge new">🆕 ${t("b_new")}</span>`;
     return b + (p.video ? `<span class="vbadge">${t("video")}</span>` : "");
   }
   const fallback = (p) => `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))"`;
   function pic(p) {
     const inner = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" ${fallback(p)}>` : `<span class="emo">${emo(p.category)}</span>`;
-    return `<div class="pic">${inner}${badges(p)}</div>`;
+    return `<div class="pic">${inner}${badges(p)}${heart(p)}</div>`;
   }
+  function heart(p) { return `<button class="heart ${isFav(p.id) ? "on" : ""}" data-fav="${esc(p.id)}">${isFav(p.id) ? "❤️" : "♡"}</button>`; }
   function gallery(p) {
     const imgs = p.images.map((u) => imgUrl(u, 1000)).filter(Boolean);
     if (imgs.length < 2) return pic(Object.assign({}, p, { image: imgs[0] ? imgUrl(p.images[0], 1000) : "" }));
     return `<div class="pic gal-wrap"><div class="gal">${imgs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>${badges(p)}
-      <div class="dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div></div>`;
+      <div class="dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>${heart(p)}</div>`;
   }
   const stars = (r) => { let s = ""; for (let i = 1; i <= 5; i++) s += `<span class="${r >= i - 0.25 ? "on" : ""}">★</span>`; return `<span class="stars">${s}</span>`; };
   function rateLine(p, big) {
@@ -314,12 +330,16 @@
     }
     const sale = S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0);
     const pop = S.products.filter((p) => p.available && p.popular);
+    const fresh = S.products.filter((p) => p.isNew);
+    const ages = AGES.filter((a) => S.products.some((p) => p.ages.includes(a)));
     return heroHtml() + bannerHtml() +
       (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
       `<div class="cats">${tops().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
       (isAdmin() ? adminBar() : "") +
       (sale.length ? `<div class="sec"><div class="sec-h"><h2>${t("sale")}</h2><span>${sale.length} ${t("pcs")}</span></div><div class="row">${sale.map(card).join("")}</div></div>` : "") +
+      (fresh.length ? `<div class="sec"><div class="sec-h"><h2>${t("new_arr")}</h2><span>${fresh.length} ${t("pcs")}</span></div><div class="row">${fresh.map(card).join("")}</div></div>` : "") +
       (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
+      (ages.length ? `<div class="sec"><div class="sec-h"><h2>${t("by_age")}</h2></div><div class="ages">${ages.map((a) => `<button class="age-b" data-age-go="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>` : "") +
       `<div class="sec"><div class="sec-h"><h2>📂 ${t("sections")}</h2><button class="link" data-go="cats">${t("all")} ›</button></div><div class="tiles">${tops().map(catTile).join("")}</div></div>` +
       `<div class="sec"><div class="sec-h"><h2>${t("for_you")}</h2></div><div class="grid" id="feed">${feedCards(0, S.feedN)}</div><div id="more" class="more">🐼</div></div>`;
   }
@@ -339,13 +359,81 @@
     const subs = subsOf(c.name);
     let list = S.products.filter((p) => inCat(p, c.name));
     if (S.sub) list = list.filter((p) => norm(p.category) === norm(S.sub));
+    const ages = AGES.filter((a) => list.some((p) => p.ages.includes(a)));
+    if (S.age && ages.includes(S.age)) list = list.filter((p) => p.ages.includes(S.age));
     const target = S.sub || c.name;
     return header(emo(c.name) + " " + esc(tx(c.name)), `<span class="muted">${list.length} ${t("pcs")}</span>`) +
       (subs.length ? `<div class="cats subs"><button class="chip ${!S.sub ? "on" : ""}" data-sub="">${t("all")}</button>${subs.map((s) => `<button class="chip ${norm(S.sub) === norm(s.name) ? "on" : ""}" data-sub="${esc(s.name)}">${emo(s.name)} ${esc(tx(s.name))}</button>`).join("")}</div>` : "") +
+      (ages.length ? `<div class="cats subs">${["", ...ages].map((a) => `<button class="chip sm ${S.age === a ? "on" : ""}" data-age="${esc(a)}">${a ? "👶 " + esc(ageL(a)) : "👶 " + t("all")}</button>`).join("")}</div>` : "") +
       (isAdmin() ? `<div class="adm-bar"><div class="c-btns"><button class="c-btn" data-ed-new="${esc(target)}">${t("adm_add")}</button>
         <button class="c-btn" data-ce-edit="${esc(target)}">${t("adm_cat_edit")}</button>${!c.parent && !S.sub ? `<button class="c-btn" data-ce-new="${esc(c.name)}">${t("adm_sub_add")}</button>` : ""}</div></div>` : "") +
       `<div class="sec" style="padding-top:12px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>`
         : `<div class="empty"><div class="big">${emo(target)}</div>${t("soon_cat")}${adminBtns()}</div>`}</div>`;
+  }
+
+  function viewAge() {
+    const list = S.products.filter((p) => p.ages.includes(S.age));
+    return header("👶 " + esc(ageL(S.age))) + `<div class="cats subs">${AGES.map((a) => `<button class="chip ${S.age === a ? "on" : ""}" data-age="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div>
+      <div class="sec" style="padding-top:12px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">👶</div>${t("nothing")}</div>`}</div>`;
+  }
+  function viewFavs() {
+    const list = S.favs.map(byId).filter(Boolean);
+    return header(t("favs")) + `<div class="sec" style="padding-top:8px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">♡</div>${t("fav_empty")}</div>`}</div>`;
+  }
+  function toggleFav(id) {
+    const on = isFav(id);
+    S.favs = on ? S.favs.filter((x) => x !== id) : [id].concat(S.favs).slice(0, 200);
+    save("pk_favs", S.favs); haptic(on ? "light" : "medium"); toast(on ? t("fav_rm") : t("fav_add"));
+    render(); if (S.sheetId) openSheet(S.sheetId, true);
+  }
+  // ---------- Admin: buyurtmalar va sozlamalar ----------
+  async function loadAdm(kind) {
+    const k = kind === "orders" ? "ao" : "as";
+    S[k] = { loading: true };
+    render();
+    try {
+      const res = await api({ action: "admin", op: kind === "orders" ? "orders" : "settings_get" });
+      S[k] = kind === "orders" ? { list: res.orders, statuses: res.statuses, ed: {} } : { list: res.settings, values: {} };
+    } catch (e) { S[k] = { err: e.message || "Error" }; }
+    render();
+  }
+  function viewAdmOrders() {
+    const a = S.ao || {};
+    const head = header(t("adm_orders"), `<button class="link" data-adm-reload="orders">${t("refresh")}</button>`);
+    if (a.loading) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
+    if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
+    if (!a.list || !a.list.length) return head + `<div class="empty"><div class="big">🧾</div>${t("no_orders")}</div>`;
+    return head + `<div class="muted" style="padding:0 16px 8px">${t("st_hint")}</div>` + a.list.map((o) => {
+      const e = a.ed[o.no] || { status: o.status, trek: o.trek };
+      const changed = e.status !== o.status || e.trek !== o.trek;
+      return `<div class="order">
+        <div class="o-top"><b>№${esc(o.no)} · ${esc(o.name)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
+        <div class="muted">${esc(o.date)} · ${esc(o.delivery)} · ${esc(o.payment)}</div>
+        ${o.address ? `<div class="muted">📍 ${esc(o.address)}</div>` : ""}
+        <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
+        ${o.comment ? `<div class="muted">💬 ${esc(o.comment)}</div>` : ""}
+        <div class="o-tot">${money(o.total)}</div>
+        <div class="c-btns">${o.phone ? `<a class="c-btn" href="tel:${esc(o.phone.replace(/[^+\d]/g, ""))}">📞 ${esc(o.phone)}</a>` : ""}${/^@\w+/.test(o.username) ? `<a class="c-btn" href="https://t.me/${esc(o.username.slice(1))}" data-tg>✍️ ${esc(o.username)}</a>` : ""}</div>
+        <div class="lbl" style="margin-top:10px">${t("status")}</div>
+        <div class="st-pick">${a.statuses.map((x) => `<button class="${e.status === x ? "on" : ""}" data-ost="${esc(x)}" data-no="${esc(o.no)}">${esc(x)}</button>`).join("")}</div>
+        <div class="f" style="margin-top:8px"><input data-otrek="${esc(o.no)}" value="${esc(e.trek)}" placeholder="${esc(t("trek"))}"></div>
+        ${changed ? `<button class="add" style="margin-top:8px" data-osave="${esc(o.no)}" ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>` : ""}
+      </div>`;
+    }).join("");
+  }
+  function viewAdmSettings() {
+    const a = S.as || {};
+    const head = header(t("adm_settings"));
+    if (a.loading) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
+    if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
+    if (!a.list) return head;
+    const long = (k) => k === "salom_matni" || k === "yetkazish_izohi";
+    return head + `<div class="form">${a.list.map((x) => {
+      const v = x.key in a.values ? a.values[x.key] : x.value;
+      return `<div class="f"><label>${esc(x.label)}</label>${long(x.key) ? `<textarea data-as="${esc(x.key)}" rows="4">${esc(v)}</textarea>` : `<input data-as="${esc(x.key)}" value="${esc(v)}">`}</div>`;
+    }).join("")}
+      <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <div class="muted" style="font-size:12px">${t("adm_hint")}</div></div>`;
   }
 
   // ---------- Aloqa ----------
@@ -443,6 +531,7 @@
       <div class="o-top"><b>№${esc(o.no)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
       <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
       <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
+      ${o.trek ? `<div class="trek">${t("trek_l")}: <b>${esc(o.trek)}</b></div>` : ""}
       <div class="o-tot">${money(o.total)}</div></div>`).join("");
   }
   function settingsHtml() {
@@ -477,6 +566,7 @@
         <div class="muted" style="font-size:12px;margin-top:6px">${t("autofill")}</div>
       </div>
       <div class="sec"><div class="menu">
+        <button class="mi" data-go="favs"><span>${t("favs")}</span><span class="mv">${S.favs.length ? S.favs.length + " " + t("pcs") + " " : ""}›</span></button>
         <button class="mi" data-go="orders"><span>🧾 ${t("my_orders")}</span><span class="mv">${S.me ? (S.me.orders || []).length + " " + t("pcs") + " " : ""}›</span></button>
         <div class="mi"><span>${t("pay_methods")}</span><span class="mv">${t("pay_val")}</span></div>
         <button class="mi" data-go="help"><span>ℹ️ ${t("help")}</span><span class="mv">›</span></button>
@@ -486,9 +576,11 @@
   }
   function adminProfile() {
     return `<div class="sec"><div class="sec-h"><h2>${t("adm")}</h2></div><div class="menu">
+      <button class="mi" data-adm="orders"><span>${t("adm_orders")}</span><span class="mv">›</span></button>
       <button class="mi" data-ed-new=""><span>${t("adm_add")}</span><span class="mv">›</span></button>
       <button class="mi" data-ce-new=""><span>${t("adm_cat_add")}</span><span class="mv">›</span></button>
       <button class="mi" data-be-new><span>${t("adm_banner_add")}</span><span class="mv">›</span></button>
+      <button class="mi" data-adm="settings"><span>${t("adm_settings")}</span><span class="mv">›</span></button>
       <a class="mi" href="https://docs.google.com/spreadsheets/d/1c9SINinp7dN0n76ZRHnm77qYLpjpapB45z99psoR4m8" data-ext><span>${t("adm_sheet")}</span><span class="mv">›</span></a>
     </div>
     ${S.banners.length ? `<div class="sec-h" style="margin-top:14px"><h2 style="font-size:16px">${t("adm_banners")}</h2></div>${S.banners.map((b) => `<div class="store bn-row"><span>${esc(b.title || "🖼")}</span>
@@ -504,8 +596,8 @@
   }
 
   // ---------- Admin: mahsulot formasi ----------
-  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", tavsif: "", video: "", bor: true, mashhur: false, images: [], uploads: [] }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, images: p.images.slice(), uploads: [] }; }
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [] }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [] }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
@@ -525,6 +617,8 @@
       <div class="f"><label>${t("f_video")}</label><input data-e="video" value="${esc(e.video)}" placeholder="https://www.instagram.com/reel/..."></div>
       <label class="sw"><input type="checkbox" data-e="bor" ${e.bor ? "checked" : ""}> ${t("f_avail")}</label>
       <label class="sw"><input type="checkbox" data-e="mashhur" ${e.mashhur ? "checked" : ""}> ${t("f_popular")}</label>
+      <label class="sw"><input type="checkbox" data-e="yangi" ${e.yangi ? "checked" : ""}> ${t("f_new")}</label>
+      <div class="f"><label>${t("f_ages")}</label><div class="ages">${AGES.map((a) => `<button class="age-b ${e.yosh.includes(a) ? "on" : ""}" data-age-tog="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>
       <button class="add big-btn" data-ed-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
       ${e.id ? `<button class="add del-btn" data-del="${esc(e.id)}">${t("adm_del")}</button>` : ""}
     </div>`;
@@ -591,14 +685,14 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
     const keep = [...document.querySelectorAll(".row, .cats, .banners")].map((el) => el.scrollLeft);
     const y = window.scrollY;
     app.innerHTML = (VIEWS[v] || viewHome)();
-    const showNav = !["checkout", "edit", "catedit", "banner"].includes(v);
+    const showNav = !["checkout", "edit", "catedit", "banner", "admsettings"].includes(v);
     $("#nav").innerHTML = showNav ? navHtml() : "";
     $("#nav").classList.toggle("hidden", !showNav);
     document.body.classList.toggle("has-nav", showNav);
@@ -616,7 +710,7 @@
   // ---------- Asosiy tugma ----------
   function mainSpec() {
     const n = count();
-    if (["home", "cats", "cat"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
+    if (["home", "cats", "cat", "age", "favs"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
     if (S.view === "cart") return n ? { text: t("to_checkout"), go: () => go("checkout") } : null;
     if (S.view === "checkout") return { text: S.sending ? t("sending") : `${t("order_btn")} · ${money(total())}`, go: submit, busy: S.sending };
     return null;
@@ -670,6 +764,15 @@
         <textarea id="rv-text" rows="3" maxlength="500" placeholder="${esc(t("review_ph"))}">${esc(r.text)}</textarea>
         <button class="add" data-rv-send ${r.busy ? "disabled" : ""}>${r.busy ? t("sending") : t("send")}</button></div></div>`;
   }
+  function similarHtml(p) {
+    const c = catOf(p.category);
+    const top = c && c.parent ? c.parent : p.category;
+    let list = S.products.filter((x) => x.id !== p.id && x.available && inCat(x, top));
+    if (list.length < 4) list = list.concat(S.products.filter((x) => x.id !== p.id && x.available && !list.includes(x) && (x.popular || x.isNew)));
+    list = list.slice(0, 8);
+    if (!list.length) return "";
+    return `<div class="sim"><div class="sec-h"><h2 style="font-size:18px">${t("similar")}</h2></div><div class="row">${list.map(card).join("")}</div></div>`;
+  }
   function openSheet(id, keepScroll) {
     const p = byId(id); if (!p) return;
     if (S.sheetId !== id) S.rv = { stars: 0, text: "", busy: false };
@@ -687,6 +790,7 @@
         <button class="c-btn" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? t("adm_sold") : t("adm_back")}</button>
         <button class="c-btn" data-tog="mashhur" data-id="${esc(p.id)}" data-val="${p.popular ? "" : "1"}">${p.popular ? t("adm_unpop") : t("adm_pop")}</button>
         <button class="c-btn red" data-del="${esc(p.id)}">${t("adm_del")}</button></div></div>` : ""}
+      ${similarHtml(p)}
       ${reviewsHtml(p)}
     </div></div>`;
     el.classList.remove("hidden");
@@ -757,6 +861,7 @@
     const el = e.target.closest("button, [data-open], label.sw");
     if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
     const d = el.dataset;
+    if (d.fav) { e.stopPropagation(); toggleFav(d.fav); return; }
     if (d.add) { e.stopPropagation(); setQty(d.add, 1); haptic("medium"); return; }
     if (d.inc) { e.stopPropagation(); setQty(d.inc, (S.cart[d.inc] || 0) + 1); return; }
     if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
@@ -773,7 +878,19 @@
       openLink(share); return;
     }
     if (d.cat !== undefined) { haptic(); openCat(d.cat); return; }
-    if (d.sub !== undefined) { S.sub = d.sub; haptic(); render(); return; }
+    if (d.sub !== undefined) { S.sub = d.sub; S.age = ""; haptic(); render(); return; }
+    if (d.ageGo) { S.age = d.ageGo; go("age"); return; }
+    if (d.age !== undefined) { S.age = d.age; haptic(); render(); return; }
+    if (d.ageTog) { const y = S.ed.yosh; const i = y.indexOf(d.ageTog); i >= 0 ? y.splice(i, 1) : y.push(d.ageTog); haptic(); render(); return; }
+    if (d.adm) { go(d.adm === "orders" ? "admorders" : "admsettings"); loadAdm(d.adm); return; }
+    if (d.admReload) { loadAdm(d.admReload); return; }
+    if (d.ost) { const a = S.ao; const o = a.list.find((x) => x.no === d.no); const cur = a.ed[d.no] || { status: o.status, trek: o.trek }; a.ed[d.no] = Object.assign({}, cur, { status: d.ost }); haptic(); render(); return; }
+    if (d.osave) {
+      const a = S.ao, e2 = a.ed[d.osave]; if (!e2) return;
+      adminCall({ op: "order_status", no: d.osave, status: e2.status, trek: (e2.trek || "").trim() }, t("saved"), () => { delete a.ed[d.osave]; loadAdm("orders"); });
+      return;
+    }
+    if (d.asSave !== undefined) { adminCall({ op: "settings_save", values: S.as.values }, t("saved"), () => loadAdm("settings")); return; }
     if (d.go) { go(d.go); return; }
     if (d.seg) { S.form[d.seg] = d.v; haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
@@ -822,6 +939,15 @@
     if (x.dataset.e && S.ed) { S.ed[x.dataset.e] = val; const b = x.closest(".f"); if (b) b.classList.remove("err"); return; }
     if (x.dataset.c && S.ce) { S.ce[x.dataset.c] = val; return; }
     if (x.dataset.b && S.be) { S.be[x.dataset.b] = val; return; }
+    if (x.dataset.as && S.as) { S.as.values[x.dataset.as] = x.value; return; }
+    if (x.dataset.otrek && S.ao) {
+      const o = S.ao.list.find((y) => y.no === x.dataset.otrek); const cur = S.ao.ed[o.no] || { status: o.status, trek: o.trek };
+      const had = cur.status !== o.status || cur.trek !== o.trek;
+      S.ao.ed[o.no] = Object.assign({}, cur, { trek: x.value });
+      const has = S.ao.ed[o.no].status !== o.status || S.ao.ed[o.no].trek !== o.trek;
+      if (had !== has) { const pos = x.selectionStart; render(); const nx = document.querySelector(`[data-otrek="${o.no}"]`); if (nx) { nx.focus(); nx.setSelectionRange(pos, pos); } }
+      return;
+    }
     if (x.dataset.f) { S.form[x.dataset.f] = x.value; const box = x.closest(".f"); if (box) box.classList.remove("err"); if (x.dataset.f !== "comment") saveForm(); }
   });
   document.addEventListener("change", async (e) => {
