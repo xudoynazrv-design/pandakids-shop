@@ -153,7 +153,7 @@
   function contactsHtml() {
     const st = S.settings.stores || [];
     const ph = phones(phone());
-    if (!st.length && !ph.length && !(S.settings.admins || []).length) return "";
+    if (!st.length && !ph.length && !(S.settings.admins || []).length && !(S.settings.socials || []).length) return "";
     return `<div class="sec"><div class="sec-h"><h2>📍 Aloqa va manzillar</h2></div>
       ${st.map((d) => `<div class="store">
         <b>🏬 ${esc(d.name || "Do‘kon")}</b>
@@ -166,6 +166,7 @@
         </div></div>`).join("")}
       ${ph.length ? `<div class="store"><b>☎️ Telefonlar</b><div class="c-btns">${ph.map((x) => `<a class="c-btn" href="${esc(telHref(x))}">📞 ${esc(x)}</a>`).join("")}</div></div>` : ""}
       ${(S.settings.admins || []).length ? `<div class="store"><b>💬 Adminlar</b>${adminBtns()}</div>` : ""}
+      ${(S.settings.socials || []).length ? `<div class="store"><b>🌐 Bizni kuzating</b><div class="c-btns">${S.settings.socials.map((x) => `<a class="c-btn" href="${esc(x.url)}" ${/^https:\/\/t\.me\//.test(x.url) ? "data-tg" : "data-ext"}>${esc(x.icon)} ${esc(x.label)}</a>`).join("")}</div></div>` : ""}
     </div>`;
   }
 
