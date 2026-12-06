@@ -12,7 +12,9 @@
     "o'yinchoqlar": "🧸", "lego": "🧱", "mashinalar": "🚗", "aqiqa": "🎀", "kiyimlar": "👕",
     "ovqatlantirish": "🍼", "stullar": "🪑", "velosipedlar": "🚲",
   };
-  const emo = (c) => EMOJI[String(c || "").toLowerCase().replace(/[‘’`ʻ]/g, "'")] || "🎁";
+  const ICONS = {};
+  const norm = (c) => String(c || "").toLowerCase().replace(/[‘’`ʻ]/g, "'");
+  const emo = (c) => ICONS[norm(c)] || EMOJI[norm(c)] || "🎁";
 
   const S = {
     products: [], cats: [], banners: [], settings: {}, cart: load("pk_cart", {}), view: "home", cat: "all", q: "",
@@ -46,8 +48,15 @@
       price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, image: imgUrl(p.image),
       description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
     })).filter((p) => p.id && p.name);
+    // Bo'limlar: jadvaldagi tartib bo'yicha, faqat mahsuloti borlari
+    const has = new Set(S.products.map((p) => norm(p.category)));
     const seen = [];
-    S.products.forEach((p) => { if (!seen.includes(p.category)) seen.push(p.category); });
+    (data.categories || []).forEach((c) => {
+      if (c.icon) ICONS[norm(c.name)] = c.icon;
+      const real = S.products.find((p) => norm(p.category) === norm(c.name));
+      if (real && !seen.includes(real.category)) seen.push(real.category);
+    });
+    S.products.forEach((p) => { if (has.has(norm(p.category)) && !seen.includes(p.category)) seen.push(p.category); });
     S.cats = seen;
     S.banners = (data.banners || []).map((b) => ({ image: imgUrl(b.image), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || "") }));
     S.settings = data.settings || {};
