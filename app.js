@@ -19,8 +19,9 @@
   const S = {
     products: [], cats: [], banners: [], settings: {}, cart: load("pk_cart", {}), view: "home", cat: "all", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
-    sending: false, orderNo: "", sheetId: null,
+    sending: false, orderNo: "", sheetId: null, me: null, meLoading: false, meError: "",
   };
+  const BOT = CFG.BOT_USERNAME || "pandakidsuzbot";
 
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -196,14 +197,88 @@
   }
 
   function viewDone() {
-    return `<div class="done"><div class="big">🐼</div><h1>Rahmat!</h1><p>Buyurtmangiz qabul qilindi${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>Operatorimiz tez orada siz bilan bog‘lanadi.</p><br><button class="chip on" data-go="home">Bosh sahifaga</button></div>`;
+    return `<div class="done"><div class="big">🐼</div><h1>Rahmat!</h1><p>Buyurtmangiz qabul qilindi${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>Operatorimiz tez orada siz bilan bog‘lanadi.</p><br><button class="chip on" data-go="home">Bosh sahifaga</button> <button class="chip" data-go="orders">Buyurtmalarim</button></div>`;
+  }
+
+  // ---------- Buyurtmalarim va Profil ----------
+  async function loadMe(force) {
+    if (DEMO || !IN_TG || S.meLoading || (S.me && !force)) return;
+    S.meLoading = true; S.meError = "";
+    try {
+      const r = await fetch(CFG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "me", initData: tg.initData }) });
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error || "Xatolik");
+      S.me = res;
+      if (res.phone && !S.form.phone) { S.form.phone = res.phone; saveForm(); }
+    } catch (e) { S.meError = e.message || "Yuklab bo‘lmadi"; }
+    S.meLoading = false;
+    if (S.view === "orders" || S.view === "profile") render();
+  }
+  const ICON = {
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    cart: '<path d="M5 7h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+    orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  };
+  const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+  function navHtml() {
+    const n = count();
+    const tab = (k, label) => `<button class="nav-b ${S.view === k ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
+    return tab("home", "Bosh") + tab("search", "Qidiruv") + tab("cart", "Savat") + tab("orders", "Buyurtmalar") + tab("profile", "Profil");
+  }
+  const statusCls = (st) => /qabul|tasdiq|yetkaz|bajar/i.test(st) ? "ok" : /bekor/i.test(st) ? "no" : "new";
+  function viewOrders() {
+    const head = `<div class="top"><h1>Buyurtmalarim</h1>${IN_TG && S.me ? `<button class="link" data-reload>Yangilash</button>` : ""}</div>`;
+    if (!IN_TG) return head + `<div class="empty"><div class="big">🧾</div>Buyurtmalaringizni ko‘rish uchun do‘konni Telegram'dagi bot orqali oching.</div>`;
+    if (!S.me) return head + (S.meError ? `<div class="empty"><div class="big">📶</div>${esc(S.meError)}<br><br><button class="chip" data-reload>Qayta urinish</button></div>` : `<div class="empty"><div class="big">⏳</div>Yuklanmoqda...</div>`);
+    const list = S.me.orders || [];
+    if (!list.length) return head + `<div class="empty"><div class="big">🧾</div>Hali buyurtma bermagansiz<br><br><button class="chip on" data-go="home">Xaridni boshlash</button></div>`;
+    return head + list.map((o) => `<div class="order">
+      <div class="o-top"><b>№${esc(o.no)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
+      <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
+      <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
+      <div class="o-tot">${money(o.total)}</div></div>`).join("");
+  }
+  function viewProfile() {
+    const u = (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || S.form.name || "Mehmon";
+    const ini = name.split(/\s+/).map((x) => x[0] || "").join("").slice(0, 2).toUpperCase();
+    const ph = (S.me && S.me.phone) || S.form.phone;
+    const f = S.form;
+    const help = phones(phone())[0];
+    return `<div class="top"><h1>Profil</h1></div>
+      <div class="p-card">
+        <div class="av">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(ini)}</div>
+        <div><div class="p-name">${esc(name)}</div><div class="p-ph">${ph ? esc(ph) : "Raqam tasdiqlanmagan"}${S.me && S.me.phone ? " ✅" : ""}</div>${u.username ? `<div class="p-ph">@${esc(u.username)}</div>` : ""}</div>
+      </div>
+      <button class="invite" data-invite><span class="gi">🎁</span><span><b>Do‘stlarni taklif qiling</b><small>Panda Kids botini ulashing</small></span><span class="chev">›</span></button>
+      <div class="sec"><div class="sec-h"><h2>👤 Ma’lumotlarim</h2></div>
+        <div class="form" style="padding:0">
+          <div class="f"><label>Ism</label><input data-f="name" value="${esc(f.name)}" placeholder="Ism" autocomplete="name"></div>
+          <div class="f"><label>Telefon</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel"></div>
+          <div class="f"><label>📍 Manzilim (yetkazib berish uchun)</label><textarea data-f="address" placeholder="Shahar, ko‘cha, uy, mo‘ljal">${esc(f.address)}</textarea></div>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">Bu ma’lumotlar buyurtma berishda avtomatik to‘ldiriladi.</div>
+      </div>
+      <div class="sec"><div class="menu">
+        <button class="mi" data-go="orders"><span>🧾 Buyurtmalarim</span><span class="mv">${S.me ? (S.me.orders || []).length + " ta " : ""}›</span></button>
+        <div class="mi"><span>💳 To‘lov usullari</span><span class="mv">Naqd · Kartaga o‘tkazma</span></div>
+        ${help ? `<a class="mi" href="${esc(telHref(help))}"><span>📞 Yordam</span><span class="mv">${esc(help)}</span></a>` : ""}
+      </div></div>
+      ${contactsHtml()}
+      <div class="note">Panda Kids · bolalar do‘koni</div>`;
   }
 
   function render() {
     const v = S.view;
     const keep = [...document.querySelectorAll(".row, .cats, .banners")].map((el) => el.scrollLeft);
     const y = window.scrollY;
-    app.innerHTML = v === "home" ? viewHome() : v === "cart" ? viewCart() : v === "checkout" ? viewCheckout() : viewDone();
+    app.innerHTML = v === "home" ? viewHome() : v === "cart" ? viewCart() : v === "checkout" ? viewCheckout() : v === "orders" ? viewOrders() : v === "profile" ? viewProfile() : viewDone();
+    const showNav = v !== "checkout";
+    $("#nav").innerHTML = showNav ? navHtml() : "";
+    $("#nav").classList.toggle("hidden", !showNav);
+    document.body.classList.toggle("has-nav", showNav);
     document.querySelectorAll(".row, .cats, .banners").forEach((el, i) => { if (keep[i]) el.scrollLeft = keep[i]; });
     if (S.view === render._last) window.scrollTo(0, y);
     render._last = S.view;
@@ -243,7 +318,11 @@
     if (S.sheetId) return closeSheet();
     go(S.view === "checkout" ? "cart" : "home");
   }
-  function go(v) { S.view = v; closeSheet(); render(); window.scrollTo(0, 0); }
+  function go(v) {
+    S.view = v; closeSheet(); render(); window.scrollTo(0, 0);
+    if (v === "orders" || v === "profile") loadMe(v === "orders");
+  }
+  function saveForm() { save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment }); }
 
   // ---------- Mahsulot oynasi ----------
   function openSheet(id) {
@@ -284,7 +363,7 @@
         res = await r.json();
       }
       if (!res.ok) throw new Error(res.error || "Xatolik");
-      S.orderNo = res.order; S.cart = {}; save("pk_cart", {}); S.form.comment = "";
+      S.orderNo = res.order; S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.me = null;
       try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
       S.sending = false; go("done");
     } catch (e) {
@@ -307,6 +386,17 @@
     if (d.add) { e.stopPropagation(); setQty(d.add, 1); haptic("medium"); return; }
     if (d.inc) { e.stopPropagation(); setQty(d.inc, (S.cart[d.inc] || 0) + 1); return; }
     if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
+    if (d.nav) {
+      haptic();
+      if (d.nav === "search") { S.cat = "all"; if (S.view !== "home") go("home"); const q = $("#q"); if (q) { q.focus(); q.scrollIntoView({ block: "center" }); } return; }
+      go(d.nav); return;
+    }
+    if (d.reload !== undefined) { S.me = null; S.meError = ""; render(); loadMe(true); return; }
+    if (d.invite !== undefined) {
+      const share = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + BOT) + "&text=" + encodeURIComponent("Panda Kids — bolalar uchun hamma narsa bir joyda 🐼");
+      if (IN_TG && tg.openTelegramLink) tg.openTelegramLink(share); else window.open(share, "_blank");
+      return;
+    }
     if (d.cat) { S.cat = d.cat; haptic(); render(); return; }
     if (d.go) { go(d.go); return; }
     if (d.seg) { S.form[d.seg] = d.v; haptic(); render(); return; }
@@ -318,7 +408,7 @@
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (t.id === "q") { S.q = t.value; render._focus = true; render(); return; }
-    if (t.dataset.f) { S.form[t.dataset.f] = t.value; const box = t.closest(".f"); if (box) box.classList.remove("err"); }
+    if (t.dataset.f) { S.form[t.dataset.f] = t.value; const box = t.closest(".f"); if (box) box.classList.remove("err"); if (t.dataset.f !== "comment") saveForm(); }
   });
 
   // ---------- Boshlash ----------
