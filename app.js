@@ -1267,7 +1267,7 @@
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
   const APP_V = 16;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
-    if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) location.replace(location.pathname + "?r=" + v.v + location.hash);
+    if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
   applyTheme();
   app.innerHTML = `<div class="empty"><div class="big">🐼</div>${t("loading")}</div>`;
