@@ -128,7 +128,7 @@
     p_min: ["Minimal xarid summasi (so‘m, ixtiyoriy)"], p_max: ["Eng ko‘p chegirma (so‘m, foiz uchun, ixtiyoriy)"], p_limit: ["Jami necha marta ishlatiladi (bo‘sh = cheksiz)"],
     p_yangi: ["Faqat birinchi xarid uchun"], p_muddat: ["Tugash sanasi (ixtiyoriy)"], p_faol: ["Faol (ishlayapti)"], p_izoh: ["Izoh (faqat siz ko‘rasiz)"],
     p_used: ["marta ishlatildi"], promo_new: ["➕ Yangi promokod"], promo_personal: ["shaxsiy (referal bonus)"], p_on: ["✅ faol"], p_off: ["⏸ o‘chiq"],
-    h_promo: ["Har mijoz bitta promokodni faqat 1 marta ishlata oladi. Mijoz savatdagi «Promokod» maydoniga yozadi, narx o‘zi kamayadi."],
+    h_promo: ["Promokodni faqat adminlar shu yerda qo‘shadi. Faol promokod bo‘lmasa, savatda «Promokod» maydoni umuman chiqmaydi. Har mijoz bitta promokodni faqat 1 marta ishlata oladi."],
     rep_send: ["📤 Guruhga hozir yuborish"], rep_auto: ["Bu hisobot har kuni soat 22:00 da admin guruhiga o‘zi yuboriladi."],
     bts_hint: ["Narxni BTS kalkulyatoridan tekshirib yozing (bts.uz yoki 1230). Bo‘sh qolsa, mijozga narx ko‘rsatilmaydi — faqat izoh chiqadi."], bts_price: ["Narx, so‘m"], bts_days_l: ["Muddat: 2–3 kun"],
     ref_adm_hint: ["Har mijozning profilida shaxsiy havola bor. Do‘sti shu havola orqali botga kirib birinchi xaridini qilsa — do‘stga chegirma, to‘lov «To‘landi» bo‘lgach taklif qilganga bonus promokod (bot o‘zi yuboradi). Summalarni «Do‘kon sozlamalari»da o‘zgartirasiz."],
@@ -542,7 +542,7 @@
     ["⚙️ Sozlamalar", "«Admin» → «Do‘kon sozlamalari»: telefonlar, ish vaqti, karta raqami (BTS to‘lovi uchun mijozga o‘zi yuboriladi), yetkazib berish matni, botdagi salom matni, Instagram/YouTube/kanal/guruh."],
     ["🌐 Tarjima noto‘g‘ri chiqsa", "Matnni faqat o‘zbekcha yozasiz — rus va ingliz tiliga o‘zi o‘giriladi. Xato bo‘lsa: «📊 Jadval» → «Tarjimalar» varag‘ida o‘sha qatorni tuzating."],
     ["🔔 «Kelganda xabar bering»", "Mahsulot tugaganda («❌ Tugadi») mijozlar uning ostidagi «🔔 Kelganda xabar bering» tugmasini bosadi. Mahsulotni yana «✅ Sotuvga qaytarish» qilsangiz, bot FAQAT o‘sha bosganlarga o‘zi xabar yuboradi. Necha kishi kutayotgani «Mahsulotlar» ro‘yxatida 🔔 belgisi bilan ko‘rinadi."],
-    ["🎟 Promokod", "«Admin» → «Promokodlar» → «Yangi promokod». Kod (masalan BAHOR10), turi (foiz yoki so‘m), qiymati. Ixtiyoriy: minimal xarid, eng ko‘p chegirma, necha marta ishlatilishi, tugash sanasi, «faqat birinchi xarid».\nMaslahat: 5–10% yoki 20–50 ming so‘m, minimal xarid bilan (masalan 300 000 dan). Instagram/kanalda e’lon qiling, muddat qo‘ying — shoshiltiradi.\nTo‘xtatish uchun ✏️ → «Faol» belgisini olib tashlang."],
+    ["🎟 Promokod", "«Admin» → «Promokodlar» → «Yangi promokod». Promokodni faqat adminlar qo‘shadi — avtomatik kod yo‘q. Kod (masalan BAHOR10), turi (foiz yoki so‘m), qiymati. Ixtiyoriy: minimal xarid, eng ko‘p chegirma, necha marta ishlatilishi, tugash sanasi, «faqat birinchi xarid».\nMaslahat: 5–10% yoki 20–50 ming so‘m, minimal xarid bilan (masalan 300 000 dan). Instagram/kanalda e’lon qiling, muddat qo‘ying — shoshiltiradi.\nTo‘xtatish uchun ✏️ → «Faol» belgisini olib tashlang."],
     ["🤝 Do‘st taklifi (referal)", "Har mijozda shaxsiy havola bor (Profil → «Do‘stni taklif qiling»). Do‘sti shu havola orqali kelib birinchi xaridini qilsa — do‘stga chegirma o‘zi qo‘llanadi. Siz buyurtmani «To‘landi» qilganingizda taklif qilganga bonus promokod bot orqali o‘zi boradi.\nSummalar: «Do‘kon sozlamalari» → ref_ qatorlari. «Admin» → «Do‘st taklifi»da kim ko‘p taklif qilgani ko‘rinadi."],
     ["🚚 BTS narxlari", "«Admin» → «BTS narxlari»: har viloyat uchun taxminiy narx va muddatni yozing (bts.uz kalkulyatori yoki 1230). Mijoz savatda viloyatni tanlaydi va taxminiy narxni ko‘radi. Bo‘sh qolsa, faqat izoh chiqadi."],
     ["📊 Kunlik hisobot", "Har kuni 22:00 da admin guruhiga o‘zi keladi: yangi foydalanuvchilar, kanal/guruh a’zolari, buyurtmalar, HAQIQIY sotuv (to‘langanlar), promokodlar, kutish ro‘yxati. Istalgan payt «Admin» → «Kunlik hisobot»da ko‘rasiz.\nMuhim: sotuv aniq chiqishi uchun to‘lov kelganda buyurtmani albatta «To‘landi» qiling."],
@@ -628,6 +628,8 @@
   }
   function promoHtml() {
     const p = S.promo, o = S.me && S.me.ref && S.me.ref.offer;
+    const mine = S.me && S.me.ref && (S.me.ref.codes || []).length;
+    if (!S.settings.promo && !mine && !p.ok) return o ? `<div class="f"><div class="infobox">${esc(t("ref_offer").replace("{f}", money(o.amount)).replace("{m}", o.min ? t("ref_min_t").replace("{m}", money(o.min)) : ""))}</div></div>` : "";
     const offer = o ? `<div class="infobox" style="margin-bottom:8px">${esc(t("ref_offer").replace("{f}", money(o.amount)).replace("{m}", o.min ? t("ref_min_t").replace("{m}", money(o.min)) : ""))}</div>` : "";
     if (p.ok && p.sub === total()) return `<div class="f"><label>${t("promo")}</label>${offer}<div class="promo-ok"><b>${esc(p.code)}</b><span>−${money(p.d)}</span><button class="link" data-promo-rm>${t("promo_rm")}</button></div></div>`;
     return `<div class="f" id="f-promo"><label>${t("promo")}</label>${offer}<div class="promo-row"><input id="promo-in" value="${esc(p.input)}" placeholder="${esc(t("promo_ph"))}" autocapitalize="characters" autocomplete="off">
