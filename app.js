@@ -103,6 +103,36 @@
     h_banner: ["Rasm eni bo‘yidan ~2,3 barobar uzun bo‘lsin (masalan 1200×520). Rasm bo‘lmasa, rangli fon chiqadi.", "Ширина изображения ~2,3× высоты (напр. 1200×520). Без фото — цветной фон.", "Image ~2.3× wider than tall (e.g. 1200×520). Without image — a colored background."],
     main_img: ["★ Asosiy", "★ Главное", "★ Main"],
     share_text: ["Panda Kids — bolalar uchun hamma narsa bir joyda 🐼", "Panda Kids — всё для детей в одном месте 🐼", "Panda Kids — everything for kids in one place 🐼"],
+    notify_me: ["🔔 Kelganda xabar bering", "🔔 Сообщить о поступлении", "🔔 Notify me"], notify_on: ["✅ Kelganda xabar beramiz", "✅ Сообщим о поступлении", "✅ We'll notify you"],
+    notify_short: ["🔔 Kelganda ayting", "🔔 Сообщить", "🔔 Notify me"], notify_sub: ["Mahsulot qaytsa, botda xabar keladi. Bekor qilish uchun yana bosing.", "Когда товар появится, бот напишет вам. Нажмите ещё раз, чтобы отменить.", "The bot will message you when it's back. Tap again to cancel."],
+    notify_ok: ["Kelganda xabar beramiz 🔔", "Сообщим, когда появится 🔔", "We'll let you know 🔔"], notify_off: ["Bekor qilindi", "Отменено", "Cancelled"],
+    promo: ["🎟 Promokod", "🎟 Промокод", "🎟 Promo code"], promo_ph: ["Promokodni yozing", "Введите промокод", "Enter promo code"], apply: ["Qo‘llash", "Применить", "Apply"],
+    promo_rm: ["Olib tashlash", "Убрать", "Remove"], discount: ["Chegirma", "Скидка", "Discount"], to_pay: ["To‘lanadi", "К оплате", "To pay"], promo_ok: ["Promokod qo‘llandi ✅", "Промокод применён ✅", "Promo code applied ✅"],
+    ref_disc: ["🎁 Do‘st taklifi", "🎁 Приглашение друга", "🎁 Friend invite"],
+    region: ["Viloyat", "Область", "Region"], pick_region: ["Viloyatni tanlang", "Выберите область", "Choose a region"],
+    address2: ["Tuman va BTS filiali", "Район и отделение BTS", "District and BTS office"], addr_ph2: ["Masalan: Quva tumani, markaziy BTS filiali", "Например: Кувинский р-н, центральное отделение BTS", "E.g.: Quva district, central BTS office"],
+    bts_est: ["🚚 Taxminiy BTS narxi", "🚚 Примерно за BTS", "🚚 Approx. BTS cost"], bts_days: ["yetib borish", "доставка", "delivery"],
+    repeat: ["🔁 Yana buyurtma berish", "🔁 Повторить заказ", "🔁 Order again"], repeat_ok: ["Savatga qo‘shildi", "Добавлено в корзину", "Added to cart"],
+    repeat_miss: ["Ba’zi mahsulotlar hozir yo‘q", "Некоторых товаров сейчас нет", "Some items are unavailable now"], repeat_none: ["Bu mahsulotlar hozir yo‘q", "Этих товаров сейчас нет", "These items are unavailable now"],
+    ref_title: ["🎁 Do‘stni taklif qiling", "🎁 Пригласите друга", "🎁 Invite a friend"],
+    ref_how: ["Havolangizni do‘stingizga yuboring. Do‘stingiz birinchi xaridida {f} chegirma oladi{m}. U to‘lov qilgach, sizga {b}lik promokod beramiz 🎁", "Отправьте ссылку другу. Друг получит скидку {f} на первую покупку{m}. Когда он оплатит заказ, вы получите промокод на {b} 🎁", "Send your link to a friend. They get {f} off their first order{m}. Once they pay, you get a {b} promo code 🎁"],
+    ref_min_t: [" ({m}dan oshgan xaridga)", " (при покупке от {m})", " (orders from {m})"],
+    ref_link: ["Sizning havolangiz", "Ваша ссылка", "Your link"], ref_share: ["📤 Do‘stlarga yuborish", "📤 Отправить друзьям", "📤 Share with friends"], ref_copy: ["📋 Nusxa olish", "📋 Копировать", "📋 Copy"],
+    copied: ["Nusxa olindi", "Скопировано", "Copied"], ref_invited: ["Taklif qilinganlar", "Приглашено", "Invited"], ref_paid: ["Xarid qilganlar", "Купили", "Purchased"],
+    ref_codes: ["Sizning bonus promokodlaringiz", "Ваши бонусные промокоды", "Your bonus promo codes"], ref_until: ["gacha", "до", "until"],
+    ref_offer: ["🎁 Do‘stingiz taklifi: birinchi xaridga {f} chegirma{m}!", "🎁 По приглашению друга: скидка {f} на первую покупку{m}!", "🎁 Friend invite: {f} off your first order{m}!"],
+    ref_text: ["Panda Kids — bolalar do‘koni 🐼 Shu havola orqali kirsangiz, birinchi xaridga chegirma olasiz:", "Panda Kids — детский магазин 🐼 По этой ссылке — скидка на первую покупку:", "Panda Kids — kids' store 🐼 Use this link to get a discount on your first order:"],
+    ref_off: ["Do‘st taklifi hozircha o‘chirilgan.", "Приглашения сейчас отключены.", "Invites are turned off for now."],
+    adm_promos: ["🎟 Promokodlar"], adm_report: ["📊 Kunlik hisobot"], adm_bts: ["🚚 BTS narxlari"], adm_ref: ["🤝 Do‘st taklifi (referal)"],
+    p_kod: ["Kod (lotin harf va raqam, masalan BAHOR10)"], p_turi: ["Chegirma turi"], p_foiz: ["Foiz (%)"], p_summa: ["Summa (so‘m)"], p_qiymat: ["Chegirma qiymati"],
+    p_min: ["Minimal xarid summasi (so‘m, ixtiyoriy)"], p_max: ["Eng ko‘p chegirma (so‘m, foiz uchun, ixtiyoriy)"], p_limit: ["Jami necha marta ishlatiladi (bo‘sh = cheksiz)"],
+    p_yangi: ["Faqat birinchi xarid uchun"], p_muddat: ["Tugash sanasi (ixtiyoriy)"], p_faol: ["Faol (ishlayapti)"], p_izoh: ["Izoh (faqat siz ko‘rasiz)"],
+    p_used: ["marta ishlatildi"], promo_new: ["➕ Yangi promokod"], promo_personal: ["shaxsiy (referal bonus)"], p_on: ["✅ faol"], p_off: ["⏸ o‘chiq"],
+    h_promo: ["Har mijoz bitta promokodni faqat 1 marta ishlata oladi. Mijoz savatdagi «Promokod» maydoniga yozadi, narx o‘zi kamayadi."],
+    rep_send: ["📤 Guruhga hozir yuborish"], rep_auto: ["Bu hisobot har kuni soat 22:00 da admin guruhiga o‘zi yuboriladi."],
+    bts_hint: ["Narxni BTS kalkulyatoridan tekshirib yozing (bts.uz yoki 1230). Bo‘sh qolsa, mijozga narx ko‘rsatilmaydi — faqat izoh chiqadi."], bts_price: ["Narx, so‘m"], bts_days_l: ["Muddat: 2–3 kun"],
+    ref_adm_hint: ["Har mijozning profilida shaxsiy havola bor. Do‘sti shu havola orqali botga kirib birinchi xaridini qilsa — do‘stga chegirma, to‘lov «To‘landi» bo‘lgach taklif qilganga bonus promokod (bot o‘zi yuboradi). Summalarni «Do‘kon sozlamalari»da o‘zgartirasiz."],
+    ref_top: ["Eng ko‘p taklif qilganlar"], waiting_n: ["kutmoqda"],
   };
   const FAQ = [
     [["🛒 Qanday buyurtma beraman?", "🛒 Как оформить заказ?", "🛒 How do I order?"],
@@ -131,7 +161,7 @@
     products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
     sending: false, orderNo: "", sheetId: null, me: null, meLoading: false, meError: "",
-    lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false,
+    lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false, waits: [], promo: { code: "", input: "" }, X: {}, pe: null,
   };
   if (!LANGS.some((l) => l[0] === S.lang)) S.lang = "uz"; // yangi kirgan odamga doim o'zbekcha
   const LI = () => Math.max(0, LANGS.findIndex((l) => l[0] === S.lang));
@@ -212,6 +242,7 @@
       if (!data.ok) throw new Error(data.error || "katalog");
       save("pk_catalog", data); setCatalog(data); render();
       if (S.sheetId) openSheet(S.sheetId);
+      else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const pid = new URLSearchParams(location.search).get("p"); if (pid && byId(pid)) openSheet(pid); }
     } catch (e) {
       if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = fetchCatalog; }
     }
@@ -227,8 +258,9 @@
   }
 
   // ---------- Kichik bloklar ----------
-  function buyBlock(p) {
-    if (!canBuy(p)) return `<button class="add" disabled>${p.available ? t("ask_price") : t("soon")}</button>`;
+  function buyBlock(p, big) {
+    if (!p.available) { const on = S.waits.includes(p.id); return `<button class="add notify ${on ? "on" : ""}" data-wait="${esc(p.id)}">${on ? (big ? t("notify_on") : "✅") : t(big ? "notify_me" : "notify_short")}</button>${big ? `<div class="hint" style="text-align:center">${t("notify_sub")}</div>` : ""}`; }
+    if (!canBuy(p)) return `<button class="add" disabled>${t("ask_price")}</button>`;
     const q = S.cart[p.id] || 0;
     if (!q) return `<button class="add" data-add="${esc(p.id)}">${t("add_cart")}</button>`;
     return `<div class="step"><button data-dec="${esc(p.id)}">−</button><b>${q}</b><button data-inc="${esc(p.id)}">+</button></div>`;
@@ -459,6 +491,10 @@
         ${tile('data-go="admcats"', "📂", t("adm_cats").replace(/^\S+\s/, ""), S.cats.length + " " + t("pcs"))}
         ${tile('data-go="admbanners"', "🖼", t("adm_banners").replace(/^\S+\s/, ""), S.banners.length + " " + t("pcs"))}
         ${tile('data-adm="settings"', "⚙️", t("adm_settings").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admreport"', "📊", t("adm_report").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admpromos"', "🎟", t("adm_promos").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admref"', "🤝", t("adm_ref").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admbts"', "🚚", t("adm_bts").replace(/^\S+\s/, ""))}
         ${tile('data-go="admguide"', "❓", t("adm_guide").replace(/^\S+\s/, ""))}
         <a class="a-tile" href="https://docs.google.com/spreadsheets/d/1c9SINinp7dN0n76ZRHnm77qYLpjpapB45z99psoR4m8" data-ext><span class="ai">📊</span><b>${t("adm_sheet").replace(/^\S+\s/, "")}</b></a>
       </div>
@@ -472,7 +508,7 @@
       ${list.map((p) => `<div class="ap-row">
         <div class="ap-pic" data-open="${esc(p.id)}">${p.image ? `<img src="${esc(imgUrl(p.images[0], 200))}" alt="">` : emo(p.category)}</div>
         <div class="ap-mid" data-open="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.price > 0 ? money(p.price) : "—"}</small>
-          <small>${p.available ? "✅" : "❌"}${p.popular ? " ⭐" : ""}${p.isNew ? " 🆕" : ""}${p.video ? " 🎬" : ""} · 🖼 ${p.images.length}</small></div>
+          <small>${p.available ? "✅" : "❌"}${p.popular ? " ⭐" : ""}${p.isNew ? " 🆕" : ""}${p.video ? " 🎬" : ""} · 🖼 ${p.images.length}${S.X.waits && S.X.waits.counts && S.X.waits.counts[p.id] ? ` · 🔔 ${S.X.waits.counts[p.id]} ${t("waiting_n")}` : ""}</small></div>
         <div class="ap-btns"><button class="c-btn" data-ed="${esc(p.id)}">✏️</button>
           <button class="c-btn ${p.available ? "" : "red"}" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? "❌" : "✅"}</button></div>
       </div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
@@ -505,6 +541,11 @@
     ["⭐ Izohlar", "Har yangi izoh admin guruhiga keladi. Yomon yoki reklama izohni guruhdagi «🙈 Yashirish» yoki mahsulot ichidagi «Yashirish» bilan yashirasiz."],
     ["⚙️ Sozlamalar", "«Admin» → «Do‘kon sozlamalari»: telefonlar, ish vaqti, karta raqami (BTS to‘lovi uchun mijozga o‘zi yuboriladi), yetkazib berish matni, botdagi salom matni, Instagram/YouTube/kanal/guruh."],
     ["🌐 Tarjima noto‘g‘ri chiqsa", "Matnni faqat o‘zbekcha yozasiz — rus va ingliz tiliga o‘zi o‘giriladi. Xato bo‘lsa: «📊 Jadval» → «Tarjimalar» varag‘ida o‘sha qatorni tuzating."],
+    ["🔔 «Kelganda xabar bering»", "Mahsulot tugaganda («❌ Tugadi») mijozlar uning ostidagi «🔔 Kelganda xabar bering» tugmasini bosadi. Mahsulotni yana «✅ Sotuvga qaytarish» qilsangiz, bot FAQAT o‘sha bosganlarga o‘zi xabar yuboradi. Necha kishi kutayotgani «Mahsulotlar» ro‘yxatida 🔔 belgisi bilan ko‘rinadi."],
+    ["🎟 Promokod", "«Admin» → «Promokodlar» → «Yangi promokod». Kod (masalan BAHOR10), turi (foiz yoki so‘m), qiymati. Ixtiyoriy: minimal xarid, eng ko‘p chegirma, necha marta ishlatilishi, tugash sanasi, «faqat birinchi xarid».\nMaslahat: 5–10% yoki 20–50 ming so‘m, minimal xarid bilan (masalan 300 000 dan). Instagram/kanalda e’lon qiling, muddat qo‘ying — shoshiltiradi.\nTo‘xtatish uchun ✏️ → «Faol» belgisini olib tashlang."],
+    ["🤝 Do‘st taklifi (referal)", "Har mijozda shaxsiy havola bor (Profil → «Do‘stni taklif qiling»). Do‘sti shu havola orqali kelib birinchi xaridini qilsa — do‘stga chegirma o‘zi qo‘llanadi. Siz buyurtmani «To‘landi» qilganingizda taklif qilganga bonus promokod bot orqali o‘zi boradi.\nSummalar: «Do‘kon sozlamalari» → ref_ qatorlari. «Admin» → «Do‘st taklifi»da kim ko‘p taklif qilgani ko‘rinadi."],
+    ["🚚 BTS narxlari", "«Admin» → «BTS narxlari»: har viloyat uchun taxminiy narx va muddatni yozing (bts.uz kalkulyatori yoki 1230). Mijoz savatda viloyatni tanlaydi va taxminiy narxni ko‘radi. Bo‘sh qolsa, faqat izoh chiqadi."],
+    ["📊 Kunlik hisobot", "Har kuni 22:00 da admin guruhiga o‘zi keladi: yangi foydalanuvchilar, kanal/guruh a’zolari, buyurtmalar, HAQIQIY sotuv (to‘langanlar), promokodlar, kutish ro‘yxati. Istalgan payt «Admin» → «Kunlik hisobot»da ko‘rasiz.\nMuhim: sotuv aniq chiqishi uchun to‘lov kelganda buyurtmani albatta «To‘landi» qiling."],
     ["🤖 Bot guruhda", "Guruhda kimdir «narxi qancha», «bormi» desa, bot o‘zi javob berib botga yo‘naltiradi. Buning uchun bot guruhda ADMIN bo‘lishi kerak."],
   ];
   function viewAdmGuide() {
@@ -556,12 +597,53 @@
         <div class="f" id="f-name"><label>${t("your_name")}</label><input data-f="name" value="${esc(f.name)}" placeholder="${t("name")}" autocomplete="name"></div>
         <div class="f" id="f-phone"><label>${t("phone")}</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel" autocomplete="tel"></div>
         <div class="f"><label>${t("how_get")}</label>${seg("delivery", [["yetkazish", t("deliv")], ["olib", t("pickup")]])}</div>
-        ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>${t("address")}</label><textarea data-f="address" placeholder="${t("addr_ph")}">${esc(f.address)}</textarea></div>` : ""}
+        ${f.delivery === "yetkazish" ? regionHtml() : ""}
+        ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>${hasBts() ? t("address2") : t("address")}</label><textarea data-f="address" placeholder="${hasBts() ? t("addr_ph2") : t("addr_ph")}">${esc(f.address)}</textarea></div>` : ""}
         ${f.delivery === "yetkazish" ? `<div class="f"><label>${t("payment")}</label><div class="infobox">${t("pre_card")}<br><small>${t("bts_note")}</small></div></div>`
           : `<div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}</div>`}
         <div class="f"><label>${t("comment")}</label><textarea data-f="comment" placeholder="${t("comment_ph")}">${esc(f.comment)}</textarea></div>
+        ${promoHtml()}
       </div>
-      <div class="sum"><div class="tot" style="border:0;margin:0;padding:0"><span>${t("total")}</span><span>${money(total())}</span></div><div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
+      <div class="sum">${disc().d ? `<div><span>${t("goods")}</span><span>${money(total())}</span></div><div class="disc"><span>${esc(disc().label)}</span><span>−${money(disc().d)}</span></div>` : ""}
+        <div class="tot" style="${disc().d ? "" : "border:0;margin:0;padding:0"}"><span>${disc().d ? t("to_pay") : t("total")}</span><span>${money(total() - disc().d)}</span></div>
+        ${f.delivery === "yetkazish" ? btsLine() : ""}<div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
+  }
+  // BTS, promokod va do'st taklifi
+  const hasBts = () => (S.settings.bts || []).length > 0;
+  function regionHtml() {
+    if (!hasBts()) return "";
+    return `<div class="f" id="f-region"><label>${t("region")}</label><select data-f="region"><option value="">${t("pick_region")}</option>${S.settings.bts.map((b) =>
+      `<option value="${esc(b.r)}" ${S.form.region === b.r ? "selected" : ""}>${esc(tx(b.r))}</option>`).join("")}</select></div>`;
+  }
+  function btsLine() {
+    const b = (S.settings.bts || []).find((x) => x.r === S.form.region);
+    const nt = tx(S.settings.bts_note || "");
+    if (!b || !b.price) return nt ? `<div class="bts-l"><small>${esc(nt)}</small></div>` : "";
+    return `<div class="bts-l"><span>${t("bts_est")}${b.days ? ` · ${esc(b.days)}` : ""}</span><span>~${money(b.price)}</span>${nt ? `<small>${esc(nt)}</small>` : ""}</div>`;
+  }
+  function refOffer() { const o = S.me && S.me.ref && S.me.ref.offer; return o && total() >= (o.min || 0) ? o.amount : 0; }
+  function disc() {
+    const pr = S.promo.ok && S.promo.sub === total() ? S.promo.d : 0, rf = refOffer();
+    return pr >= rf ? { d: pr, label: pr ? t("promo") + " " + S.promo.code : "" } : { d: rf, label: t("ref_disc") };
+  }
+  function promoHtml() {
+    const p = S.promo, o = S.me && S.me.ref && S.me.ref.offer;
+    const offer = o ? `<div class="infobox" style="margin-bottom:8px">${esc(t("ref_offer").replace("{f}", money(o.amount)).replace("{m}", o.min ? t("ref_min_t").replace("{m}", money(o.min)) : ""))}</div>` : "";
+    if (p.ok && p.sub === total()) return `<div class="f"><label>${t("promo")}</label>${offer}<div class="promo-ok"><b>${esc(p.code)}</b><span>−${money(p.d)}</span><button class="link" data-promo-rm>${t("promo_rm")}</button></div></div>`;
+    return `<div class="f" id="f-promo"><label>${t("promo")}</label>${offer}<div class="promo-row"><input id="promo-in" value="${esc(p.input)}" placeholder="${esc(t("promo_ph"))}" autocapitalize="characters" autocomplete="off">
+      <button class="c-btn" data-promo-apply ${p.busy ? "disabled" : ""}>${p.busy ? "…" : t("apply")}</button></div>${p.err ? `<div class="hint" style="color:#d33">${esc(p.err)}</div>` : ""}</div>`;
+  }
+  async function applyPromo() {
+    const code = (S.promo.input || "").trim().toUpperCase();
+    if (!code) return;
+    if (!IN_TG) return toast(t("open_in_tg"));
+    S.promo = { code: code, input: code, busy: true }; render();
+    try {
+      const r = await api({ action: "promo", code: code, subtotal: total() });
+      if (!r.code) throw new Error(r.label ? t("ref_disc") : t("send_fail"));
+      S.promo = { code: code, input: code, ok: true, d: r.discount, sub: total() }; toast(t("promo_ok")); haptic("medium");
+    } catch (e) { S.promo = { code: code, input: code, err: e.message || t("send_fail") }; }
+    render();
   }
   function viewDone() {
     return `<div class="done"><div class="big">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>${t("op_call")}</p><br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
@@ -575,11 +657,12 @@
       const res = await api({ action: "me" });
       const wasAdmin = isAdmin();
       S.me = res;
+      if (Array.isArray(res.waits)) S.waits = res.waits;
       if (res.phone && !S.form.phone) { S.form.phone = res.phone; saveForm(); }
       if (res.admin !== wasAdmin) { render(); S.meLoading = false; return; }
     } catch (e) { S.meError = e.message || "Error"; }
     S.meLoading = false;
-    if (S.view === "orders" || S.view === "profile") render();
+    if (["orders", "profile", "ref", "checkout"].includes(S.view)) render();
   }
   const ICON = {
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -592,8 +675,8 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner"];
-    const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && S.view === "help") || (k === "admin" && ADM.includes(S.view));
+    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref"];
+    const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && (S.view === "help" || S.view === "ref")) || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
     return tab("home", t("n_home")) + tab("cats", t("n_cats")) + tab("cart", t("n_cart")) + tab("orders", t("n_orders")) + tab("profile", t("n_profile")) +
@@ -611,7 +694,20 @@
       <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
       <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
       ${o.trek ? `<div class="trek">${t("trek_l")}: <b>${esc(o.trek)}</b></div>` : ""}
-      <div class="o-tot">${money(o.total)}</div></div>`).join("");
+      ${o.discount ? `<div class="muted">${t("discount")}: −${money(o.discount)}</div>` : ""}
+      <div class="o-tot">${money(o.total)}</div>
+      <button class="c-btn" style="margin-top:8px;width:100%" data-repeat="${esc(o.no)}">${t("repeat")}</button></div>`).join("");
+  }
+  function repeatOrder(no) {
+    const o = ((S.me && S.me.orders) || []).find((x) => x.no === no); if (!o) return;
+    let list = String(o.ids || "").split(",").map((x) => x.split(":")).filter((x) => x[0]).map((x) => ({ p: byId(x[0]), q: Number(x[1]) || 1 }));
+    if (!list.length) list = String(o.items || "").split("\n").map((l) => l.match(/^(.*) × (\d+)$/)).filter(Boolean).map((m) => ({ p: S.products.find((p) => p.name === m[1]), q: Number(m[2]) }));
+    const ok = list.filter((x) => x.p && canBuy(x.p));
+    if (!ok.length) return toast(t("repeat_none"));
+    ok.forEach((x) => (S.cart[x.p.id] = Math.min(99, (S.cart[x.p.id] || 0) + x.q)));
+    save("pk_cart", S.cart); haptic("medium");
+    toast(ok.length < list.length ? t("repeat_miss") : t("repeat_ok"));
+    go("cart");
   }
   function settingsHtml() {
     const th = themeNow();
@@ -652,6 +748,83 @@
       </div></div>
       ${contactsHtml()}
       <div class="note">Panda Kids</div>`;
+  }
+  function viewRef() {
+    const head = header(t("ref_title"));
+    if (!IN_TG) return head + `<div class="empty"><div class="big">🎁</div>${t("open_in_tg")}</div>`;
+    if (!S.me) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
+    const r = S.me.ref || {}, st = S.settings.ref || {};
+    if (!r.on) return head + `<div class="empty"><div class="big">🎁</div>${t("ref_off")}</div>`;
+    const how = t("ref_how").replace("{f}", money(st.friend || 0)).replace("{b}", money(st.bonus || 0)).replace("{m}", st.min ? t("ref_min_t").replace("{m}", money(st.min)) : "");
+    return head + `<div class="sec" style="padding-top:4px">
+      <div class="ref-hero"><div class="big">🎁</div><p>${esc(how)}</p></div>
+      <div class="lbl">${t("ref_link")}</div><div class="ref-link">${esc(r.link)}</div>
+      <div class="c-btns"><button class="c-btn" data-ref-share>${t("ref_share")}</button><button class="c-btn" data-ref-copy>${t("ref_copy")}</button></div>
+      <div class="stats" style="margin-top:14px;grid-template-columns:1fr 1fr"><div><b>${r.invited || 0}</b><span>${t("ref_invited")}</span></div><div><b>${r.rewarded || 0}</b><span>${t("ref_paid")}</span></div></div>
+      ${(r.codes || []).length ? `<div class="lbl">${t("ref_codes")}</div>${r.codes.map((c) => `<div class="promo-ok"><b>${esc(c.kod)}</b><span>−${money(c.qiymat)}</span><small>${c.muddat ? esc(c.muddat) + " " + t("ref_until") : ""}</small></div>`).join("")}` : ""}
+    </div>`;
+  }
+  // ---------- Admin: promokod, hisobot, BTS, referal ----------
+  async function loadX(key, op, quiet) {
+    if (!quiet) { S.X[key] = { loading: true }; render(); }
+    try { S.X[key] = await api({ action: "admin", op: op }); } catch (e) { S.X[key] = { err: e.message || "Error" }; }
+    if (key === "bts" && S.X.bts.list) S.X.bts.ed = S.X.bts.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, S.X.bts.list.find((x) => x.r === r) || {}));
+    render();
+  }
+  function xState(key, head) {
+    const a = S.X[key] || {};
+    if (a.loading || !S.X[key]) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
+    if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
+    return "";
+  }
+  function viewAdmPromos() {
+    const head = header(t("adm_promos"), `<button class="link" data-xreload="promos">${t("refresh")}</button>`);
+    const w = xState("promos", head); if (w) return w;
+    return head + `<div class="sec" style="padding-top:4px"><button class="add" data-pe-new style="margin-bottom:8px">${t("promo_new")}</button>
+      <div class="hint" style="margin-bottom:10px">${t("h_promo")}</div>
+      ${S.X.promos.list.map((p) => `<div class="ap-row"><div class="ap-pic">🎟</div><div class="ap-mid"><b>${esc(p.kod)} · ${p.turi === "foiz" ? p.qiymat + "%" : money(p.qiymat)}</b>
+        <small>${p.faol ? t("p_on") : t("p_off")} · ${p.used}${p.limit ? "/" + p.limit : ""} ${t("p_used")}${p.min ? " · ≥ " + money(p.min) : ""}${p.yangi ? " · 1-xarid" : ""}</small>
+        <small>${p.muddat ? "⏳ " + esc(p.muddat) : ""}${p.egasi ? " · " + t("promo_personal") : ""}${p.izoh ? " · " + esc(p.izoh) : ""}</small></div>
+        <div class="ap-btns"><button class="c-btn" data-pe-edit="${p.k}">✏️</button><button class="c-btn red" data-pe-del="${p.k}">🗑</button></div></div>`).join("")}</div>`;
+  }
+  function viewPromoEdit() {
+    const e = S.pe;
+    const inp = (k, lbl, type, ph) => `<div class="f"><label>${lbl}</label><input data-pe="${k}" value="${esc(e[k])}" ${type ? `type="${type}"` : ""} ${ph ? `placeholder="${ph}"` : ""} ${type === "number" ? 'inputmode="numeric"' : ""}></div>`;
+    return header(t("adm_promos")) + `<div class="form">
+      ${inp("kod", t("p_kod"), "", "BAHOR10")}
+      <div class="f"><label>${t("p_turi")}</label><div class="seg"><button data-pe-turi="foiz" class="${e.turi === "foiz" ? "on" : ""}">${t("p_foiz")}</button><button data-pe-turi="summa" class="${e.turi === "summa" ? "on" : ""}">${t("p_summa")}</button></div></div>
+      ${inp("qiymat", t("p_qiymat") + (e.turi === "foiz" ? " (%)" : " (so‘m)"), "number")}
+      ${inp("min", t("p_min"), "number")}${e.turi === "foiz" ? inp("max", t("p_max"), "number") : ""}${inp("limit", t("p_limit"), "number")}
+      ${inp("muddat", t("p_muddat"), "date")}${inp("izoh", t("p_izoh"))}
+      <label class="sw"><input type="checkbox" data-pe="yangi" ${e.yangi ? "checked" : ""}><span>${t("p_yangi")}</span></label>
+      <label class="sw"><input type="checkbox" data-pe="faol" ${e.faol ? "checked" : ""}><span>${t("p_faol")}</span></label>
+      <button class="add big-btn" data-pe-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <div class="hint">${t("h_promo")}</div></div>`;
+  }
+  function viewAdmReport() {
+    const head = header(t("adm_report"), `<button class="link" data-xreload="report">${t("refresh")}</button>`);
+    const w = xState("report", head); if (w) return w;
+    return head + `<div class="sec" style="padding-top:4px"><div class="report">${S.X.report.text.replace(/\n/g, "<br>")}</div>
+      <button class="add" style="margin-top:12px" data-rep-send ${S.saving ? "disabled" : ""}>${S.saving ? t("sending") : t("rep_send")}</button>
+      <div class="hint">${t("rep_auto")}</div></div>`;
+  }
+  function viewAdmBts() {
+    const head = header(t("adm_bts"));
+    const w = xState("bts", head); if (w) return w;
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("bts_hint")}</div>
+      ${S.X.bts.ed.map((b, i) => `<div class="bts-row"><b>${esc(b.r)}</b><input data-bts="${i}" data-k="price" value="${esc(b.price || "")}" inputmode="numeric" placeholder="${t("bts_price")}">
+        <input data-bts="${i}" data-k="days" value="${esc(b.days || "")}" placeholder="${t("bts_days_l")}"></div>`).join("")}
+      <button class="add big-btn" data-bts-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button></div>`;
+  }
+  function viewAdmRef() {
+    const head = header(t("adm_ref"));
+    const w = xState("ref", head); if (w) return w;
+    const st = S.settings.ref || {};
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("ref_adm_hint")}</div>
+      <div class="stats"><div><b>${st.on ? "✅" : "⏸"}</b><span>holat</span></div><div><b>${money(st.friend || 0)}</b><span>do‘stga</span></div><div><b>${money(st.bonus || 0)}</b><span>taklif qilganga</span></div></div>
+      <button class="c-btn" data-adm="settings" style="margin-bottom:12px">⚙️ ${t("adm_settings").replace(/^\S+\s/, "")}</button>
+      <div class="lbl">${t("ref_top")}</div>
+      ${S.X.ref.top.length ? S.X.ref.top.map((x, i) => `<div class="ap-row"><div class="ap-pic">${i + 1}</div><div class="ap-mid"><b>${esc(x.name)}</b><small>${x.n} ${t("ref_invited").toLowerCase()} · ${x.paid} ${t("ref_paid").toLowerCase()}</small></div></div>`).join("") : `<div class="muted">—</div>`}</div>`;
   }
   function adminProfile() {
     return `<div class="sec"><div class="sec-h"><h2>${t("adm")}</h2></div><div class="menu">
@@ -765,14 +938,14 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
     const keep = [...document.querySelectorAll(".row, .cats, .banners")].map((el) => el.scrollLeft);
     const y = window.scrollY;
     app.innerHTML = (VIEWS[v] || viewHome)();
-    const showNav = !["checkout", "edit", "catedit", "banner", "admsettings"].includes(v);
+    const showNav = !["checkout", "edit", "catedit", "banner", "admsettings", "promoedit"].includes(v);
     $("#nav").innerHTML = showNav ? navHtml() : "";
     $("#nav").classList.toggle("hidden", !showNav);
     document.body.classList.toggle("has-nav", showNav);
@@ -792,7 +965,7 @@
     const n = count();
     if (["home", "cats", "cat", "age", "favs"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
     if (S.view === "cart") return n ? { text: t("to_checkout"), go: () => go("checkout") } : null;
-    if (S.view === "checkout") return { text: S.sending ? t("sending") : `${t("order_btn")} · ${money(total())}`, go: submit, busy: S.sending };
+    if (S.view === "checkout") return { text: S.sending ? t("sending") : `${t("order_btn")} · ${money(total() - disc().d)}`, go: submit, busy: S.sending };
     return null;
   }
   function updateButtons() {
@@ -825,13 +998,18 @@
     S.view = v; closeSheet(); render(); window.scrollTo(0, 0);
     if (v === "orders" || v === "profile") loadMe(v === "orders");
     if (v === "admorders" && !(S.ao && S.ao.list)) loadAdm("orders");
+    if (v === "ref") loadMe(true);
+    if (v === "checkout" && S.promo.ok && S.promo.sub !== total()) { S.promo.input = S.promo.code; S.promo.ok = false; applyPromo(); }
+    const XL = { admpromos: ["promos", "promo_list"], admreport: ["report", "report"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"] };
+    if (XL[v]) loadX(XL[v][0], XL[v][1]);
+    if (v === "admprods") loadX("waits", "waits", true);
   }
   function openCat(name) {
     const c = catOf(name);
     if (c && c.parent) { S.cat = c.parent; S.sub = c.name; } else { S.cat = name; S.sub = ""; }
     go("cat");
   }
-  function saveForm() { save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment }); }
+  function saveForm() { save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment, region: S.form.region || "" }); }
 
   // ---------- Mahsulot oynasi ----------
   function reviewsHtml(p) {
@@ -865,7 +1043,7 @@
     el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${gallery(p)}<div class="body">
       <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}<div class="desc">${esc(desc)}</div>
       ${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>${t("video_btn")}</b><small>${t("video_sub")}</small></span></a>` : ""}
-      ${buyBlock(p)}
+      ${buyBlock(p, true)}
       ${isAdmin() ? `<div class="adm-bar" style="margin:14px 0 0"><b>${t("adm")}</b><div class="c-btns">
         <button class="c-btn" data-ed="${esc(p.id)}">${t("adm_edit")}</button>
         <button class="c-btn" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? t("adm_sold") : t("adm_back")}</button>
@@ -903,7 +1081,7 @@
     const mark = (id, bad) => { const el = $("#" + id); if (el) el.classList.toggle("err", bad); if (bad) ok = false; };
     mark("f-name", f.name.trim().length < 2);
     mark("f-phone", f.phone.replace(/\D/g, "").length < 9);
-    if (f.delivery === "yetkazish") mark("f-address", f.address.trim().length < 5);
+    if (f.delivery === "yetkazish") { mark("f-address", f.address.trim().length < 5); if (hasBts()) mark("f-region", !f.region); }
     return ok;
   }
   async function submit() {
@@ -913,13 +1091,14 @@
       action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })),
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
+      region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "",
     };
     S.sending = true; updateButtons();
     try {
       let res;
       if (DEMO) { await new Promise((r) => setTimeout(r, 700)); res = { ok: true, order: "DEMO" }; }
       else res = await api(payload);
-      S.orderNo = res.order; S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.me = null;
+      S.orderNo = res.order; S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.me = null; S.promo = { code: "", input: "" }; loadMe(true);
       try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
       S.sending = false; S.hist = []; go("done", true);
     } catch (e) {
@@ -954,10 +1133,29 @@
     if (d.themeNext !== undefined) { setTheme(themeNow() === "night" ? "day" : "night"); toast(t(themeNow() === "night" ? "th_night" : "th_day")); return; }
     if (d.theme) { setTheme(d.theme); return; }
     if (d.reload !== undefined) { S.me = null; S.meError = ""; render(); loadMe(true); return; }
-    if (d.invite !== undefined) {
-      const share = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + BOT) + "&text=" + encodeURIComponent(t("share_text"));
-      openLink(share); return;
+    if (d.invite !== undefined) { go("ref"); return; }
+    if (d.refShare !== undefined) { const l = S.me && S.me.ref && S.me.ref.link; if (l) openLink("https://t.me/share/url?url=" + encodeURIComponent(l) + "&text=" + encodeURIComponent(t("ref_text"))); return; }
+    if (d.refCopy !== undefined) { const l = S.me && S.me.ref && S.me.ref.link; if (l) { (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast(t("copied")), () => prompt("", l)); } return; }
+    if (d.wait) {
+      if (!IN_TG) { toast(t("open_in_tg")); return; }
+      const id = d.wait;
+      api({ action: "wait", id: id }).then((r) => {
+        S.waits = r.on ? S.waits.concat(id) : S.waits.filter((x) => x !== id);
+        toast(r.on ? t("notify_ok") : t("notify_off")); haptic("medium"); render(); if (S.sheetId) openSheet(S.sheetId, true);
+      }).catch((er) => toast(er.message || t("send_fail")));
+      return;
     }
+    if (d.promoApply !== undefined) { applyPromo(); return; }
+    if (d.promoRm !== undefined) { S.promo = { code: "", input: "" }; render(); return; }
+    if (d.repeat) { repeatOrder(d.repeat); return; }
+    if (d.xreload) { const m = { promos: "promo_list", report: "report" }; loadX(d.xreload, m[d.xreload]); return; }
+    if (d.peNew !== undefined) { S.pe = { k: 0, kod: "", turi: "foiz", qiymat: "", min: "", max: "", limit: "", muddat: "", izoh: "", yangi: false, faol: true }; go("promoedit"); return; }
+    if (d.peEdit) { const p = S.X.promos.list.find((x) => String(x.k) === d.peEdit); if (p) { S.pe = Object.assign({}, p, { min: p.min || "", max: p.max || "", limit: p.limit || "" }); go("promoedit"); } return; }
+    if (d.peTuri) { S.pe.turi = d.peTuri; haptic(); render(); return; }
+    if (d.peSave !== undefined) { adminCall({ op: "promo_save", p: S.pe }, t("saved"), () => { S.hist.pop(); S.view = "admpromos"; loadX("promos", "promo_list"); }); return; }
+    if (d.peDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "promo_delete", k: Number(d.peDel) }, t("deleted"), () => loadX("promos", "promo_list")); return; }
+    if (d.repSend !== undefined) { adminCall({ op: "report_send" }, "✅"); return; }
+    if (d.btsSave !== undefined) { adminCall({ op: "bts_save", list: S.X.bts.ed }, t("saved"), () => fetchCatalog()); return; }
     if (d.cat !== undefined) { haptic(); openCat(d.cat); return; }
     if (d.sub !== undefined) { S.sub = d.sub; S.age = ""; haptic(); render(); return; }
     if (d.ageGo) { S.age = d.ageGo; go("age"); return; }
@@ -1023,6 +1221,9 @@
     if (x.id === "q") { S.q = x.value; render._focus = true; render(); return; }
     if (x.id === "aq") { S.aq = x.value; const pos = x.selectionStart; render(); const n = $("#aq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
+    if (x.id === "promo-in") { S.promo.input = x.value.toUpperCase(); return; }
+    if (x.dataset.pe && S.pe) { S.pe[x.dataset.pe] = x.type === "checkbox" ? x.checked : x.value; return; }
+    if (x.dataset.bts !== undefined && S.X.bts && S.X.bts.ed) { S.X.bts.ed[Number(x.dataset.bts)][x.dataset.k] = x.value; return; }
     const val = x.type === "checkbox" ? x.checked : x.value;
     if (x.dataset.e && S.ed) { S.ed[x.dataset.e] = val; const b = x.closest(".f"); if (b) b.classList.remove("err"); return; }
     if (x.dataset.c && S.ce) { S.ce[x.dataset.c] = val; return; }
@@ -1042,6 +1243,8 @@
     const x = e.target;
     if (x.dataset && (x.dataset.e || x.dataset.c || x.dataset.b) && x.tagName === "SELECT") { x.dispatchEvent(new Event("input", { bubbles: true })); return; }
     if (x.dataset && x.dataset.e && x.type === "checkbox") { S.ed[x.dataset.e] = x.checked; return; }
+    if (x.dataset && x.dataset.pe && x.type === "checkbox" && S.pe) { S.pe[x.dataset.pe] = x.checked; return; }
+    if (x.dataset && x.dataset.f === "region") { S.form.region = x.value; saveForm(); const b = x.closest(".f"); if (b) b.classList.remove("err"); render(); return; }
     if (x.id === "files" && S.ed) {
       const fs = [...x.files].slice(0, 8);
       for (const f of fs) { try { S.ed.uploads.push(await resizeImage(f, 1100)); } catch (er) {} }
