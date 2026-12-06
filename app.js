@@ -1,0 +1,293 @@
+(() => {
+  "use strict";
+  const CFG = window.SHOP_CONFIG || {};
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const IN_TG = !!(tg && tg.initData);
+  const DEMO = !CFG.API_URL;
+  const $ = (s) => document.querySelector(s);
+  const app = $("#app");
+
+  const EMOJI = {
+    "kalyaskalar": "👶", "lyulkalar": "🛏️", "cho'miltirish": "🛁", "xodunoklar": "🚶",
+    "o'yinchoqlar": "🧸", "lego": "🧱", "mashinalar": "🚗", "aqiqa": "🎀", "kiyimlar": "👕",
+    "ovqatlantirish": "🍼", "stullar": "🪑", "velosipedlar": "🚲",
+  };
+  const emo = (c) => EMOJI[String(c || "").toLowerCase().replace(/[‘’`ʻ]/g, "'")] || "🎁";
+
+  const S = {
+    products: [], cats: [], banners: [], settings: {}, cart: load("pk_cart", {}), view: "home", cat: "all", q: "",
+    form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
+    sending: false, orderNo: "", sheetId: null,
+  };
+
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function money(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m"; }
+  function imgUrl(u) {
+    if (!u) return "";
+    const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);
+    return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w800" : u;
+  }
+  function haptic(t) { try { IN_TG && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} }
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 2200);
+  }
+  const note = () => S.settings.delivery_note || CFG.DELIVERY_NOTE || "";
+  const phone = () => S.settings.phone || CFG.PHONE || "";
+  const byId = (id) => S.products.find((p) => p.id === id);
+  const canBuy = (p) => p && p.available && p.price > 0;
+
+  // ---------- Katalog ----------
+  function setCatalog(data) {
+    S.products = (data.products || []).map((p) => ({
+      id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa"),
+      price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, image: imgUrl(p.image),
+      description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
+    })).filter((p) => p.id && p.name);
+    const seen = [];
+    S.products.forEach((p) => { if (!seen.includes(p.category)) seen.push(p.category); });
+    S.cats = seen;
+    S.banners = (data.banners || []).map((b) => ({ image: imgUrl(b.image), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || "") }));
+    S.settings = data.settings || {};
+    // Katalogda yo'q bo'lib qolgan mahsulotlarni savatdan olib tashlash
+    Object.keys(S.cart).forEach((id) => { if (!canBuy(byId(id))) delete S.cart[id]; });
+    save("pk_cart", S.cart);
+  }
+
+  async function fetchCatalog() {
+    if (DEMO) { setCatalog(window.DEMO_CATALOG || { products: [] }); render(); return; }
+    const cached = load("pk_catalog", null);
+    if (cached) { setCatalog(cached); render(); }
+    try {
+      const r = await fetch(CFG.API_URL + "?action=catalog&t=" + Date.now());
+      const data = await r.json();
+      if (!data.ok) throw new Error(data.error || "katalog");
+      save("pk_catalog", data); setCatalog(data); render();
+    } catch (e) {
+      if (!cached) { app.innerHTML = `<div class="empty"><div class="big">📶</div>Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.<br><br><button class="chip" id="retry">Qayta urinish</button></div>`; $("#retry").onclick = fetchCatalog; }
+    }
+  }
+
+  // ---------- Savat ----------
+  const count = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
+  const total = () => Object.entries(S.cart).reduce((s, [id, q]) => s + (byId(id) ? byId(id).price * q : 0), 0);
+  function setQty(id, q) {
+    if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(q, 99);
+    save("pk_cart", S.cart); haptic(); render();
+    if (S.sheetId) openSheet(S.sheetId);
+  }
+
+  // ---------- Ko'rinishlar ----------
+  function buyBlock(p) {
+    if (!canBuy(p)) return `<button class="add" disabled>${p.available ? "Narxini so‘rang" : "Tez kunda"}</button>`;
+    const q = S.cart[p.id] || 0;
+    if (!q) return `<button class="add" data-add="${esc(p.id)}">＋ Savatga</button>`;
+    return `<div class="step"><button data-dec="${esc(p.id)}">−</button><b>${q}</b><button data-inc="${esc(p.id)}">+</button></div>`;
+  }
+  function pic(p) {
+    let badge = "";
+    if (!p.available) badge = `<span class="badge soon">Tez kunda</span>`;
+    else if (p.old_price > p.price && p.price > 0) badge = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
+    const inner = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))">` : `<span class="emo">${emo(p.category)}</span>`;
+    return `<div class="pic">${inner}${badge}</div>`;
+  }
+  function priceHtml(p) {
+    if (!(p.price > 0)) return `<div class="price" style="color:var(--muted);font-size:14px">—</div>`;
+    return `<div class="price">${money(p.price)}${p.old_price > p.price ? `<span class="old">${money(p.old_price)}</span>` : ""}</div>`;
+  }
+  function card(p) {
+    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info"><div class="name">${esc(p.name)}</div>${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+  }
+
+  function viewHome() {
+    const user = IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    const hi = user && user.first_name ? `Assalomu alaykum, ${esc(user.first_name)}!` : "Assalomu alaykum!";
+    const q = S.q.trim().toLowerCase();
+    let list = S.products;
+    if (S.cat !== "all") list = list.filter((p) => p.category === S.cat);
+    if (q) list = list.filter((p) => (p.name + " " + p.category + " " + p.description).toLowerCase().includes(q));
+    const sale = S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0);
+    const pop = S.products.filter((p) => p.available && p.popular);
+    const showRows = S.cat === "all" && !q;
+
+    return `
+      <div class="hero">
+        <div class="hero-top"><img src="logo.png" alt="Panda Kids"><div><div class="hero-hi">${hi}</div><div class="hero-name">${esc(CFG.SHOP_NAME || "Panda Kids")} do‘koni</div></div></div>
+        <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Kalyaska, lyulka, o‘yinchoq..." value="${esc(S.q)}" autocomplete="off"></label>
+      </div>
+      ${showRows && S.banners.length ? `<div class="banners">${S.banners.map((b) => `<button class="banner" ${b.category ? `data-cat="${esc(b.category)}"` : ""}>${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : ""}<div class="b-txt">${b.title ? `<b>${esc(b.title)}</b>` : ""}${b.text ? `<span>${esc(b.text)}</span>` : ""}</div></button>`).join("")}</div>` : ""}
+      ${DEMO ? `<div class="demo">🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.</div>` : ""}
+      <div class="cats">
+        <button class="chip ${S.cat === "all" ? "on" : ""}" data-cat="all">🐼 Hammasi</button>
+        ${S.cats.map((c) => `<button class="chip ${S.cat === c ? "on" : ""}" data-cat="${esc(c)}">${emo(c)} ${esc(c)}</button>`).join("")}
+      </div>
+      ${showRows && sale.length ? `<div class="sec"><div class="sec-h"><h2>🔥 Chegirmalar</h2><span>${sale.length} ta</span></div><div class="row">${sale.map(card).join("")}</div></div>` : ""}
+      ${showRows && pop.length ? `<div class="sec"><div class="sec-h"><h2>⭐ Ko‘p sotilgan</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : ""}
+      <div class="sec"><div class="sec-h"><h2>${q ? "Qidiruv natijasi" : S.cat === "all" ? "Barcha mahsulotlar" : esc(S.cat)}</h2><span>${list.length} ta</span></div>
+        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">🔍</div>Hech narsa topilmadi</div>`}
+      </div>
+      <div class="note">${esc(note())}${phone() ? ` · ☎️ <a href="tel:${esc(phone().replace(/[^+\d]/g, ""))}">${esc(phone())}</a>` : ""}</div>`;
+  }
+
+  function viewCart() {
+    const ids = Object.keys(S.cart);
+    const head = `<div class="top">${IN_TG ? "" : `<button class="back" data-go="home">←</button>`}<h1>Savat</h1>${ids.length ? `<button class="link" id="clear">Tozalash</button>` : ""}</div>`;
+    if (!ids.length) return head + `<div class="empty"><div class="big">🛒</div>Savat bo‘sh<br><br><button class="chip on" data-go="home">Xaridni boshlash</button></div>`;
+    return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
+      <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(p.name)}</div><div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
+      <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
+      <div class="sum"><div><span>Mahsulotlar (${count()} ta)</span><span>${money(total())}</span></div><div><span>Yetkazib berish</span><span>kelishiladi</span></div><div class="tot"><span>Jami</span><span>${money(total())}</span></div></div>`;
+  }
+
+  function viewCheckout() {
+    const f = S.form;
+    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button data-seg="${key}" data-v="${v}" class="${f[key] === v ? "on" : ""}">${t}</button>`).join("")}</div>`;
+    return `<div class="top">${IN_TG ? "" : `<button class="back" data-go="cart">←</button>`}<h1>Rasmiylashtirish</h1></div>
+      <div class="form">
+        <div class="f" id="f-name"><label>Ismingiz</label><input data-f="name" value="${esc(f.name)}" placeholder="Ism" autocomplete="name"></div>
+        <div class="f" id="f-phone"><label>Telefon raqam</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel" autocomplete="tel"></div>
+        <div class="f"><label>Olish usuli</label>${seg("delivery", [["yetkazish", "🚚 Yetkazib berish"], ["olib", "🏬 Do‘kondan olib ketish"]])}</div>
+        ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>Manzil</label><textarea data-f="address" placeholder="Shahar, ko‘cha, uy, mo‘ljal">${esc(f.address)}</textarea></div>` : ""}
+        <div class="f"><label>To‘lov</label>${seg("payment", [["naqd", "💵 Naqd"], ["karta", "💳 Kartaga o‘tkazma"]])}</div>
+        <div class="f"><label>Izoh (ixtiyoriy)</label><textarea data-f="comment" placeholder="Rangi, qo‘ng‘iroq vaqti...">${esc(f.comment)}</textarea></div>
+      </div>
+      <div class="sum"><div class="tot" style="border:0;margin:0;padding:0"><span>Jami</span><span>${money(total())}</span></div><div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
+  }
+
+  function viewDone() {
+    return `<div class="done"><div class="big">🐼</div><h1>Rahmat!</h1><p>Buyurtmangiz qabul qilindi${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>Operatorimiz tez orada siz bilan bog‘lanadi.</p><br><button class="chip on" data-go="home">Bosh sahifaga</button></div>`;
+  }
+
+  function render() {
+    const v = S.view;
+    const keep = [...document.querySelectorAll(".row, .cats, .banners")].map((el) => el.scrollLeft);
+    const y = window.scrollY;
+    app.innerHTML = v === "home" ? viewHome() : v === "cart" ? viewCart() : v === "checkout" ? viewCheckout() : viewDone();
+    document.querySelectorAll(".row, .cats, .banners").forEach((el, i) => { if (keep[i]) el.scrollLeft = keep[i]; });
+    if (S.view === render._last) window.scrollTo(0, y);
+    render._last = S.view;
+    if (v === "home") {
+      const q = $("#q");
+      if (render._focus) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); render._focus = false; }
+    }
+    updateButtons();
+  }
+
+  // ---------- Asosiy tugma (Telegram MainButton yoki brauzer tugmasi) ----------
+  function mainSpec() {
+    const n = count();
+    if (S.view === "home") return n ? { text: `Savat · ${n} ta · ${money(total())}`, go: () => go("cart") } : null;
+    if (S.view === "cart") return n ? { text: "Rasmiylashtirish →", go: () => go("checkout") } : null;
+    if (S.view === "checkout") return { text: S.sending ? "Yuborilmoqda..." : `Buyurtma berish · ${money(total())}`, go: submit, busy: S.sending };
+    return null;
+  }
+  function updateButtons() {
+    const s = mainSpec();
+    if (IN_TG) {
+      const mb = tg.MainButton;
+      if (!s) mb.hide();
+      else {
+        mb.setParams({ text: s.text, color: "#FCBA12", text_color: "#111111", is_active: !s.busy, is_visible: true });
+        s.busy ? mb.showProgress(false) : mb.hideProgress();
+      }
+      S.view === "home" ? tg.BackButton.hide() : tg.BackButton.show();
+      return;
+    }
+    const bar = $("#fbar"), b = $("#fbtn");
+    if (!s) { bar.classList.add("hidden"); return; }
+    bar.classList.remove("hidden"); b.textContent = s.text; b.disabled = !!s.busy;
+  }
+  function onMain() { const s = mainSpec(); if (s && !s.busy) s.go(); }
+  function goBack() {
+    if (S.sheetId) return closeSheet();
+    go(S.view === "checkout" ? "cart" : "home");
+  }
+  function go(v) { S.view = v; closeSheet(); render(); window.scrollTo(0, 0); }
+
+  // ---------- Mahsulot oynasi ----------
+  function openSheet(id) {
+    const p = byId(id); if (!p) return;
+    S.sheetId = id;
+    const el = $("#sheet");
+    el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${pic(p)}<div class="body"><h3>${esc(p.name)}</h3>${priceHtml(p)}<div class="desc">${esc(p.description || p.category)}</div>${buyBlock(p)}</div></div>`;
+    el.classList.remove("hidden");
+    if (IN_TG) tg.BackButton.show();
+  }
+  function closeSheet() { S.sheetId = null; $("#sheet").classList.add("hidden"); if (IN_TG && S.view === "home") tg.BackButton.hide(); }
+
+  // ---------- Buyurtma ----------
+  function validate() {
+    const f = S.form; let ok = true;
+    const mark = (id, bad) => { const el = $("#" + id); if (el) el.classList.toggle("err", bad); if (bad) ok = false; };
+    mark("f-name", f.name.trim().length < 2);
+    mark("f-phone", f.phone.replace(/\D/g, "").length < 9);
+    if (f.delivery === "yetkazish") mark("f-address", f.address.trim().length < 5);
+    return ok;
+  }
+  async function submit() {
+    if (!validate()) { toast("Iltimos, qizil joylarni to‘ldiring"); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {} return; }
+    save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment });
+    const payload = {
+      action: "order", initData: IN_TG ? tg.initData : "",
+      items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })),
+      name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
+      address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.payment,
+    };
+    S.sending = true; updateButtons();
+    try {
+      let res;
+      if (DEMO) { await new Promise((r) => setTimeout(r, 700)); res = { ok: true, order: "DEMO" }; }
+      else {
+        // text/plain — Apps Script uchun "oddiy" so'rov (CORS preflight bo'lmaydi)
+        const r = await fetch(CFG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+        res = await r.json();
+      }
+      if (!res.ok) throw new Error(res.error || "Xatolik");
+      S.orderNo = res.order; S.cart = {}; save("pk_cart", {}); S.form.comment = "";
+      try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+      S.sending = false; go("done");
+    } catch (e) {
+      S.sending = false; updateButtons();
+      toast(e.message && e.message.length < 120 ? e.message : "Yuborib bo‘lmadi. Internetni tekshirib, qayta bosing.");
+    }
+  }
+
+  // ---------- Hodisalar ----------
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button, [data-open]");
+    if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
+    const d = t.dataset;
+    if (d.add) { e.stopPropagation(); setQty(d.add, 1); haptic("medium"); return; }
+    if (d.inc) { e.stopPropagation(); setQty(d.inc, (S.cart[d.inc] || 0) + 1); return; }
+    if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
+    if (d.cat) { S.cat = d.cat; haptic(); render(); return; }
+    if (d.go) { go(d.go); return; }
+    if (d.seg) { S.form[d.seg] = d.v; haptic(); render(); return; }
+    if (d.close !== undefined) { closeSheet(); return; }
+    if (d.open) { openSheet(d.open); return; }
+    if (t.id === "clear") { S.cart = {}; save("pk_cart", {}); render(); return; }
+    if (t.id === "fbtn") onMain();
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.id === "q") { S.q = t.value; render._focus = true; render(); return; }
+    if (t.dataset.f) { S.form[t.dataset.f] = t.value; const box = t.closest(".f"); if (box) box.classList.remove("err"); }
+  });
+
+  // ---------- Boshlash ----------
+  if (IN_TG) {
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor("#FCBA12"); tg.setBackgroundColor(tg.colorScheme === "dark" ? "#121212" : "#F6F6F4"); } catch (e) {}
+    if (tg.colorScheme === "dark") document.documentElement.classList.add("dark");
+    $("#fbar").classList.add("hidden");
+    tg.MainButton.onClick(onMain);
+    tg.BackButton.onClick(goBack);
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
+  }
+  app.innerHTML = `<div class="empty"><div class="big">🐼</div>Yuklanmoqda...</div>`;
+  fetchCatalog();
+})();
