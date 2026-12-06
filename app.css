@@ -325,4 +325,4 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .banner.ig { background: linear-gradient(135deg, #F58529, #DD2A7B 55%, #8134AF); color: #fff; }
 .banner.yt { background: linear-gradient(135deg, #FF3B30, #B3001B); color: #fff; }
 .banner.tg { background: linear-gradient(135deg, #2AABEE, #1E88D0); color: #fff; }
-.banner.ig .b-txt, .banner.yt .b-txt, .banner.tg .b-txt { color: #fff; }
+.banner.ig:not(.has-img) .b-txt, .banner.yt:not(.has-img) .b-txt, .banner.tg:not(.has-img) .b-txt { color: #fff; }
