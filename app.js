@@ -48,15 +48,13 @@
       price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, image: imgUrl(p.image),
       description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
     })).filter((p) => p.id && p.name);
-    // Bo'limlar: jadvaldagi tartib bo'yicha, faqat mahsuloti borlari
-    const has = new Set(S.products.map((p) => norm(p.category)));
+    // Bo'limlar: jadvaldagi hammasi (tartib bo'yicha) + jadvalda yo'q mahsulot bo'limlari
     const seen = [];
     (data.categories || []).forEach((c) => {
       if (c.icon) ICONS[norm(c.name)] = c.icon;
-      const real = S.products.find((p) => norm(p.category) === norm(c.name));
-      if (real && !seen.includes(real.category)) seen.push(real.category);
+      if (!seen.some((x) => norm(x) === norm(c.name))) seen.push(c.name);
     });
-    S.products.forEach((p) => { if (has.has(norm(p.category)) && !seen.includes(p.category)) seen.push(p.category); });
+    S.products.forEach((p) => { if (!seen.some((x) => norm(x) === norm(p.category))) seen.push(p.category); });
     S.cats = seen;
     S.banners = (data.banners || []).map((b) => ({ image: imgUrl(b.image), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || "") }));
     S.settings = data.settings || {};
@@ -115,7 +113,7 @@
     const hi = user && user.first_name ? `Assalomu alaykum, ${esc(user.first_name)}!` : "Assalomu alaykum!";
     const q = S.q.trim().toLowerCase();
     let list = S.products;
-    if (S.cat !== "all") list = list.filter((p) => p.category === S.cat);
+    if (S.cat !== "all") list = list.filter((p) => norm(p.category) === norm(S.cat));
     if (q) list = list.filter((p) => (p.name + " " + p.category + " " + p.description).toLowerCase().includes(q));
     const sale = S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0);
     const pop = S.products.filter((p) => p.available && p.popular);
@@ -136,9 +134,39 @@
       ${showRows && sale.length ? `<div class="sec"><div class="sec-h"><h2>🔥 Chegirmalar</h2><span>${sale.length} ta</span></div><div class="row">${sale.map(card).join("")}</div></div>` : ""}
       ${showRows && pop.length ? `<div class="sec"><div class="sec-h"><h2>⭐ Ko‘p sotilgan</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : ""}
       <div class="sec"><div class="sec-h"><h2>${q ? "Qidiruv natijasi" : S.cat === "all" ? "Barcha mahsulotlar" : esc(S.cat)}</h2><span>${list.length} ta</span></div>
-        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">🔍</div>Hech narsa topilmadi</div>`}
+        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : q
+          ? `<div class="empty"><div class="big">🔍</div>Hech narsa topilmadi</div>`
+          : `<div class="empty"><div class="big">${emo(S.cat)}</div>Bu bo‘limdagi mahsulotlar tez orada qo‘shiladi.<br>Do‘konda bor-yo‘qligi va narxini adminlardan so‘rang.${adminBtns()}</div>`}
       </div>
-      <div class="note">${esc(note())}${phone() ? ` · ☎️ <a href="tel:${esc(phone().replace(/[^+\d]/g, ""))}">${esc(phone())}</a>` : ""}</div>`;
+      ${showRows ? contactsHtml() : ""}
+      <div class="note">${esc(note())}</div>`;
+  }
+
+  // ---------- Aloqa va manzillar ----------
+  const phones = (str) => String(str || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+  const telHref = (x) => "tel:" + x.replace(/[^+\d]/g, "");
+  function adminBtns() {
+    const a = S.settings.admins || [];
+    if (!a.length) return "";
+    return `<div class="c-btns">${a.map((u, i) => `<a class="c-btn" href="https://t.me/${esc(u)}" data-tg>✍️ ${a.length > 1 ? (i + 1) + "-admin" : "Admin"}: @${esc(u)}</a>`).join("")}</div>`;
+  }
+  function contactsHtml() {
+    const st = S.settings.stores || [];
+    const ph = phones(phone());
+    if (!st.length && !ph.length && !(S.settings.admins || []).length) return "";
+    return `<div class="sec"><div class="sec-h"><h2>📍 Aloqa va manzillar</h2></div>
+      ${st.map((d) => `<div class="store">
+        <b>🏬 ${esc(d.name || "Do‘kon")}</b>
+        ${d.address ? `<div>${esc(d.address)}</div>` : ""}
+        ${d.landmark ? `<div class="muted">🧭 ${esc(d.landmark)}</div>` : ""}
+        ${d.hours ? `<div class="muted">🕘 ${esc(d.hours)}</div>` : ""}
+        <div class="c-btns">
+          ${phones(d.phone).map((x) => `<a class="c-btn" href="${esc(telHref(x))}">📞 ${esc(x)}</a>`).join("")}
+          ${/^https?:/.test(d.location || "") ? `<a class="c-btn" href="${esc(d.location)}" data-ext>🗺 Xaritada</a>` : ""}
+        </div></div>`).join("")}
+      ${ph.length ? `<div class="store"><b>☎️ Telefonlar</b><div class="c-btns">${ph.map((x) => `<a class="c-btn" href="${esc(telHref(x))}">📞 ${esc(x)}</a>`).join("")}</div></div>` : ""}
+      ${(S.settings.admins || []).length ? `<div class="store"><b>💬 Adminlar</b>${adminBtns()}</div>` : ""}
+    </div>`;
   }
 
   function viewCart() {
@@ -266,6 +294,12 @@
 
   // ---------- Hodisalar ----------
   document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-tg], a[data-ext]");
+    if (a && IN_TG) {
+      e.preventDefault();
+      if (a.dataset.tg !== undefined && tg.openTelegramLink) tg.openTelegramLink(a.href); else tg.openLink(a.href);
+      return;
+    }
     const t = e.target.closest("button, [data-open]");
     if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
     const d = t.dataset;

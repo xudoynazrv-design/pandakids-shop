@@ -169,3 +169,11 @@ input, textarea { font: inherit; color: var(--ink); }
 .b-txt b { font-size: 18px; }
 .b-txt span { font-size: 13px; opacity: .9; }
 .note a { color: inherit; }
+
+/* Aloqa va manzillar */
+.store { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.45; }
+.store b { display: block; font-size: 15px; margin-bottom: 2px; }
+.store .muted { color: var(--muted); font-size: 13px; }
+.c-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; justify-content: inherit; }
+.empty .c-btns { justify-content: center; margin-top: 14px; }
+.c-btn { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 999px; background: #FCBA12; color: #111; font-weight: 700; font-size: 13px; text-decoration: none; }
