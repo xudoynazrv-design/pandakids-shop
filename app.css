@@ -322,3 +322,7 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .seg3.two { grid-template-columns: 1fr 1fr; }
 .infobox { background: var(--y-soft); border: 1.5px solid var(--y); border-radius: 14px; padding: 12px 14px; font-weight: 700; font-size: 14px; }
 .infobox small { display: block; font-weight: 500; color: var(--ink); opacity: .8; margin-top: 4px; line-height: 1.4; }
+.banner.ig { background: linear-gradient(135deg, #F58529, #DD2A7B 55%, #8134AF); color: #fff; }
+.banner.yt { background: linear-gradient(135deg, #FF3B30, #B3001B); color: #fff; }
+.banner.tg { background: linear-gradient(135deg, #2AABEE, #1E88D0); color: #fff; }
+.banner.ig .b-txt, .banner.yt .b-txt, .banner.tg .b-txt { color: #fff; }

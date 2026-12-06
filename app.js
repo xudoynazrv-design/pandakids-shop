@@ -250,9 +250,10 @@
   // ---------- Banner karuseli (har 5 soniyada aylanadi) ----------
   function bannerHtml() {
     if (!S.banners.length) return "";
-    const deco = (b, i) => /instagram\.com/.test(b.link) ? "📸" : /t\.me\//.test(b.link) ? "📢" : b.category ? emo(b.category) : ["🐼", "🎁", "🧸"][i % 3];
+    const kind = (b) => /instagram\.com/.test(b.link) ? "ig" : /youtu\.?be/.test(b.link) ? "yt" : /t\.me\//.test(b.link) ? "tg" : "";
+    const deco = (b, i) => ({ ig: "📸", yt: "▶️", tg: /guruh|chat|01$/i.test(b.title + b.link) ? "👥" : "📢" })[kind(b)] || (b.category ? emo(b.category) : ["🐼", "🎁", "🧸"][i % 3]);
     return `<div class="carousel"><div class="banners">${S.banners.map((b, i) => `
-      <button class="banner g${i % 4} ${b.image ? "has-img" : ""}" ${b.link ? `data-link="${esc(b.link)}"` : b.category ? `data-cat="${esc(b.category)}"` : ""}>
+      <button class="banner g${i % 4} ${kind(b)} ${b.image ? "has-img" : ""}" ${b.link ? `data-link="${esc(b.link)}"` : b.category ? `data-cat="${esc(b.category)}"` : ""}>
         ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : `<span class="b-deco">${deco(b, i)}</span>`}
         <div class="b-txt">${b.title ? `<b>${esc(tx(b.title))}</b>` : ""}${b.text ? `<span>${esc(tx(b.text))}</span>` : ""}</div></button>`).join("")}</div>
       ${S.banners.length > 1 ? `<div class="dots">${S.banners.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>`;
