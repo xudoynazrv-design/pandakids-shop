@@ -34,8 +34,10 @@
     goods: ["Mahsulotlar", "Товары", "Items"], delivery: ["Yetkazib berish", "Доставка", "Delivery"], agreed: ["kelishiladi", "по договорённости", "by agreement"], total: ["Jami", "Итого", "Total"],
     checkout: ["Rasmiylashtirish", "Оформление", "Checkout"], your_name: ["Ismingiz", "Ваше имя", "Your name"], name: ["Ism", "Имя", "Name"],
     phone: ["Telefon raqam", "Номер телефона", "Phone number"], how_get: ["Olish usuli", "Способ получения", "How to receive"],
-    deliv: ["🚚 Yetkazib berish", "🚚 Доставка", "🚚 Delivery"], pickup: ["🏬 Do‘kondan olib ketish", "🏬 Самовывоз", "🏬 Pick up in store"],
-    address: ["Manzil", "Адрес", "Address"], addr_ph: ["Shahar, ko‘cha, uy, mo‘ljal", "Город, улица, дом, ориентир", "City, street, house, landmark"],
+    deliv: ["📦 BTS pochta orqali", "📦 Почтой BTS", "📦 Via BTS post"], pickup: ["🏬 Do‘kondan olib ketish", "🏬 Самовывоз", "🏬 Pick up in store"],
+    address: ["Manzil: viloyat, tuman va BTS filiali", "Адрес: область, район и отделение BTS", "Address: region, district and BTS office"], addr_ph: ["Masalan: Farg‘ona viloyati, Quva tumani, BTS filiali", "Например: Ферганская обл., Кувинский р-н, отделение BTS", "E.g.: Fergana region, Quva district, BTS office"],
+    bts_note: ["📦 To‘lovdan keyin mahsulotni BTS pochta orqali jo‘natamiz — uni o‘zingizga yaqin BTS filialidan olasiz. To‘lov oldindan, kartaga o‘tkazma bilan.", "📦 После оплаты отправим товар почтой BTS — вы заберёте его в ближайшем отделении BTS. Оплата заранее, переводом на карту.", "📦 After payment we ship via BTS post — you pick it up at your nearest BTS office. Prepayment by card transfer."],
+    bts: ["BTS pochta", "Почта BTS", "BTS post"], pre_card: ["💳 Kartaga o‘tkazma (oldindan)", "💳 Перевод на карту (предоплата)", "💳 Card transfer (prepaid)"],
     payment: ["To‘lov", "Оплата", "Payment"], cash: ["💵 Naqd", "💵 Наличные", "💵 Cash"], card: ["💳 Kartaga o‘tkazma", "💳 Перевод на карту", "💳 Card transfer"],
     comment: ["Izoh (ixtiyoriy)", "Комментарий (необязательно)", "Comment (optional)"], comment_ph: ["Rangi, qo‘ng‘iroq vaqti...", "Цвет, время звонка...", "Color, call time..."],
     thanks: ["Rahmat!", "Спасибо!", "Thank you!"], accepted: ["Buyurtmangiz qabul qilindi", "Ваш заказ принят", "Your order has been received"],
@@ -89,8 +91,11 @@
       "Выберите товар и нажмите «В корзину» → Корзина → «Оформить» → укажите имя, телефон и адрес → «Оформить заказ». Оператор свяжется с вами и подтвердит заказ.",
       "Pick a product and tap «Add to cart» → Cart → «Checkout» → enter your name, phone and address → «Place order». Our operator will call you to confirm."]],
     [["💳 To‘lov qanday?", "💳 Как оплатить?", "💳 How do I pay?"],
-     ["Naqd pul yoki kartaga o‘tkazma. Usulni buyurtma berishda tanlaysiz.", "Наличными или переводом на карту. Способ выбирается при оформлении.", "Cash or card transfer — you choose at checkout."]],
-    [["🚚 Yetkazib berish", "🚚 Доставка", "🚚 Delivery"], null],
+     ["BTS pochta orqali jo‘natishda to‘lov oldindan, kartaga o‘tkazma bilan. Do‘kondan o‘zingiz olib ketsangiz — naqd yoki karta.", "При отправке почтой BTS — предоплата переводом на карту. При самовывозе — наличными или картой.", "For BTS shipping — prepayment by card transfer. For in-store pickup — cash or card."]],
+    [["📦 Yetkazib berish (BTS pochta)", "📦 Доставка (почта BTS)", "📦 Delivery (BTS post)"],
+     ["1. Buyurtma berasiz, operatorimiz bog‘lanadi. 2. To‘lov qilasiz. 3. Mahsulotni BTS pochta orqali manzilingizga jo‘natamiz. 4. Uni o‘zingizga yaqin BTS filialidan olasiz. Xohlasangiz, do‘kondan o‘zingiz ham olib ketishingiz mumkin.",
+      "1. Вы оформляете заказ, оператор связывается с вами. 2. Вы оплачиваете. 3. Мы отправляем товар почтой BTS. 4. Вы забираете его в ближайшем отделении BTS. Также можно забрать самому в магазине.",
+      "1. You place an order and our operator contacts you. 2. You pay. 3. We ship it via BTS post. 4. You pick it up at your nearest BTS office. You can also pick it up in our store."]],
     [["🧾 Buyurtmam qayerda?", "🧾 Где мой заказ?", "🧾 Where is my order?"],
      ["Pastdagi «Buyurtmalar» bo‘limida har bir buyurtmangiz holati ko‘rinadi. Tasdiqlansa yoki bekor qilinsa, bot sizga xabar yuboradi.",
       "Статус каждого заказа виден в разделе «Заказы» внизу. Бот сообщит, когда заказ подтвердят или отменят.",
@@ -100,19 +105,16 @@
     [["⭐ Izoh qanday qoldiriladi?", "⭐ Как оставить отзыв?", "⭐ How to leave a review?"],
      ["Mahsulotni oching → pastda «Izohlar» → yulduzcha tanlab, fikringizni yozing.", "Откройте товар → внизу «Отзывы» → выберите оценку и напишите отзыв.", "Open a product → «Reviews» at the bottom → pick stars and write your review."]],
     [["🌐 Til va mavzu", "🌐 Язык и тема", "🌐 Language and theme"],
-     ["Yuqoridagi 🌐 tugmasi tilni, 🎨 tugmasi mavzuni (Kun, Tun, Fasl) almashtiradi. Profil bo‘limida ham bor.", "Кнопка 🌐 вверху меняет язык, 🎨 — тему (День, Ночь, Сезон). Они есть и в профиле.", "The 🌐 button at the top switches language, 🎨 switches theme (Day, Night, Season). Also in Profile."]],
+     ["Yuqoridagi 🌐 tugmasi tilni, ☀️/🌙 tugmasi mavzuni (Kun yoki Tun) almashtiradi. Profil bo‘limida ham bor.", "Кнопка 🌐 вверху меняет язык, ☀️/🌙 — тему (День или Ночь). Они есть и в профиле.", "The 🌐 button at the top switches language, ☀️/🌙 switches theme (Day or Night). Also in Profile."]],
   ];
 
   const S = {
     products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
     sending: false, orderNo: "", sheetId: null, me: null, meLoading: false, meError: "",
-    lang: load("pk_lang", ""), theme: load("pk_theme", "season"), feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false,
+    lang: load("pk_lang", ""), theme: load("pk_theme", ""), feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false,
   };
-  if (!LANGS.some((l) => l[0] === S.lang)) {
-    const lc = String((IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "uz").slice(0, 2);
-    S.lang = lc === "ru" || lc === "en" ? lc : "uz";
-  }
+  if (!LANGS.some((l) => l[0] === S.lang)) S.lang = "uz"; // yangi kirgan odamga doim o'zbekcha
   const LI = () => Math.max(0, LANGS.findIndex((l) => l[0] === S.lang));
   const t = (k) => (T[k] ? T[k][LI()] || T[k][0] : k);
   const tx = (s) => { s = String(s || ""); if (S.lang === "uz" || !s) return s; const m = S.tr[S.lang] || {}; return m[s.trim()] || s; };
@@ -297,7 +299,7 @@
     const th = themeNow();
     return `<div class="hero">
       <div class="hero-top"><img src="logo.png" alt="Panda Kids"><div class="hero-t"><div class="hero-hi">${hi}</div><div class="hero-name">${esc(CFG.SHOP_NAME || "Panda Kids")} ${t("shop")}</div></div>
-        <div class="hero-btns"><button class="hb" data-lang-next>🌐 ${LANGS[LI()][2]}</button><button class="hb" data-theme-next>${th === "night" ? "🌙" : th === "day" ? "☀️" : SEASON[season()].icon}</button></div></div>
+        <div class="hero-btns"><button class="hb" data-lang-next>🌐 ${LANGS[LI()][2]}</button><button class="hb" data-theme-next>${th === "night" ? "🌙" : "☀️"}</button></div></div>
       <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off"></label>
     </div>`;
@@ -381,7 +383,7 @@
     return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
       <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div><div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
       <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
-      <div class="sum"><div><span>${t("goods")} (${count()} ${t("pcs")})</span><span>${money(total())}</span></div><div><span>${t("delivery")}</span><span>${t("agreed")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(total())}</span></div></div>`;
+      <div class="sum"><div><span>${t("goods")} (${count()} ${t("pcs")})</span><span>${money(total())}</span></div><div><span>${t("delivery")}</span><span>${t("bts")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(total())}</span></div></div>`;
   }
   function viewCheckout() {
     const f = S.form;
@@ -391,7 +393,8 @@
         <div class="f" id="f-phone"><label>${t("phone")}</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel" autocomplete="tel"></div>
         <div class="f"><label>${t("how_get")}</label>${seg("delivery", [["yetkazish", t("deliv")], ["olib", t("pickup")]])}</div>
         ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>${t("address")}</label><textarea data-f="address" placeholder="${t("addr_ph")}">${esc(f.address)}</textarea></div>` : ""}
-        <div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}</div>
+        ${f.delivery === "yetkazish" ? `<div class="f"><label>${t("payment")}</label><div class="infobox">${t("pre_card")}<br><small>${t("bts_note")}</small></div></div>`
+          : `<div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}</div>`}
         <div class="f"><label>${t("comment")}</label><textarea data-f="comment" placeholder="${t("comment_ph")}">${esc(f.comment)}</textarea></div>
       </div>
       <div class="sum"><div class="tot" style="border:0;margin:0;padding:0"><span>${t("total")}</span><span>${money(total())}</span></div><div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
@@ -442,13 +445,12 @@
       <div class="o-tot">${money(o.total)}</div></div>`).join("");
   }
   function settingsHtml() {
-    const th = S.theme;
+    const th = themeNow();
     return `<div class="sec"><div class="sec-h"><h2>${t("settings")}</h2></div><div class="menu pad">
       <div class="lbl">${t("language")}</div><div class="seg3">${LANGS.map((l) => `<button class="${S.lang === l[0] ? "on" : ""}" data-lang="${l[0]}">${l[1]}</button>`).join("")}</div>
-      <div class="lbl">${t("theme")}</div><div class="seg3">
+      <div class="lbl">${t("theme")}</div><div class="seg3 two">
         <button class="${th === "day" ? "on" : ""}" data-theme="day">${t("th_day")}</button>
-        <button class="${th === "night" ? "on" : ""}" data-theme="night">${t("th_night")}</button>
-        <button class="${th === "season" ? "on" : ""}" data-theme="season">${SEASON[season()].icon} ${t("th_season")}</button></div>
+        <button class="${th === "night" ? "on" : ""}" data-theme="night">${t("th_night")}</button></div>
     </div></div>`;
   }
   function viewProfile() {
@@ -579,32 +581,11 @@
     } catch (e) { S.saving = false; render(); toast(e.message || "Error"); }
   }
 
-  // ---------- Fasllar va mavzular ----------
-  const SEASON = {
-    winter: { icon: "❄️", parts: ["❄", "❅", "❆", "❄"] },
-    spring: { icon: "🌸", parts: ["🌸", "🌼", "🌸", "🍃"] },
-    summer: { icon: "☀️", parts: ["✨", "🫧", "✨", "🦋"] },
-    autumn: { icon: "🍁", parts: ["🍁", "🍂", "🍁", "🍃"] },
-  };
-  function season() { const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn"; }
-  function themeNow() { return ["day", "night", "season"].includes(S.theme) ? S.theme : "season"; }
+  // ---------- Mavzu: Kun / Tun ----------
+  function themeNow() { return S.theme === "day" || S.theme === "night" ? S.theme : (IN_TG && tg.colorScheme === "dark" ? "night" : "day"); }
   function applyTheme() {
-    const th = themeNow(), se = season();
+    const th = themeNow();
     root.classList.toggle("dark", th === "night");
-    root.dataset.season = th === "season" ? se : "";
-    const fx = $("#fx");
-    if (th === "season") {
-      if (fx.dataset.s !== se) {
-        const P = SEASON[se].parts;
-        let h = "";
-        for (let i = 0; i < 18; i++) {
-          const left = Math.random() * 100, dur = 9 + Math.random() * 10, del = -Math.random() * 18, sz = 12 + Math.random() * 14;
-          h += `<span style="left:${left.toFixed(1)}%;animation-duration:${dur.toFixed(1)}s;animation-delay:${del.toFixed(1)}s;font-size:${sz.toFixed(0)}px">${P[i % P.length]}</span>`;
-        }
-        fx.innerHTML = h; fx.dataset.s = se;
-      }
-      fx.classList.remove("hidden");
-    } else { fx.classList.add("hidden"); }
     if (IN_TG) { try { tg.setHeaderColor(th === "night" ? "#1A1A1A" : "#FCBA12"); tg.setBackgroundColor(th === "night" ? "#121212" : "#F6F6F4"); } catch (e) {} }
   }
 
@@ -745,7 +726,7 @@
     const payload = {
       action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })),
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
-      address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.payment,
+      address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
     };
     S.sending = true; updateButtons();
     try {
@@ -783,7 +764,7 @@
     if (d.link) { openLink(d.link); return; }
     if (d.langNext !== undefined) { setLang(LANGS[(LI() + 1) % LANGS.length][0]); return; }
     if (d.lang) { setLang(d.lang); return; }
-    if (d.themeNext !== undefined) { const o = ["season", "day", "night"]; setTheme(o[(o.indexOf(themeNow()) + 1) % o.length]); toast({ day: t("th_day"), night: t("th_night"), season: SEASON[season()].icon + " " + t("th_season") }[themeNow()]); return; }
+    if (d.themeNext !== undefined) { setTheme(themeNow() === "night" ? "day" : "night"); toast(t(themeNow() === "night" ? "th_night" : "th_day")); return; }
     if (d.theme) { setTheme(d.theme); return; }
     if (d.reload !== undefined) { S.me = null; S.meError = ""; render(); loadMe(true); return; }
     if (d.invite !== undefined) {
