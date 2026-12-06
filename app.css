@@ -342,3 +342,30 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .sim { margin-top: 20px; }
 .sim .row { margin: 0 -16px; }
 .order .f input { width: 100%; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 15px; outline: 0; }
+
+/* ===== v13: Admin bo'limi ===== */
+.nav-b.adm { color: #B07800; }
+.nav-b.adm.on { background: #111; color: var(--y); }
+.dark .nav-b.adm.on { background: var(--y); color: #111; }
+.nav { gap: 2px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stats div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
+.stats b { display: block; font-size: 22px; }
+.stats span { font-size: 11.5px; color: var(--muted); }
+.a-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.a-tile { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; color: inherit; text-decoration: none; }
+.a-tile .ai { width: 44px; height: 44px; border-radius: 13px; background: var(--y-soft); display: grid; place-items: center; font-size: 24px; margin-bottom: 4px; }
+.a-tile b { font-size: 15px; }
+.a-tile small { color: var(--muted); font-size: 12px; }
+.ap-row { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin-bottom: 8px; }
+.ap-pic { width: 52px; height: 52px; border-radius: 10px; overflow: hidden; background: var(--y-soft); display: grid; place-items: center; font-size: 26px; flex: none; }
+.ap-pic img { width: 100%; height: 100%; object-fit: cover; }
+.ap-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ap-mid b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-mid small { color: var(--muted); font-size: 12px; }
+.ap-btns { display: flex; gap: 6px; flex: none; }
+.ap-btns .c-btn { padding: 8px 10px; }
+.hint { font-size: 12px; color: var(--muted); margin: 6px 4px 0; line-height: 1.4; }
+.ph.main { outline: 3px solid var(--y); outline-offset: -3px; }
+.ph .mk { left: 4px; right: auto; background: rgba(252,186,18,.95); color: #111; }
+.ph .mtag { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(252,186,18,.95); color: #111; font-size: 10px; font-weight: 800; text-align: center; padding: 2px 0; }

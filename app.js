@@ -92,6 +92,16 @@
     trek: ["BTS trek raqami", "Трек-номер BTS", "BTS tracking number"], status: ["Holat", "Статус", "Status"],
     st_hint: ["Holat o‘zgarsa, mijozga bot o‘zi xabar yuboradi.", "При смене статуса бот сам уведомит клиента.", "The bot notifies the customer when the status changes."],
     trek_l: ["🔢 Trek", "🔢 Трек", "🔢 Tracking"],
+    n_admin: ["Admin", "Админ", "Admin"], adm_prods: ["🗂 Mahsulotlar", "🗂 Товары", "🗂 Products"], adm_cats: ["📂 Bo‘limlar", "📂 Разделы", "📂 Categories"],
+    adm_guide: ["❓ Qo‘llanma", "❓ Инструкция", "❓ Guide"], adm_new_orders: ["yangi buyurtma", "новых заказов", "new orders"],
+    adm_out: ["tugagan", "нет в наличии", "sold out"], adm_total: ["mahsulot", "товаров", "products"], adm_search: ["Mahsulot nomi...", "Название товара...", "Product name..."],
+    h_photos: ["Birinchi rasm — asosiy (kartada ko‘rinadi). ★ bosib asosiy qilasiz. 2–5 ta rasm qo‘ying: yorug‘ joyda, oddiy fonda, mahsulot to‘liq ko‘rinsin.", "Первое фото — главное. ★ — сделать главным. 2–5 фото, светлый простой фон.", "The first photo is the main one. Tap ★ to make main. 2–5 photos, bright plain background."],
+    h_price: ["Faqat raqam, bo‘sh joysiz: 250000. Narx yozilmasa, mijozga «Narxini so‘rang» chiqadi.", "Только цифры: 250000. Без цены покажется «Цена по запросу».", "Digits only: 250000. Without a price, «Ask for price» is shown."],
+    h_old: ["Chegirma qilish uchun: bu yerga ESKI narxni, yuqoriga YANGI narxni yozing. Kartada −% belgisi chiqadi.", "Для скидки: здесь СТАРАЯ цена, выше — НОВАЯ. На карточке появится −%.", "For a discount: OLD price here, NEW price above. A −% badge appears."],
+    h_video: ["Instagram'da Reels'ni oching → ⋯ yoki ➤ → «Havolani nusxalash» → shu yerga joylang.", "Откройте Reels в Instagram → ⋯ или ➤ → «Копировать ссылку» → вставьте сюда.", "Open the Reel in Instagram → ⋯ or ➤ → «Copy link» → paste here."],
+    h_desc: ["Yoshi, o‘lchami, rangi, materiali, nima bilan keladi — qisqa va aniq. Rus/ingliz tiliga o‘zi tarjima qilinadi.", "Возраст, размер, цвет, материал, комплектация. Перевод — автоматически.", "Age, size, color, material, what's included. Translated automatically."],
+    h_banner: ["Rasm eni bo‘yidan ~2,3 barobar uzun bo‘lsin (masalan 1200×520). Rasm bo‘lmasa, rangli fon chiqadi.", "Ширина изображения ~2,3× высоты (напр. 1200×520). Без фото — цветной фон.", "Image ~2.3× wider than tall (e.g. 1200×520). Without image — a colored background."],
+    main_img: ["★ Asosiy", "★ Главное", "★ Main"],
     share_text: ["Panda Kids — bolalar uchun hamma narsa bir joyda 🐼", "Panda Kids — всё для детей в одном месте 🐼", "Panda Kids — everything for kids in one place 🐼"],
   };
   const FAQ = [
@@ -335,7 +345,6 @@
     return heroHtml() + bannerHtml() +
       (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
       `<div class="cats">${tops().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
-      (isAdmin() ? adminBar() : "") +
       (sale.length ? `<div class="sec"><div class="sec-h"><h2>${t("sale")}</h2><span>${sale.length} ${t("pcs")}</span></div><div class="row">${sale.map(card).join("")}</div></div>` : "") +
       (fresh.length ? `<div class="sec"><div class="sec-h"><h2>${t("new_arr")}</h2><span>${fresh.length} ${t("pcs")}</span></div><div class="row">${fresh.map(card).join("")}</div></div>` : "") +
       (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
@@ -387,10 +396,9 @@
     render(); if (S.sheetId) openSheet(S.sheetId, true);
   }
   // ---------- Admin: buyurtmalar va sozlamalar ----------
-  async function loadAdm(kind) {
+  async function loadAdm(kind, quiet) {
     const k = kind === "orders" ? "ao" : "as";
-    S[k] = { loading: true };
-    render();
+    if (!quiet) { S[k] = { loading: true }; render(); }
     try {
       const res = await api({ action: "admin", op: kind === "orders" ? "orders" : "settings_get" });
       S[k] = kind === "orders" ? { list: res.orders, statuses: res.statuses, ed: {} } : { list: res.settings, values: {} };
@@ -434,6 +442,73 @@
     }).join("")}
       <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
       <div class="muted" style="font-size:12px">${t("adm_hint")}</div></div>`;
+  }
+
+  // ---------- Admin bo'limi ----------
+  function viewAdmin() {
+    const a = S.ao && S.ao.list ? S.ao.list : null;
+    const nNew = a ? a.filter((o) => o.status === "Yangi").length : "…";
+    const out = S.products.filter((p) => !p.available).length;
+    const tile = (attr, ico, label, sub) => `<button class="a-tile" ${attr}><span class="ai">${ico}</span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+    return header(t("adm")) + `<div class="sec" style="padding-top:4px">
+      <div class="stats"><div><b>${nNew}</b><span>${t("adm_new_orders")}</span></div><div><b>${S.products.length}</b><span>${t("adm_total")}</span></div><div><b>${out}</b><span>${t("adm_out")}</span></div></div>
+      <div class="a-grid">
+        ${tile('data-go="admorders"', "📦", t("adm_orders").replace(/^\S+\s/, ""), a ? nNew + " " + t("adm_new_orders") : "")}
+        ${tile('data-ed-new=""', "➕", t("adm_add").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admprods"', "🗂", t("adm_prods").replace(/^\S+\s/, ""), S.products.length + " " + t("pcs"))}
+        ${tile('data-go="admcats"', "📂", t("adm_cats").replace(/^\S+\s/, ""), S.cats.length + " " + t("pcs"))}
+        ${tile('data-go="admbanners"', "🖼", t("adm_banners").replace(/^\S+\s/, ""), S.banners.length + " " + t("pcs"))}
+        ${tile('data-adm="settings"', "⚙️", t("adm_settings").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admguide"', "❓", t("adm_guide").replace(/^\S+\s/, ""))}
+        <a class="a-tile" href="https://docs.google.com/spreadsheets/d/1c9SINinp7dN0n76ZRHnm77qYLpjpapB45z99psoR4m8" data-ext><span class="ai">📊</span><b>${t("adm_sheet").replace(/^\S+\s/, "")}</b></a>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:10px">${t("adm_hint")}</div></div>`;
+  }
+  function viewAdmProds() {
+    const q = (S.aq || "").trim().toLowerCase();
+    const list = S.products.filter((p) => !q || (p.name + " " + p.category).toLowerCase().includes(q));
+    return header(t("adm_prods"), `<button class="link" data-ed-new="">＋</button>`) + `<div class="sec" style="padding-top:4px">
+      <div class="f"><input id="aq" value="${esc(S.aq || "")}" placeholder="${esc(t("adm_search"))}" autocomplete="off"></div>
+      ${list.map((p) => `<div class="ap-row">
+        <div class="ap-pic" data-open="${esc(p.id)}">${p.image ? `<img src="${esc(imgUrl(p.images[0], 200))}" alt="">` : emo(p.category)}</div>
+        <div class="ap-mid" data-open="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.category)} · ${p.price > 0 ? money(p.price) : "—"}</small>
+          <small>${p.available ? "✅" : "❌"}${p.popular ? " ⭐" : ""}${p.isNew ? " 🆕" : ""}${p.video ? " 🎬" : ""} · 🖼 ${p.images.length}</small></div>
+        <div class="ap-btns"><button class="c-btn" data-ed="${esc(p.id)}">✏️</button>
+          <button class="c-btn ${p.available ? "" : "red"}" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? "❌" : "✅"}</button></div>
+      </div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
+  }
+  function viewAdmCats() {
+    const row = (c) => `<div class="ap-row"><div class="ap-pic">${emo(c.name)}</div><div class="ap-mid" data-cat="${esc(c.name)}"><b>${c.parent ? "› " : ""}${esc(c.name)}</b>
+      <small>${S.products.filter((p) => inCat(p, c.name)).length} ${t("pcs")}</small></div>
+      <div class="ap-btns"><button class="c-btn" data-ce-edit="${esc(c.name)}">✏️</button>${c.parent ? "" : `<button class="c-btn" data-ce-new="${esc(c.name)}" title="${esc(t("adm_sub_add"))}">＋</button>`}</div></div>`;
+    return header(t("adm_cats")) + `<div class="sec" style="padding-top:4px">
+      <button class="add" data-ce-new="" style="margin-bottom:12px">${t("adm_cat_add")}</button>
+      ${tops().map((c) => row(c) + subsOf(c.name).map(row).join("")).join("")}</div>`;
+  }
+  function viewAdmBanners() {
+    return header(t("adm_banners")) + `<div class="sec" style="padding-top:4px">
+      <button class="add" data-be-new style="margin-bottom:12px">${t("adm_banner_add")}</button>
+      ${S.banners.map((b) => `<div class="ap-row"><div class="ap-pic">${b.image ? `<img src="${esc(b.image)}" alt="">` : "🖼"}</div>
+        <div class="ap-mid"><b>${esc(b.title || "—")}</b><small>${esc(b.text)}</small></div>
+        <div class="ap-btns"><button class="c-btn" data-be-edit="${b.k}">✏️</button><button class="c-btn red" data-be-del="${b.k}">🗑</button></div></div>`).join("")}</div>`;
+  }
+  const GUIDE = [
+    ["➕ Yangi mahsulot qo‘shish", "1) Pastda «Admin» → «Mahsulot qo‘shish». Yoki kerakli bo‘limga kiring (masalan Gigiyena → Tagliklar) va u yerdagi «➕ Mahsulot qo‘shish»ni bosing — bo‘lim o‘zi tanlanadi.\n2) «＋» katakchasini bosib rasm tanlang (telefon galereyasidan, bir yo‘la bir nechtasini).\n3) Nomi, bo‘limi, narxi va tavsifini yozing.\n4) Kerak bo‘lsa: video havola, «Yangi keldi», «Ko‘p sotilgan», yosh.\n5) «💾 Saqlash». Mahsulot darhol do‘konda chiqadi."],
+    ["📷 Qanday rasm yaxshi?", "• Kunduzi, deraza yonida yoki yorug‘ joyda suratga oling.\n• Fon oddiy bo‘lsin (oq devor, stol).\n• Mahsulot to‘liq ko‘rinsin, kesilib qolmasin.\n• 2–5 ta rasm: oldidan, yonidan, ichidan, qutisi.\n• Birinchi rasm — asosiy, u kartada ko‘rinadi. Boshqasini asosiy qilish uchun uning ustidagi «★» ni bosing.\n• Rasmni olib tashlash — «✕»."],
+    ["✏️ Tahrirlash", "Mahsulotni oching → «✏️ Tahrirlash». Yoki «Admin» → «Mahsulotlar» → ✏️. Narx, nom, rasm — hammasini o‘zgartirib «Saqlash» bosasiz."],
+    ["❌ Tugadi / 🗑 O‘chirish", "Vaqtincha tugagan bo‘lsa — O‘CHIRMANG, «❌ Tugadi» bosing: mahsulot «Tez kunda» bo‘lib turadi, kelganda «✅ Sotuvga qaytarish».\nUmuman sotilmaydigan bo‘lsa — «🗑 O‘chirish» (qaytarib bo‘lmaydi)."],
+    ["🔥 Chegirma qo‘yish", "Tahrirlashda «Eski narx» ga oldingi narxni (masalan 300000), «Narx» ga yangi narxni (250000) yozing. Kartada «−17%» chiqadi va mahsulot «Chegirmalar» qatoriga tushadi. Chegirmani olish uchun eski narxni o‘chiring."],
+    ["🎬 Instagram video", "Instagram'da Reels'ni oching → «⋯» yoki «➤ ulashish» → «Havolani nusxalash» → mahsulot formasidagi «video» katagiga joylang. Mahsulotda «To‘liq video obzorni ko‘ring» tugmasi chiqadi."],
+    ["📂 Bo‘lim va ichki bo‘lim", "«Admin» → «Bo‘limlar». «＋» — ichki bo‘lim qo‘shish (masalan Gigiyena ichiga «Tagliklar»). ✏️ — nomi, belgisi (emoji) yoki qaysi bo‘lim ichida turishini o‘zgartirish. Bo‘lim nomi o‘zgarsa, undagi mahsulotlar ham o‘zi ko‘chadi."],
+    ["🖼 Banner (tepadagi reklama)", "«Admin» → «Bannerlar» → «Banner qo‘shish». Rasm (eni bo‘yidan ~2,3 barobar uzun), sarlavha, qisqa matn. «Havola» — bosilganda ochiladigan sahifa (Instagram post, aksiya). Yoki bo‘lim tanlang — bosilganda o‘sha bo‘lim ochiladi. Bannerlar har 5 soniyada aylanadi."],
+    ["📦 Buyurtmalar va BTS trek", "«Admin» → «Buyurtmalar». Har buyurtmada mijoz telefoni va manzili bor.\nTartib: «Qabul qilindi» → to‘lov kelgach «To‘landi» → BTS'ga topshirgach «Jo‘natildi» + trek raqamini yozing → «Saqlash».\nHar o‘zgarishda mijozga bot o‘zi xabar yuboradi."],
+    ["⭐ Izohlar", "Har yangi izoh admin guruhiga keladi. Yomon yoki reklama izohni guruhdagi «🙈 Yashirish» yoki mahsulot ichidagi «Yashirish» bilan yashirasiz."],
+    ["⚙️ Sozlamalar", "«Admin» → «Do‘kon sozlamalari»: telefonlar, ish vaqti, karta raqami (BTS to‘lovi uchun mijozga o‘zi yuboriladi), yetkazib berish matni, botdagi salom matni, Instagram/YouTube/kanal/guruh."],
+    ["🌐 Tarjima noto‘g‘ri chiqsa", "Matnni faqat o‘zbekcha yozasiz — rus va ingliz tiliga o‘zi o‘giriladi. Xato bo‘lsa: «📊 Jadval» → «Tarjimalar» varag‘ida o‘sha qatorni tuzating."],
+    ["🤖 Bot guruhda", "Guruhda kimdir «narxi qancha», «bormi» desa, bot o‘zi javob berib botga yo‘naltiradi. Buning uchun bot guruhda ADMIN bo‘lishi kerak."],
+  ];
+  function viewAdmGuide() {
+    return header(t("adm_guide")) + `<div class="sec" style="padding-top:4px">${GUIDE.map((g, i) => `<details class="faq" ${i ? "" : "open"}><summary>${esc(g[0])}</summary><p style="white-space:pre-line">${esc(g[1])}</p></details>`).join("")}</div>`;
   }
 
   // ---------- Aloqa ----------
@@ -513,12 +588,16 @@
     orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   };
+  ICON.admin = '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1"/>';
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && S.view === "help");
+    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner"];
+    const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && S.view === "help") || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
-    return tab("home", t("n_home")) + tab("cats", t("n_cats")) + tab("cart", t("n_cart")) + tab("orders", t("n_orders")) + tab("profile", t("n_profile"));
+    const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
+    return tab("home", t("n_home")) + tab("cats", t("n_cats")) + tab("cart", t("n_cart")) + tab("orders", t("n_orders")) + tab("profile", t("n_profile")) +
+      (isAdmin() ? `<button class="nav-b adm ${on("admin") ? "on" : ""}" data-nav="admin">${svg("admin")}${na ? `<i>${na}</i>` : ""}<span>${t("n_admin")}</span></button>` : "");
   }
   const statusCls = (st) => /qabul|tasdiq|yetkaz|bajar/i.test(st) ? "ok" : /bekor/i.test(st) ? "no" : "new";
   function viewOrders() {
@@ -554,7 +633,7 @@
         <div class="av">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(ini)}</div>
         <div><div class="p-name">${esc(name)}</div><div class="p-ph">${ph ? esc(ph) : t("no_phone")}${S.me && S.me.phone ? " ✅" : ""}</div>${u.username ? `<div class="p-ph">@${esc(u.username)}</div>` : ""}</div>
       </div>
-      ${isAdmin() ? adminProfile() : ""}
+      ${isAdmin() ? `<div class="sec"><div class="menu"><button class="mi" data-nav="admin"><span>${t("adm")}</span><span class="mv">›</span></button></div></div>` : ""}
       <button class="invite" data-invite><span class="gi">🎁</span><span><b>${t("invite")}</b><small>${t("invite_sub")}</small></span><span class="chev">›</span></button>
       ${settingsHtml()}
       <div class="sec"><div class="sec-h"><h2>${t("my_info")}</h2></div>
@@ -605,16 +684,17 @@
   }
   function viewEdit() {
     const e = S.ed;
-    const ph = [...e.images.map((u, i) => `<div class="ph"><img src="${esc(imgUrl(u, 300))}" alt=""><button data-rm-img="${i}">✕</button></div>`),
-      ...e.uploads.map((u, i) => `<div class="ph"><img src="${u}" alt=""><button data-rm-up="${i}">✕</button></div>`)].join("");
+    const all = e.upFirst ? [...e.uploads.map((u, i) => ["up", u, i]), ...e.images.map((u, i) => ["img", u, i])] : [...e.images.map((u, i) => ["img", u, i]), ...e.uploads.map((u, i) => ["up", u, i])];
+    const ph = all.map(([k, u, i], n) => `<div class="ph ${n ? "" : "main"}"><img src="${esc(k === "img" ? imgUrl(u, 300) : u)}" alt="">
+      <button data-rm-${k}="${i}">✕</button>${n ? `<button class="mk" data-main="${k}:${i}">★</button>` : `<span class="mtag">${t("main_img")}</span>`}</div>`).join("");
     return header(e.id ? t("edit_product") : t("new_product")) + `<div class="form">
-      <div class="f"><label>${t("f_photos")}</label><div class="phs">${ph}<label class="ph add-ph">＋<input type="file" accept="image/*" multiple id="files" hidden></label></div></div>
+      <div class="f"><label>${t("f_photos")}</label><div class="phs">${ph}<label class="ph add-ph">＋<input type="file" accept="image/*" multiple id="files" hidden></label></div><div class="hint">${t("h_photos")}</div></div>
       <div class="f" id="e-nomi"><label>${t("f_name")}</label><input data-e="nomi" value="${esc(e.nomi)}"></div>
       <div class="f"><label>${t("f_cat")}</label><select data-e="kategoriya">${catOptions(e.kategoriya)}</select></div>
-      <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"></div>
-      <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"></div>
-      <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="4">${esc(e.tavsif)}</textarea></div>
-      <div class="f"><label>${t("f_video")}</label><input data-e="video" value="${esc(e.video)}" placeholder="https://www.instagram.com/reel/..."></div>
+      <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"><div class="hint">${t("h_price")}</div></div>
+      <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"><div class="hint">${t("h_old")}</div></div>
+      <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="4">${esc(e.tavsif)}</textarea><div class="hint">${t("h_desc")}</div></div>
+      <div class="f"><label>${t("f_video")}</label><input data-e="video" value="${esc(e.video)}" placeholder="https://www.instagram.com/reel/..."><div class="hint">${t("h_video")}</div></div>
       <label class="sw"><input type="checkbox" data-e="bor" ${e.bor ? "checked" : ""}> ${t("f_avail")}</label>
       <label class="sw"><input type="checkbox" data-e="mashhur" ${e.mashhur ? "checked" : ""}> ${t("f_popular")}</label>
       <label class="sw"><input type="checkbox" data-e="yangi" ${e.yangi ? "checked" : ""}> ${t("f_new")}</label>
@@ -637,7 +717,7 @@
     const b = S.be;
     const img = b.upload || imgUrl(b.rasm, 600);
     return header(t("banner_form")) + `<div class="form">
-      <div class="f"><label>${t("f_image")}</label><div class="phs">${img ? `<div class="ph wide"><img src="${esc(img)}" alt=""></div>` : ""}<label class="ph add-ph">📷<input type="file" accept="image/*" id="bfile" hidden></label></div></div>
+      <div class="f"><label>${t("f_image")}</label><div class="phs">${img ? `<div class="ph wide"><img src="${esc(img)}" alt=""></div>` : ""}<label class="ph add-ph">📷<input type="file" accept="image/*" id="bfile" hidden></label></div><div class="hint">${t("h_banner")}</div></div>
       <div class="f"><label>${t("f_title")}</label><input data-b="sarlavha" value="${esc(b.sarlavha)}"></div>
       <div class="f"><label>${t("f_text")}</label><input data-b="matn" value="${esc(b.matn)}"></div>
       <div class="f"><label>${t("f_link")}</label><input data-b="havola" value="${esc(b.havola)}" placeholder="https://instagram.com/pandakids.n1"></div>
@@ -685,7 +765,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -744,6 +824,7 @@
     if (S.hist.length > 20) S.hist.shift();
     S.view = v; closeSheet(); render(); window.scrollTo(0, 0);
     if (v === "orders" || v === "profile") loadMe(v === "orders");
+    if (v === "admorders" && !(S.ao && S.ao.list)) loadAdm("orders");
   }
   function openCat(name) {
     const c = catOf(name);
@@ -865,7 +946,7 @@
     if (d.add) { e.stopPropagation(); setQty(d.add, 1); haptic("medium"); return; }
     if (d.inc) { e.stopPropagation(); setQty(d.inc, (S.cart[d.inc] || 0) + 1); return; }
     if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
-    if (d.nav) { haptic(); go(d.nav); return; }
+    if (d.nav) { haptic(); go(d.nav); if (d.nav === "admin" && !(S.ao && S.ao.list)) loadAdm("orders", true); return; }
     if (d.back !== undefined) { goBack(); return; }
     if (d.link) { openLink(d.link); return; }
     if (d.langNext !== undefined) { setLang(LANGS[(LI() + 1) % LANGS.length][0]); return; }
@@ -899,6 +980,12 @@
     // --- admin ---
     if (d.edNew !== undefined) { S.ed = newEd(d.edNew); go("edit"); return; }
     if (d.ed) { const p = byId(d.ed); if (p) { S.ed = edFrom(p); go("edit"); } return; }
+    if (d.main) {
+      const [k, i] = d.main.split(":"), n = Number(i), e3 = S.ed;
+      if (k === "img") { e3.images.unshift(e3.images.splice(n, 1)[0]); e3.upFirst = false; }
+      else { e3.uploads.unshift(e3.uploads.splice(n, 1)[0]); e3.upFirst = true; }
+      haptic(); render(); return;
+    }
     if (d.rmImg !== undefined) { S.ed.images.splice(Number(d.rmImg), 1); render(); return; }
     if (d.rmUp !== undefined) { S.ed.uploads.splice(Number(d.rmUp), 1); render(); return; }
     if (d.edSave !== undefined) {
@@ -934,6 +1021,7 @@
   document.addEventListener("input", (e) => {
     const x = e.target;
     if (x.id === "q") { S.q = x.value; render._focus = true; render(); return; }
+    if (x.id === "aq") { S.aq = x.value; const pos = x.selectionStart; render(); const n = $("#aq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
     const val = x.type === "checkbox" ? x.checked : x.value;
     if (x.dataset.e && S.ed) { S.ed[x.dataset.e] = val; const b = x.closest(".f"); if (b) b.classList.remove("err"); return; }
