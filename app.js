@@ -6,61 +6,172 @@
   const DEMO = !CFG.API_URL;
   const $ = (s) => document.querySelector(s);
   const app = $("#app");
+  const root = document.documentElement;
 
-  const EMOJI = {
-    "kalyaskalar": "👶", "lyulkalar": "🛏️", "cho'miltirish": "🛁", "xodunoklar": "🚶",
-    "o'yinchoqlar": "🧸", "lego": "🧱", "mashinalar": "🚗", "aqiqa": "🎀", "kiyimlar": "👕",
-    "ovqatlantirish": "🍼", "stullar": "🪑", "velosipedlar": "🚲",
+  // ---------- Tillar ----------
+  const LANGS = [["uz", "O‘zbekcha", "UZ"], ["ru", "Русский", "RU"], ["en", "English", "EN"]];
+  const T = {
+    hi: ["Assalomu alaykum", "Здравствуйте", "Hello"],
+    shop: ["do‘koni", "магазин", "store"],
+    search_ph: ["Kalyaska, taglik, o‘yinchoq...", "Коляска, подгузники, игрушки...", "Stroller, diapers, toys..."],
+    all: ["Hammasi", "Все", "All"],
+    sale: ["🔥 Chegirmalar", "🔥 Скидки", "🔥 Sale"],
+    popular: ["⭐ Ko‘p sotilgan", "⭐ Хиты продаж", "⭐ Best sellers"],
+    sections: ["Bo‘limlar", "Разделы", "Categories"],
+    for_you: ["✨ Siz uchun", "✨ Для вас", "✨ For you"],
+    results: ["Qidiruv natijasi", "Результаты поиска", "Search results"],
+    nothing: ["Hech narsa topilmadi", "Ничего не найдено", "Nothing found"],
+    pcs: ["ta", "шт", "items"],
+    soon_cat: ["Bu bo‘limdagi mahsulotlar tez orada qo‘shiladi.<br>Do‘konda bor-yo‘qligi va narxini adminlardan so‘rang.", "Товары этого раздела скоро появятся.<br>О наличии и цене спросите у админов.", "Products in this category are coming soon.<br>Ask our admins about availability and price."],
+    add_cart: ["＋ Savatga", "＋ В корзину", "＋ Add to cart"],
+    ask_price: ["Narxini so‘rang", "Цена по запросу", "Ask for price"],
+    soon: ["Tez kunda", "Скоро", "Coming soon"],
+    video: ["▶ Video", "▶ Видео", "▶ Video"],
+    video_btn: ["To‘liq video obzorni ko‘ring", "Смотрите полный видеообзор", "Watch the full video review"],
+    video_sub: ["Instagram'da ochiladi", "Откроется в Instagram", "Opens in Instagram"],
+    cart: ["Savat", "Корзина", "Cart"], clear: ["Tozalash", "Очистить", "Clear"],
+    cart_empty: ["Savat bo‘sh", "Корзина пуста", "Your cart is empty"], start: ["Xaridni boshlash", "Начать покупки", "Start shopping"],
+    goods: ["Mahsulotlar", "Товары", "Items"], delivery: ["Yetkazib berish", "Доставка", "Delivery"], agreed: ["kelishiladi", "по договорённости", "by agreement"], total: ["Jami", "Итого", "Total"],
+    checkout: ["Rasmiylashtirish", "Оформление", "Checkout"], your_name: ["Ismingiz", "Ваше имя", "Your name"], name: ["Ism", "Имя", "Name"],
+    phone: ["Telefon raqam", "Номер телефона", "Phone number"], how_get: ["Olish usuli", "Способ получения", "How to receive"],
+    deliv: ["🚚 Yetkazib berish", "🚚 Доставка", "🚚 Delivery"], pickup: ["🏬 Do‘kondan olib ketish", "🏬 Самовывоз", "🏬 Pick up in store"],
+    address: ["Manzil", "Адрес", "Address"], addr_ph: ["Shahar, ko‘cha, uy, mo‘ljal", "Город, улица, дом, ориентир", "City, street, house, landmark"],
+    payment: ["To‘lov", "Оплата", "Payment"], cash: ["💵 Naqd", "💵 Наличные", "💵 Cash"], card: ["💳 Kartaga o‘tkazma", "💳 Перевод на карту", "💳 Card transfer"],
+    comment: ["Izoh (ixtiyoriy)", "Комментарий (необязательно)", "Comment (optional)"], comment_ph: ["Rangi, qo‘ng‘iroq vaqti...", "Цвет, время звонка...", "Color, call time..."],
+    thanks: ["Rahmat!", "Спасибо!", "Thank you!"], accepted: ["Buyurtmangiz qabul qilindi", "Ваш заказ принят", "Your order has been received"],
+    op_call: ["Operatorimiz tez orada siz bilan bog‘lanadi.", "Наш оператор скоро свяжется с вами.", "Our operator will contact you soon."],
+    to_home: ["Bosh sahifaga", "На главную", "Home"], my_orders: ["Buyurtmalarim", "Мои заказы", "My orders"],
+    n_home: ["Bosh", "Главная", "Home"], n_cats: ["Bo‘limlar", "Каталог", "Catalog"], n_cart: ["Savat", "Корзина", "Cart"], n_orders: ["Buyurtmalar", "Заказы", "Orders"], n_profile: ["Profil", "Профиль", "Profile"],
+    refresh: ["Yangilash", "Обновить", "Refresh"], retry: ["Qayta urinish", "Повторить", "Retry"], loading: ["Yuklanmoqda...", "Загрузка...", "Loading..."],
+    open_in_tg: ["Buyurtmalaringizni ko‘rish uchun do‘konni Telegram'dagi bot orqali oching.", "Откройте магазин через бота в Telegram, чтобы увидеть заказы.", "Open the store via the Telegram bot to see your orders."],
+    no_orders: ["Hali buyurtma bermagansiz", "У вас пока нет заказов", "No orders yet"],
+    profile: ["Profil", "Профиль", "Profile"], guest: ["Mehmon", "Гость", "Guest"], no_phone: ["Raqam tasdiqlanmagan", "Номер не подтверждён", "Phone not confirmed"],
+    invite: ["Do‘stlarni taklif qiling", "Пригласите друзей", "Invite friends"], invite_sub: ["Panda Kids botini ulashing", "Поделитесь ботом Panda Kids", "Share the Panda Kids bot"],
+    my_info: ["👤 Ma’lumotlarim", "👤 Мои данные", "👤 My details"], my_addr: ["📍 Manzilim (yetkazib berish uchun)", "📍 Мой адрес (для доставки)", "📍 My address (for delivery)"],
+    autofill: ["Bu ma’lumotlar buyurtma berishda avtomatik to‘ldiriladi.", "Эти данные подставятся при оформлении заказа.", "These details are filled in automatically at checkout."],
+    pay_methods: ["💳 To‘lov usullari", "💳 Способы оплаты", "💳 Payment methods"], pay_val: ["Naqd · Kartaga o‘tkazma", "Наличные · Перевод на карту", "Cash · Card transfer"],
+    help: ["Yordam", "Помощь", "Help"], settings: ["⚙️ Sozlamalar", "⚙️ Настройки", "⚙️ Settings"], language: ["🌐 Til", "🌐 Язык", "🌐 Language"], theme: ["🎨 Mavzu", "🎨 Тема", "🎨 Theme"],
+    th_day: ["☀️ Kun", "☀️ День", "☀️ Day"], th_night: ["🌙 Tun", "🌙 Ночь", "🌙 Night"], th_season: ["Fasl", "Сезон", "Season"],
+    contacts: ["📍 Aloqa va manzillar", "📍 Контакты и адреса", "📍 Contacts and addresses"], phones: ["☎️ Telefonlar", "☎️ Телефоны", "☎️ Phones"],
+    admins: ["💬 Adminlar", "💬 Админы", "💬 Admins"], follow: ["🌐 Bizni kuzating", "🌐 Мы в соцсетях", "🌐 Follow us"], on_map: ["🗺 Xaritada", "🗺 На карте", "🗺 On map"],
+    store: ["Do‘kon", "Магазин", "Store"], fill_red: ["Iltimos, qizil joylarni to‘ldiring", "Пожалуйста, заполните красные поля", "Please fill in the red fields"],
+    send_fail: ["Yuborib bo‘lmadi. Internetni tekshirib, qayta bosing.", "Не удалось отправить. Проверьте интернет и попробуйте снова.", "Couldn't send. Check your connection and try again."],
+    sending: ["Yuborilmoqda...", "Отправка...", "Sending..."], order_btn: ["Buyurtma berish", "Оформить заказ", "Place order"], to_checkout: ["Rasmiylashtirish →", "Оформить →", "Checkout →"],
+    reviews: ["⭐ Izohlar", "⭐ Отзывы", "⭐ Reviews"], no_reviews: ["Hali izoh yo‘q. Birinchi bo‘lib fikr bildiring!", "Отзывов пока нет. Будьте первым!", "No reviews yet. Be the first!"],
+    your_review: ["Fikringizni yozing", "Напишите отзыв", "Write your review"], review_ph: ["Mahsulot sizga yoqdimi? Sifati, o‘lchami, yetkazib berish...", "Понравился товар? Качество, размер, доставка...", "Did you like it? Quality, size, delivery..."],
+    send: ["Yuborish", "Отправить", "Send"], pick_stars: ["Yulduzchani tanlang", "Выберите оценку", "Choose a rating"], review_ok: ["Rahmat! Izohingiz qo‘shildi ⭐", "Спасибо! Отзыв добавлен ⭐", "Thanks! Your review was added ⭐"],
+    review_tg: ["Izoh qoldirish uchun do‘konni Telegram'da oching.", "Чтобы оставить отзыв, откройте магазин в Telegram.", "Open the store in Telegram to leave a review."],
+    lang_changed: ["Til: O‘zbekcha", "Язык: русский", "Language: English"],
+    faq: ["Ko‘p so‘raladigan savollar", "Частые вопросы", "Frequently asked questions"], write_admin: ["✍️ Adminga yozish", "✍️ Написать админу", "✍️ Message admin"],
+    // admin
+    adm: ["🛠 Admin panel", "🛠 Админ-панель", "🛠 Admin panel"], adm_add: ["➕ Mahsulot qo‘shish", "➕ Добавить товар", "➕ Add product"], adm_edit: ["✏️ Tahrirlash", "✏️ Изменить", "✏️ Edit"],
+    adm_del: ["🗑 O‘chirish", "🗑 Удалить", "🗑 Delete"], adm_sold: ["❌ Tugadi", "❌ Нет в наличии", "❌ Sold out"], adm_back: ["✅ Sotuvga qaytarish", "✅ В продажу", "✅ Back in stock"],
+    adm_pop: ["⭐ Mashhur", "⭐ Хит", "⭐ Popular"], adm_unpop: ["☆ Mashhurdan olish", "☆ Убрать из хитов", "☆ Unmark popular"],
+    adm_cat_add: ["➕ Bo‘lim qo‘shish", "➕ Добавить раздел", "➕ Add category"], adm_sub_add: ["➕ Ichki bo‘lim", "➕ Подраздел", "➕ Subcategory"], adm_cat_edit: ["✏️ Bo‘limni tahrirlash", "✏️ Изменить раздел", "✏️ Edit category"],
+    adm_banners: ["🖼 Bannerlar", "🖼 Баннеры", "🖼 Banners"], adm_banner_add: ["➕ Banner qo‘shish", "➕ Добавить баннер", "➕ Add banner"], adm_sheet: ["📊 Jadvalni ochish", "📊 Открыть таблицу", "📊 Open spreadsheet"],
+    f_name: ["Nomi", "Название", "Name"], f_cat: ["Bo‘lim", "Раздел", "Category"], f_price: ["Narx (so‘m)", "Цена (сум)", "Price (sum)"], f_old: ["Eski narx — chegirma uchun (ixtiyoriy)", "Старая цена — для скидки (необязательно)", "Old price — for a discount (optional)"],
+    f_desc: ["Tavsif", "Описание", "Description"], f_video: ["Instagram video havolasi (ixtiyoriy)", "Ссылка на видео в Instagram (необязательно)", "Instagram video link (optional)"],
+    f_photos: ["Rasmlar (bir nechta bo‘lishi mumkin)", "Фото (можно несколько)", "Photos (several allowed)"], f_add_photo: ["📷 Rasm qo‘shish", "📷 Добавить фото", "📷 Add photo"],
+    f_avail: ["Sotuvda bor", "В наличии", "In stock"], f_popular: ["Ko‘p sotilgan (bosh sahifada)", "Хит продаж (на главной)", "Best seller (on home)"],
+    f_icon: ["Belgi (emoji)", "Значок (эмодзи)", "Icon (emoji)"], f_parent: ["Qaysi bo‘lim ichida", "Внутри раздела", "Inside category"], f_top: ["— Asosiy bo‘lim —", "— Основной раздел —", "— Top level —"],
+    f_title: ["Sarlavha", "Заголовок", "Title"], f_text: ["Matn", "Текст", "Text"], f_link: ["Havola (Instagram, aksiya...)", "Ссылка (Instagram, акция...)", "Link (Instagram, promo...)"], f_image: ["Rasm", "Изображение", "Image"],
+    save: ["💾 Saqlash", "💾 Сохранить", "💾 Save"], saving: ["Saqlanmoqda...", "Сохранение...", "Saving..."], saved: ["✅ Saqlandi", "✅ Сохранено", "✅ Saved"], deleted: ["🗑 O‘chirildi", "🗑 Удалено", "🗑 Deleted"],
+    confirm_del: ["Rostdan o‘chirilsinmi? Buni qaytarib bo‘lmaydi.", "Удалить? Это нельзя отменить.", "Delete? This cannot be undone."],
+    hide: ["🙈 Yashirish", "🙈 Скрыть", "🙈 Hide"], new_product: ["Yangi mahsulot", "Новый товар", "New product"], edit_product: ["Mahsulotni tahrirlash", "Изменить товар", "Edit product"],
+    cat_form: ["Bo‘lim", "Раздел", "Category"], banner_form: ["Banner", "Баннер", "Banner"], adm_hint: ["O‘zgarishlar do‘konda darhol ko‘rinadi.", "Изменения сразу видны в магазине.", "Changes appear in the store right away."],
+    rv_count: ["ta izoh", "отзывов", "reviews"], demo: ["🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.", "🧪 Демо-режим: заказы никуда не отправляются.", "🧪 Demo mode: orders are not sent anywhere."],
+    net_err: ["Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.", "Не удалось загрузить каталог.<br>Проверьте интернет.", "Couldn't load the catalog.<br>Check your connection."],
+    share_text: ["Panda Kids — bolalar uchun hamma narsa bir joyda 🐼", "Panda Kids — всё для детей в одном месте 🐼", "Panda Kids — everything for kids in one place 🐼"],
   };
-  const ICONS = {};
-  const norm = (c) => String(c || "").toLowerCase().replace(/[‘’`ʻ]/g, "'");
-  const emo = (c) => ICONS[norm(c)] || EMOJI[norm(c)] || "🎁";
+  const FAQ = [
+    [["🛒 Qanday buyurtma beraman?", "🛒 Как оформить заказ?", "🛒 How do I order?"],
+     ["Mahsulotni tanlab «Savatga» bosing → Savat → «Rasmiylashtirish» → ism, telefon va manzilni yozing → «Buyurtma berish». Operatorimiz siz bilan bog‘lanib, buyurtmani tasdiqlaydi.",
+      "Выберите товар и нажмите «В корзину» → Корзина → «Оформить» → укажите имя, телефон и адрес → «Оформить заказ». Оператор свяжется с вами и подтвердит заказ.",
+      "Pick a product and tap «Add to cart» → Cart → «Checkout» → enter your name, phone and address → «Place order». Our operator will call you to confirm."]],
+    [["💳 To‘lov qanday?", "💳 Как оплатить?", "💳 How do I pay?"],
+     ["Naqd pul yoki kartaga o‘tkazma. Usulni buyurtma berishda tanlaysiz.", "Наличными или переводом на карту. Способ выбирается при оформлении.", "Cash or card transfer — you choose at checkout."]],
+    [["🚚 Yetkazib berish", "🚚 Доставка", "🚚 Delivery"], null],
+    [["🧾 Buyurtmam qayerda?", "🧾 Где мой заказ?", "🧾 Where is my order?"],
+     ["Pastdagi «Buyurtmalar» bo‘limida har bir buyurtmangiz holati ko‘rinadi. Tasdiqlansa yoki bekor qilinsa, bot sizga xabar yuboradi.",
+      "Статус каждого заказа виден в разделе «Заказы» внизу. Бот сообщит, когда заказ подтвердят или отменят.",
+      "Each order's status is shown in «Orders» at the bottom. The bot will message you when it's confirmed or cancelled."]],
+    [["❓ Kerakli mahsulot yo‘q bo‘lsa", "❓ Нужного товара нет", "❓ Can't find a product"],
+     ["Botga mahsulot nomini yoki rasmini yuboring — admin do‘konda bor-yo‘qligini aytadi.", "Отправьте боту название или фото товара — админ подскажет, есть ли он в магазине.", "Send the product name or a photo to the bot — an admin will tell you if it's in stock."]],
+    [["⭐ Izoh qanday qoldiriladi?", "⭐ Как оставить отзыв?", "⭐ How to leave a review?"],
+     ["Mahsulotni oching → pastda «Izohlar» → yulduzcha tanlab, fikringizni yozing.", "Откройте товар → внизу «Отзывы» → выберите оценку и напишите отзыв.", "Open a product → «Reviews» at the bottom → pick stars and write your review."]],
+    [["🌐 Til va mavzu", "🌐 Язык и тема", "🌐 Language and theme"],
+     ["Yuqoridagi 🌐 tugmasi tilni, 🎨 tugmasi mavzuni (Kun, Tun, Fasl) almashtiradi. Profil bo‘limida ham bor.", "Кнопка 🌐 вверху меняет язык, 🎨 — тему (День, Ночь, Сезон). Они есть и в профиле.", "The 🌐 button at the top switches language, 🎨 switches theme (Day, Night, Season). Also in Profile."]],
+  ];
 
   const S = {
-    products: [], cats: [], banners: [], settings: {}, cart: load("pk_cart", {}), view: "home", cat: "all", q: "",
+    products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
     sending: false, orderNo: "", sheetId: null, me: null, meLoading: false, meError: "",
+    lang: load("pk_lang", ""), theme: load("pk_theme", "season"), feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false,
   };
+  if (!LANGS.some((l) => l[0] === S.lang)) {
+    const lc = String((IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "uz").slice(0, 2);
+    S.lang = lc === "ru" || lc === "en" ? lc : "uz";
+  }
+  const LI = () => Math.max(0, LANGS.findIndex((l) => l[0] === S.lang));
+  const t = (k) => (T[k] ? T[k][LI()] || T[k][0] : k);
+  const tx = (s) => { s = String(s || ""); if (S.lang === "uz" || !s) return s; const m = S.tr[S.lang] || {}; return m[s.trim()] || s; };
   const BOT = CFG.BOT_USERNAME || "pandakidsuzbot";
+  const isAdmin = () => !!(S.me && S.me.admin);
 
-  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-  function money(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so‘m"; }
-  function imgUrl(u) {
+  function money(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " " + ["so‘m", "сум", "sum"][LI()]; }
+  function imgUrl(u, w) {
     if (!u) return "";
-    const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);
-    return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w800" : u;
+    const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/);
+    return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w" + (w || 800) : u;
   }
-  function haptic(t) { try { IN_TG && tg.HapticFeedback.impactOccurred(t || "light"); } catch (e) {} }
+  function haptic(k) { try { IN_TG && tg.HapticFeedback.impactOccurred(k || "light"); } catch (e) {} }
   function toast(msg) {
-    const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden");
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 2200);
+    const el = $("#toast"); el.textContent = msg; el.classList.remove("hidden");
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 2400);
   }
-  const note = () => S.settings.delivery_note || CFG.DELIVERY_NOTE || "";
+  const note = () => tx(S.settings.delivery_note || CFG.DELIVERY_NOTE || "");
   const phone = () => S.settings.phone || CFG.PHONE || "";
   const byId = (id) => S.products.find((p) => p.id === id);
   const canBuy = (p) => p && p.available && p.price > 0;
+  const norm = (c) => String(c || "").toLowerCase().replace(/[‘’`ʻ]/g, "'").trim();
+  const EMOJI = { "kalyaskalar": "👶", "lyulkalar": "🛏️", "cho'miltirish": "🛁", "xodunoklar": "🚶", "o'yinchoqlar": "🧸", "kiyimlar": "👕", "ovqatlanish": "🍼", "gigiyena": "🧷" };
+  const catOf = (name) => S.cats.find((c) => norm(c.name) === norm(name));
+  const emo = (name) => { const c = catOf(name); return (c && c.icon) || EMOJI[norm(name)] || (c && c.parent ? emo(c.parent) : "🎁"); };
+  const tops = () => S.cats.filter((c) => !c.parent);
+  const subsOf = (name) => S.cats.filter((c) => norm(c.parent) === norm(name));
+  const inCat = (p, name) => norm(p.category) === norm(name) || subsOf(name).some((s) => norm(s.name) === norm(p.category));
+
+  // ---------- Server ----------
+  async function api(body) {
+    const r = await fetch(CFG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) });
+    const res = await r.json();
+    if (!res.ok) throw new Error(res.error || "Xatolik");
+    return res;
+  }
 
   // ---------- Katalog ----------
   function setCatalog(data) {
-    S.products = (data.products || []).map((p) => ({
-      id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa"),
-      price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, image: imgUrl(p.image),
-      description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
-      video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
-    })).filter((p) => p.id && p.name);
-    // Bo'limlar: jadvaldagi hammasi (tartib bo'yicha) + jadvalda yo'q mahsulot bo'limlari
-    const seen = [];
-    (data.categories || []).forEach((c) => {
-      if (c.icon) ICONS[norm(c.name)] = c.icon;
-      if (!seen.some((x) => norm(x) === norm(c.name))) seen.push(c.name);
-    });
-    S.products.forEach((p) => { if (!seen.some((x) => norm(x) === norm(p.category))) seen.push(p.category); });
-    S.cats = seen;
-    S.banners = (data.banners || []).map((b) => ({ image: imgUrl(b.image), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || "") }));
+    S.products = (data.products || []).map((p) => {
+      const images = (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean).map(String);
+      return {
+        id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa"),
+        price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, images: images, image: imgUrl(images[0]),
+        description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
+        video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
+      };
+    }).filter((p) => p.id && p.name);
+    const cats = [];
+    (data.categories || []).forEach((c) => { if (!cats.some((x) => norm(x.name) === norm(c.name))) cats.push({ name: String(c.name), icon: String(c.icon || ""), parent: String(c.parent || "") }); });
+    S.products.forEach((p) => { if (!cats.some((x) => norm(x.name) === norm(p.category))) cats.push({ name: p.category, icon: "", parent: "" }); });
+    S.cats = cats;
+    S.banners = (data.banners || []).map((b) => ({ k: b.k, image: imgUrl(b.image, 1200), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || ""), link: String(b.link || "") }));
+    S.reviews = data.reviews || {};
+    S.tr = data.tr || { ru: {}, en: {} };
     S.settings = data.settings || {};
-    // Katalogda yo'q bo'lib qolgan mahsulotlarni savatdan olib tashlash
     Object.keys(S.cart).forEach((id) => { if (!canBuy(byId(id))) delete S.cart[id]; });
     save("pk_cart", S.cart);
   }
@@ -68,14 +179,15 @@
   async function fetchCatalog() {
     if (DEMO) { setCatalog(window.DEMO_CATALOG || { products: [] }); render(); return; }
     const cached = load("pk_catalog", null);
-    if (cached) { setCatalog(cached); render(); }
+    if (cached && !S.products.length) { setCatalog(cached); render(); }
     try {
       const r = await fetch(CFG.API_URL + "?action=catalog&t=" + Date.now());
       const data = await r.json();
       if (!data.ok) throw new Error(data.error || "katalog");
       save("pk_catalog", data); setCatalog(data); render();
+      if (S.sheetId) openSheet(S.sheetId);
     } catch (e) {
-      if (!cached) { app.innerHTML = `<div class="empty"><div class="big">📶</div>Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.<br><br><button class="chip" id="retry">Qayta urinish</button></div>`; $("#retry").onclick = fetchCatalog; }
+      if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = fetchCatalog; }
     }
   }
 
@@ -85,66 +197,155 @@
   function setQty(id, q) {
     if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(q, 99);
     save("pk_cart", S.cart); haptic(); render();
-    if (S.sheetId) openSheet(S.sheetId);
+    if (S.sheetId) openSheet(S.sheetId, true);
   }
 
-  // ---------- Ko'rinishlar ----------
+  // ---------- Kichik bloklar ----------
   function buyBlock(p) {
-    if (!canBuy(p)) return `<button class="add" disabled>${p.available ? "Narxini so‘rang" : "Tez kunda"}</button>`;
+    if (!canBuy(p)) return `<button class="add" disabled>${p.available ? t("ask_price") : t("soon")}</button>`;
     const q = S.cart[p.id] || 0;
-    if (!q) return `<button class="add" data-add="${esc(p.id)}">＋ Savatga</button>`;
+    if (!q) return `<button class="add" data-add="${esc(p.id)}">${t("add_cart")}</button>`;
     return `<div class="step"><button data-dec="${esc(p.id)}">−</button><b>${q}</b><button data-inc="${esc(p.id)}">+</button></div>`;
   }
+  function badges(p) {
+    let b = "";
+    if (!p.available) b = `<span class="badge soon">${t("soon")}</span>`;
+    else if (p.old_price > p.price && p.price > 0) b = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
+    return b + (p.video ? `<span class="vbadge">${t("video")}</span>` : "");
+  }
+  const fallback = (p) => `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))"`;
   function pic(p) {
-    let badge = "";
-    if (!p.available) badge = `<span class="badge soon">Tez kunda</span>`;
-    else if (p.old_price > p.price && p.price > 0) badge = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
-    const inner = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))">` : `<span class="emo">${emo(p.category)}</span>`;
-    return `<div class="pic">${inner}${badge}${p.video ? `<span class="vbadge">▶ Video</span>` : ""}</div>`;
+    const inner = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" ${fallback(p)}>` : `<span class="emo">${emo(p.category)}</span>`;
+    return `<div class="pic">${inner}${badges(p)}</div>`;
+  }
+  function gallery(p) {
+    const imgs = p.images.map((u) => imgUrl(u, 1000)).filter(Boolean);
+    if (imgs.length < 2) return pic(Object.assign({}, p, { image: imgs[0] ? imgUrl(p.images[0], 1000) : "" }));
+    return `<div class="pic gal-wrap"><div class="gal">${imgs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>${badges(p)}
+      <div class="dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div></div>`;
+  }
+  const stars = (r) => { let s = ""; for (let i = 1; i <= 5; i++) s += `<span class="${r >= i - 0.25 ? "on" : ""}">★</span>`; return `<span class="stars">${s}</span>`; };
+  function rateLine(p, big) {
+    const rv = S.reviews[p.id];
+    if (!rv || !rv.n) return big ? "" : `<div class="rate muted">☆ —</div>`;
+    return `<div class="rate">${big ? stars(rv.avg) : "<b>★</b>"} <b>${rv.avg.toFixed(1)}</b> <span class="muted">(${rv.n}${big ? " " + t("rv_count") : ""})</span></div>`;
   }
   function priceHtml(p) {
     if (!(p.price > 0)) return `<div class="price" style="color:var(--muted);font-size:14px">—</div>`;
     return `<div class="price">${money(p.price)}${p.old_price > p.price ? `<span class="old">${money(p.old_price)}</span>` : ""}</div>`;
   }
   function card(p) {
-    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info"><div class="name">${esc(p.name)}</div>${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info"><div class="name">${esc(tx(p.name))}</div>${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+  }
+  function catTile(c) {
+    const n = S.products.filter((p) => inCat(p, c.name)).length;
+    return `<button class="tile" data-cat="${esc(c.name)}"><span class="ti">${emo(c.name)}</span><b>${esc(tx(c.name))}</b>${n ? `<small>${n} ${t("pcs")}</small>` : ""}</button>`;
+  }
+  function header(title, extra) {
+    return `<div class="top">${IN_TG ? "" : `<button class="back" data-back>←</button>`}<h1>${title}</h1>${extra || ""}</div>`;
   }
 
-  function viewHome() {
+  // ---------- Banner karuseli (har 5 soniyada aylanadi) ----------
+  function bannerHtml() {
+    if (!S.banners.length) return "";
+    const deco = (b, i) => /instagram\.com/.test(b.link) ? "📸" : /t\.me\//.test(b.link) ? "📢" : b.category ? emo(b.category) : ["🐼", "🎁", "🧸"][i % 3];
+    return `<div class="carousel"><div class="banners">${S.banners.map((b, i) => `
+      <button class="banner g${i % 4} ${b.image ? "has-img" : ""}" ${b.link ? `data-link="${esc(b.link)}"` : b.category ? `data-cat="${esc(b.category)}"` : ""}>
+        ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : `<span class="b-deco">${deco(b, i)}</span>`}
+        <div class="b-txt">${b.title ? `<b>${esc(tx(b.title))}</b>` : ""}${b.text ? `<span>${esc(tx(b.text))}</span>` : ""}</div></button>`).join("")}</div>
+      ${S.banners.length > 1 ? `<div class="dots">${S.banners.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>`;
+  }
+  let lastTouch = 0;
+  setInterval(() => {
+    const el = $(".banners");
+    if (!el || el.children.length < 2 || Date.now() - lastTouch < 6000 || document.hidden) return;
+    const w = el.children[0].offsetWidth + 12;
+    const i = Math.round(el.scrollLeft / w);
+    el.scrollTo({ left: i + 1 >= el.children.length ? 0 : (i + 1) * w, behavior: "smooth" });
+  }, 5000);
+  document.addEventListener("scroll", (e) => {
+    const el = e.target;
+    if (!el.classList || !(el.classList.contains("banners") || el.classList.contains("gal"))) return;
+    const w = el.children[0] ? el.children[0].offsetWidth + (el.classList.contains("banners") ? 12 : 0) : 1;
+    const i = Math.round(el.scrollLeft / w);
+    el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+  }, true);
+  ["touchstart", "pointerdown"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest(".banners")) lastTouch = Date.now(); }, { passive: true }));
+
+  // ---------- Cheksiz lenta ----------
+  function feedList() { const a = S.products.filter((p) => p.available); return a.length ? a : S.products; }
+  function feedCards(from, to) {
+    const l = feedList(); if (!l.length) return "";
+    let h = ""; for (let i = from; i < to; i++) h += card(l[i % l.length]); return h;
+  }
+  let io = null;
+  function watchFeed() {
+    if (io) io.disconnect();
+    const s = $("#more"); if (!s || !("IntersectionObserver" in window)) return;
+    io = new IntersectionObserver((en) => {
+      if (!en.some((x) => x.isIntersecting) || S.feedN >= 600) return;
+      const g = $("#feed"); if (!g) return;
+      g.insertAdjacentHTML("beforeend", feedCards(S.feedN, S.feedN + 10)); S.feedN += 10;
+    }, { rootMargin: "600px" });
+    io.observe(s);
+  }
+
+  // ---------- Bosh sahifa ----------
+  function heroHtml() {
     const user = IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user;
-    const hi = user && user.first_name ? `Assalomu alaykum, ${esc(user.first_name)}!` : "Assalomu alaykum!";
+    const hi = t("hi") + (user && user.first_name ? ", " + esc(user.first_name) : "") + "!";
+    const th = themeNow();
+    return `<div class="hero">
+      <div class="hero-top"><img src="logo.png" alt="Panda Kids"><div class="hero-t"><div class="hero-hi">${hi}</div><div class="hero-name">${esc(CFG.SHOP_NAME || "Panda Kids")} ${t("shop")}</div></div>
+        <div class="hero-btns"><button class="hb" data-lang-next>🌐 ${LANGS[LI()][2]}</button><button class="hb" data-theme-next>${th === "night" ? "🌙" : th === "day" ? "☀️" : SEASON[season()].icon}</button></div></div>
+      <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off"></label>
+    </div>`;
+  }
+  function viewHome() {
     const q = S.q.trim().toLowerCase();
-    let list = S.products;
-    if (S.cat !== "all") list = list.filter((p) => norm(p.category) === norm(S.cat));
-    if (q) list = list.filter((p) => (p.name + " " + p.category + " " + p.description).toLowerCase().includes(q));
+    if (q) {
+      const list = S.products.filter((p) => [p.name, tx(p.name), p.category, tx(p.category), p.description, tx(p.description)].join(" ").toLowerCase().includes(q));
+      return heroHtml() + `<div class="sec"><div class="sec-h"><h2>${t("results")}</h2><span>${list.length} ${t("pcs")}</span></div>
+        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">🔍</div>${t("nothing")}${adminBtns()}</div>`}</div>`;
+    }
     const sale = S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0);
     const pop = S.products.filter((p) => p.available && p.popular);
-    const showRows = S.cat === "all" && !q;
-
-    return `
-      <div class="hero">
-        <div class="hero-top"><img src="logo.png" alt="Panda Kids"><div><div class="hero-hi">${hi}</div><div class="hero-name">${esc(CFG.SHOP_NAME || "Panda Kids")} do‘koni</div></div></div>
-        <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Kalyaska, lyulka, o‘yinchoq..." value="${esc(S.q)}" autocomplete="off"></label>
-      </div>
-      ${showRows && S.banners.length ? `<div class="banners">${S.banners.map((b) => `<button class="banner" ${b.category ? `data-cat="${esc(b.category)}"` : ""}>${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : ""}<div class="b-txt">${b.title ? `<b>${esc(b.title)}</b>` : ""}${b.text ? `<span>${esc(b.text)}</span>` : ""}</div></button>`).join("")}</div>` : ""}
-      ${DEMO ? `<div class="demo">🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.</div>` : ""}
-      <div class="cats">
-        <button class="chip ${S.cat === "all" ? "on" : ""}" data-cat="all">🐼 Hammasi</button>
-        ${S.cats.map((c) => `<button class="chip ${S.cat === c ? "on" : ""}" data-cat="${esc(c)}">${emo(c)} ${esc(c)}</button>`).join("")}
-      </div>
-      ${showRows && sale.length ? `<div class="sec"><div class="sec-h"><h2>🔥 Chegirmalar</h2><span>${sale.length} ta</span></div><div class="row">${sale.map(card).join("")}</div></div>` : ""}
-      ${showRows && pop.length ? `<div class="sec"><div class="sec-h"><h2>⭐ Ko‘p sotilgan</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : ""}
-      <div class="sec"><div class="sec-h"><h2>${q ? "Qidiruv natijasi" : S.cat === "all" ? "Barcha mahsulotlar" : esc(S.cat)}</h2><span>${list.length} ta</span></div>
-        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : q
-          ? `<div class="empty"><div class="big">🔍</div>Hech narsa topilmadi</div>`
-          : `<div class="empty"><div class="big">${emo(S.cat)}</div>Bu bo‘limdagi mahsulotlar tez orada qo‘shiladi.<br>Do‘konda bor-yo‘qligi va narxini adminlardan so‘rang.${adminBtns()}</div>`}
-      </div>
-      ${showRows ? contactsHtml() : ""}
-      <div class="note">${esc(note())}</div>`;
+    return heroHtml() + bannerHtml() +
+      (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
+      `<div class="cats">${tops().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
+      (isAdmin() ? adminBar() : "") +
+      (sale.length ? `<div class="sec"><div class="sec-h"><h2>${t("sale")}</h2><span>${sale.length} ${t("pcs")}</span></div><div class="row">${sale.map(card).join("")}</div></div>` : "") +
+      (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
+      `<div class="sec"><div class="sec-h"><h2>📂 ${t("sections")}</h2><button class="link" data-go="cats">${t("all")} ›</button></div><div class="tiles">${tops().map(catTile).join("")}</div></div>` +
+      `<div class="sec"><div class="sec-h"><h2>${t("for_you")}</h2></div><div class="grid" id="feed">${feedCards(0, S.feedN)}</div><div id="more" class="more">🐼</div></div>`;
+  }
+  function adminBar() {
+    return `<div class="adm-bar"><b>${t("adm")}</b><div class="c-btns">
+      <button class="c-btn" data-ed-new="">${t("adm_add")}</button><button class="c-btn" data-ce-new="">${t("adm_cat_add")}</button>
+      <button class="c-btn" data-be-new>${t("adm_banner_add")}</button></div></div>`;
   }
 
-  // ---------- Aloqa va manzillar ----------
+  // ---------- Bo'limlar ----------
+  function viewCats() {
+    return header("📂 " + t("sections")) + `<div class="sec" style="padding-top:6px"><div class="tiles">${tops().map(catTile).join("")}</div></div>` +
+      (isAdmin() ? `<div class="sec"><button class="add" data-ce-new="">${t("adm_cat_add")}</button></div>` : "") + contactsHtml();
+  }
+  function viewCat() {
+    const c = catOf(S.cat) || { name: S.cat, icon: "", parent: "" };
+    const subs = subsOf(c.name);
+    let list = S.products.filter((p) => inCat(p, c.name));
+    if (S.sub) list = list.filter((p) => norm(p.category) === norm(S.sub));
+    const target = S.sub || c.name;
+    return header(emo(c.name) + " " + esc(tx(c.name)), `<span class="muted">${list.length} ${t("pcs")}</span>`) +
+      (subs.length ? `<div class="cats subs"><button class="chip ${!S.sub ? "on" : ""}" data-sub="">${t("all")}</button>${subs.map((s) => `<button class="chip ${norm(S.sub) === norm(s.name) ? "on" : ""}" data-sub="${esc(s.name)}">${emo(s.name)} ${esc(tx(s.name))}</button>`).join("")}</div>` : "") +
+      (isAdmin() ? `<div class="adm-bar"><div class="c-btns"><button class="c-btn" data-ed-new="${esc(target)}">${t("adm_add")}</button>
+        <button class="c-btn" data-ce-edit="${esc(target)}">${t("adm_cat_edit")}</button>${!c.parent && !S.sub ? `<button class="c-btn" data-ce-new="${esc(c.name)}">${t("adm_sub_add")}</button>` : ""}</div></div>` : "") +
+      `<div class="sec" style="padding-top:12px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>`
+        : `<div class="empty"><div class="big">${emo(target)}</div>${t("soon_cat")}${adminBtns()}</div>`}</div>`;
+  }
+
+  // ---------- Aloqa ----------
   const phones = (str) => String(str || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
   const telHref = (x) => "tel:" + x.replace(/[^+\d]/g, "");
   function adminBtns() {
@@ -156,68 +357,66 @@
     const st = S.settings.stores || [];
     const ph = phones(phone());
     if (!st.length && !ph.length && !(S.settings.admins || []).length && !(S.settings.socials || []).length) return "";
-    return `<div class="sec"><div class="sec-h"><h2>📍 Aloqa va manzillar</h2></div>
+    return `<div class="sec"><div class="sec-h"><h2>${t("contacts")}</h2></div>
       ${st.map((d) => `<div class="store">
-        <b>🏬 ${esc(d.name || "Do‘kon")}</b>
-        ${d.address ? `<div>${esc(d.address)}</div>` : ""}
-        ${d.landmark ? `<div class="muted">🧭 ${esc(d.landmark)}</div>` : ""}
+        <b>🏬 ${esc(tx(d.name) || t("store"))}</b>
+        ${d.address ? `<div>${esc(tx(d.address))}</div>` : ""}
+        ${d.landmark ? `<div class="muted">🧭 ${esc(tx(d.landmark))}</div>` : ""}
         ${d.hours ? `<div class="muted">🕘 ${esc(d.hours)}</div>` : ""}
         <div class="c-btns">
           ${phones(d.phone).map((x) => `<a class="c-btn" href="${esc(telHref(x))}">📞 ${esc(x)}</a>`).join("")}
-          ${/^https?:/.test(d.location || "") ? `<a class="c-btn" href="${esc(d.location)}" data-ext>🗺 Xaritada</a>` : ""}
+          ${/^https?:/.test(d.location || "") ? `<a class="c-btn" href="${esc(d.location)}" data-ext>${t("on_map")}</a>` : ""}
         </div></div>`).join("")}
-      ${ph.length ? `<div class="store"><b>☎️ Telefonlar</b><div class="c-btns">${ph.map((x) => `<a class="c-btn" href="${esc(telHref(x))}">📞 ${esc(x)}</a>`).join("")}</div></div>` : ""}
-      ${(S.settings.admins || []).length ? `<div class="store"><b>💬 Adminlar</b>${adminBtns()}</div>` : ""}
-      ${(S.settings.socials || []).length ? `<div class="store"><b>🌐 Bizni kuzating</b><div class="c-btns">${S.settings.socials.map((x) => `<a class="c-btn" href="${esc(x.url)}" ${/^https:\/\/t\.me\//.test(x.url) ? "data-tg" : "data-ext"}>${esc(x.icon)} ${esc(x.label)}</a>`).join("")}</div></div>` : ""}
+      ${ph.length ? `<div class="store"><b>${t("phones")}</b><div class="c-btns">${ph.map((x) => `<a class="c-btn" href="${esc(telHref(x))}">📞 ${esc(x)}</a>`).join("")}</div></div>` : ""}
+      ${(S.settings.admins || []).length ? `<div class="store"><b>${t("admins")}</b>${adminBtns()}</div>` : ""}
+      ${(S.settings.socials || []).length ? `<div class="store"><b>${t("follow")}</b><div class="c-btns">${S.settings.socials.map((x) => `<a class="c-btn" href="${esc(x.url)}" ${/^https:\/\/t\.me\//.test(x.url) ? "data-tg" : "data-ext"}>${esc(x.icon)} ${esc(x.label)}</a>`).join("")}</div></div>` : ""}
     </div>`;
   }
 
+  // ---------- Savat va buyurtma ----------
   function viewCart() {
     const ids = Object.keys(S.cart);
-    const head = `<div class="top">${IN_TG ? "" : `<button class="back" data-go="home">←</button>`}<h1>Savat</h1>${ids.length ? `<button class="link" id="clear">Tozalash</button>` : ""}</div>`;
-    if (!ids.length) return head + `<div class="empty"><div class="big">🛒</div>Savat bo‘sh<br><br><button class="chip on" data-go="home">Xaridni boshlash</button></div>`;
+    const head = header(t("cart"), ids.length ? `<button class="link" id="clear">${t("clear")}</button>` : "");
+    if (!ids.length) return head + `<div class="empty"><div class="big">🛒</div>${t("cart_empty")}<br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
-      <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(p.name)}</div><div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
+      <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div><div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
       <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
-      <div class="sum"><div><span>Mahsulotlar (${count()} ta)</span><span>${money(total())}</span></div><div><span>Yetkazib berish</span><span>kelishiladi</span></div><div class="tot"><span>Jami</span><span>${money(total())}</span></div></div>`;
+      <div class="sum"><div><span>${t("goods")} (${count()} ${t("pcs")})</span><span>${money(total())}</span></div><div><span>${t("delivery")}</span><span>${t("agreed")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(total())}</span></div></div>`;
   }
-
   function viewCheckout() {
     const f = S.form;
-    const seg = (key, opts) => `<div class="seg">${opts.map(([v, t]) => `<button data-seg="${key}" data-v="${v}" class="${f[key] === v ? "on" : ""}">${t}</button>`).join("")}</div>`;
-    return `<div class="top">${IN_TG ? "" : `<button class="back" data-go="cart">←</button>`}<h1>Rasmiylashtirish</h1></div>
-      <div class="form">
-        <div class="f" id="f-name"><label>Ismingiz</label><input data-f="name" value="${esc(f.name)}" placeholder="Ism" autocomplete="name"></div>
-        <div class="f" id="f-phone"><label>Telefon raqam</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel" autocomplete="tel"></div>
-        <div class="f"><label>Olish usuli</label>${seg("delivery", [["yetkazish", "🚚 Yetkazib berish"], ["olib", "🏬 Do‘kondan olib ketish"]])}</div>
-        ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>Manzil</label><textarea data-f="address" placeholder="Shahar, ko‘cha, uy, mo‘ljal">${esc(f.address)}</textarea></div>` : ""}
-        <div class="f"><label>To‘lov</label>${seg("payment", [["naqd", "💵 Naqd"], ["karta", "💳 Kartaga o‘tkazma"]])}</div>
-        <div class="f"><label>Izoh (ixtiyoriy)</label><textarea data-f="comment" placeholder="Rangi, qo‘ng‘iroq vaqti...">${esc(f.comment)}</textarea></div>
+    const seg = (key, opts) => `<div class="seg">${opts.map(([v, x]) => `<button data-seg="${key}" data-v="${v}" class="${f[key] === v ? "on" : ""}">${x}</button>`).join("")}</div>`;
+    return header(t("checkout")) + `<div class="form">
+        <div class="f" id="f-name"><label>${t("your_name")}</label><input data-f="name" value="${esc(f.name)}" placeholder="${t("name")}" autocomplete="name"></div>
+        <div class="f" id="f-phone"><label>${t("phone")}</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel" autocomplete="tel"></div>
+        <div class="f"><label>${t("how_get")}</label>${seg("delivery", [["yetkazish", t("deliv")], ["olib", t("pickup")]])}</div>
+        ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>${t("address")}</label><textarea data-f="address" placeholder="${t("addr_ph")}">${esc(f.address)}</textarea></div>` : ""}
+        <div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}</div>
+        <div class="f"><label>${t("comment")}</label><textarea data-f="comment" placeholder="${t("comment_ph")}">${esc(f.comment)}</textarea></div>
       </div>
-      <div class="sum"><div class="tot" style="border:0;margin:0;padding:0"><span>Jami</span><span>${money(total())}</span></div><div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
+      <div class="sum"><div class="tot" style="border:0;margin:0;padding:0"><span>${t("total")}</span><span>${money(total())}</span></div><div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
   }
-
   function viewDone() {
-    return `<div class="done"><div class="big">🐼</div><h1>Rahmat!</h1><p>Buyurtmangiz qabul qilindi${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>Operatorimiz tez orada siz bilan bog‘lanadi.</p><br><button class="chip on" data-go="home">Bosh sahifaga</button> <button class="chip" data-go="orders">Buyurtmalarim</button></div>`;
+    return `<div class="done"><div class="big">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>${t("op_call")}</p><br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
   }
 
-  // ---------- Buyurtmalarim va Profil ----------
+  // ---------- Buyurtmalarim, Profil, Yordam ----------
   async function loadMe(force) {
     if (DEMO || !IN_TG || S.meLoading || (S.me && !force)) return;
     S.meLoading = true; S.meError = "";
     try {
-      const r = await fetch(CFG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "me", initData: tg.initData }) });
-      const res = await r.json();
-      if (!res.ok) throw new Error(res.error || "Xatolik");
+      const res = await api({ action: "me" });
+      const wasAdmin = isAdmin();
       S.me = res;
       if (res.phone && !S.form.phone) { S.form.phone = res.phone; saveForm(); }
-    } catch (e) { S.meError = e.message || "Yuklab bo‘lmadi"; }
+      if (res.admin !== wasAdmin) { render(); S.meLoading = false; return; }
+    } catch (e) { S.meError = e.message || "Error"; }
     S.meLoading = false;
     if (S.view === "orders" || S.view === "profile") render();
   }
   const ICON = {
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    cats: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
     cart: '<path d="M5 7h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
     orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
@@ -225,58 +424,199 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const tab = (k, label) => `<button class="nav-b ${S.view === k ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
-    return tab("home", "Bosh") + tab("search", "Qidiruv") + tab("cart", "Savat") + tab("orders", "Buyurtmalar") + tab("profile", "Profil");
+    const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && S.view === "help");
+    const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
+    return tab("home", t("n_home")) + tab("cats", t("n_cats")) + tab("cart", t("n_cart")) + tab("orders", t("n_orders")) + tab("profile", t("n_profile"));
   }
   const statusCls = (st) => /qabul|tasdiq|yetkaz|bajar/i.test(st) ? "ok" : /bekor/i.test(st) ? "no" : "new";
   function viewOrders() {
-    const head = `<div class="top"><h1>Buyurtmalarim</h1>${IN_TG && S.me ? `<button class="link" data-reload>Yangilash</button>` : ""}</div>`;
-    if (!IN_TG) return head + `<div class="empty"><div class="big">🧾</div>Buyurtmalaringizni ko‘rish uchun do‘konni Telegram'dagi bot orqali oching.</div>`;
-    if (!S.me) return head + (S.meError ? `<div class="empty"><div class="big">📶</div>${esc(S.meError)}<br><br><button class="chip" data-reload>Qayta urinish</button></div>` : `<div class="empty"><div class="big">⏳</div>Yuklanmoqda...</div>`);
+    const head = header(t("my_orders"), IN_TG && S.me ? `<button class="link" data-reload>${t("refresh")}</button>` : "");
+    if (!IN_TG) return head + `<div class="empty"><div class="big">🧾</div>${t("open_in_tg")}</div>`;
+    if (!S.me) return head + (S.meError ? `<div class="empty"><div class="big">📶</div>${esc(S.meError)}<br><br><button class="chip" data-reload>${t("retry")}</button></div>` : `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`);
     const list = S.me.orders || [];
-    if (!list.length) return head + `<div class="empty"><div class="big">🧾</div>Hali buyurtma bermagansiz<br><br><button class="chip on" data-go="home">Xaridni boshlash</button></div>`;
+    if (!list.length) return head + `<div class="empty"><div class="big">🧾</div>${t("no_orders")}<br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + list.map((o) => `<div class="order">
       <div class="o-top"><b>№${esc(o.no)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
       <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
       <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
       <div class="o-tot">${money(o.total)}</div></div>`).join("");
   }
+  function settingsHtml() {
+    const th = S.theme;
+    return `<div class="sec"><div class="sec-h"><h2>${t("settings")}</h2></div><div class="menu pad">
+      <div class="lbl">${t("language")}</div><div class="seg3">${LANGS.map((l) => `<button class="${S.lang === l[0] ? "on" : ""}" data-lang="${l[0]}">${l[1]}</button>`).join("")}</div>
+      <div class="lbl">${t("theme")}</div><div class="seg3">
+        <button class="${th === "day" ? "on" : ""}" data-theme="day">${t("th_day")}</button>
+        <button class="${th === "night" ? "on" : ""}" data-theme="night">${t("th_night")}</button>
+        <button class="${th === "season" ? "on" : ""}" data-theme="season">${SEASON[season()].icon} ${t("th_season")}</button></div>
+    </div></div>`;
+  }
   function viewProfile() {
     const u = (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
-    const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || S.form.name || "Mehmon";
+    const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || S.form.name || t("guest");
     const ini = name.split(/\s+/).map((x) => x[0] || "").join("").slice(0, 2).toUpperCase();
     const ph = (S.me && S.me.phone) || S.form.phone;
     const f = S.form;
-    const help = phones(phone())[0];
-    return `<div class="top"><h1>Profil</h1></div>
+    return header(t("profile")) + `
       <div class="p-card">
         <div class="av">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(ini)}</div>
-        <div><div class="p-name">${esc(name)}</div><div class="p-ph">${ph ? esc(ph) : "Raqam tasdiqlanmagan"}${S.me && S.me.phone ? " ✅" : ""}</div>${u.username ? `<div class="p-ph">@${esc(u.username)}</div>` : ""}</div>
+        <div><div class="p-name">${esc(name)}</div><div class="p-ph">${ph ? esc(ph) : t("no_phone")}${S.me && S.me.phone ? " ✅" : ""}</div>${u.username ? `<div class="p-ph">@${esc(u.username)}</div>` : ""}</div>
       </div>
-      <button class="invite" data-invite><span class="gi">🎁</span><span><b>Do‘stlarni taklif qiling</b><small>Panda Kids botini ulashing</small></span><span class="chev">›</span></button>
-      <div class="sec"><div class="sec-h"><h2>👤 Ma’lumotlarim</h2></div>
+      ${isAdmin() ? adminProfile() : ""}
+      <button class="invite" data-invite><span class="gi">🎁</span><span><b>${t("invite")}</b><small>${t("invite_sub")}</small></span><span class="chev">›</span></button>
+      ${settingsHtml()}
+      <div class="sec"><div class="sec-h"><h2>${t("my_info")}</h2></div>
         <div class="form" style="padding:0">
-          <div class="f"><label>Ism</label><input data-f="name" value="${esc(f.name)}" placeholder="Ism" autocomplete="name"></div>
-          <div class="f"><label>Telefon</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel"></div>
-          <div class="f"><label>📍 Manzilim (yetkazib berish uchun)</label><textarea data-f="address" placeholder="Shahar, ko‘cha, uy, mo‘ljal">${esc(f.address)}</textarea></div>
+          <div class="f"><label>${t("name")}</label><input data-f="name" value="${esc(f.name)}" placeholder="${t("name")}" autocomplete="name"></div>
+          <div class="f"><label>${t("phone")}</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel"></div>
+          <div class="f"><label>${t("my_addr")}</label><textarea data-f="address" placeholder="${t("addr_ph")}">${esc(f.address)}</textarea></div>
         </div>
-        <div class="muted" style="font-size:12px;margin-top:6px">Bu ma’lumotlar buyurtma berishda avtomatik to‘ldiriladi.</div>
+        <div class="muted" style="font-size:12px;margin-top:6px">${t("autofill")}</div>
       </div>
       <div class="sec"><div class="menu">
-        <button class="mi" data-go="orders"><span>🧾 Buyurtmalarim</span><span class="mv">${S.me ? (S.me.orders || []).length + " ta " : ""}›</span></button>
-        <div class="mi"><span>💳 To‘lov usullari</span><span class="mv">Naqd · Kartaga o‘tkazma</span></div>
-        ${help ? `<a class="mi" href="${esc(telHref(help))}"><span>📞 Yordam</span><span class="mv">${esc(help)}</span></a>` : ""}
+        <button class="mi" data-go="orders"><span>🧾 ${t("my_orders")}</span><span class="mv">${S.me ? (S.me.orders || []).length + " " + t("pcs") + " " : ""}›</span></button>
+        <div class="mi"><span>${t("pay_methods")}</span><span class="mv">${t("pay_val")}</span></div>
+        <button class="mi" data-go="help"><span>ℹ️ ${t("help")}</span><span class="mv">›</span></button>
       </div></div>
       ${contactsHtml()}
-      <div class="note">Panda Kids · bolalar do‘koni</div>`;
+      <div class="note">Panda Kids</div>`;
+  }
+  function adminProfile() {
+    return `<div class="sec"><div class="sec-h"><h2>${t("adm")}</h2></div><div class="menu">
+      <button class="mi" data-ed-new=""><span>${t("adm_add")}</span><span class="mv">›</span></button>
+      <button class="mi" data-ce-new=""><span>${t("adm_cat_add")}</span><span class="mv">›</span></button>
+      <button class="mi" data-be-new><span>${t("adm_banner_add")}</span><span class="mv">›</span></button>
+      <a class="mi" href="https://docs.google.com/spreadsheets/d/1c9SINinp7dN0n76ZRHnm77qYLpjpapB45z99psoR4m8" data-ext><span>${t("adm_sheet")}</span><span class="mv">›</span></a>
+    </div>
+    ${S.banners.length ? `<div class="sec-h" style="margin-top:14px"><h2 style="font-size:16px">${t("adm_banners")}</h2></div>${S.banners.map((b) => `<div class="store bn-row"><span>${esc(b.title || "🖼")}</span>
+      <span><button class="c-btn" data-be-edit="${b.k}">✏️</button> <button class="c-btn red" data-be-del="${b.k}">🗑</button></span></div>`).join("")}` : ""}
+    <div class="muted" style="font-size:12px;margin-top:6px">${t("adm_hint")}</div></div>`;
+  }
+  function viewHelp() {
+    const dl = tx(S.settings.delivery_note || "") || "—";
+    return header("ℹ️ " + t("help")) + `<div class="sec" style="padding-top:6px"><div class="sec-h"><h2>${t("faq")}</h2></div>
+      ${FAQ.map((f, i) => `<details class="faq" ${i ? "" : "open"}><summary>${esc(f[0][LI()])}</summary><p>${esc(f[1] ? f[1][LI()] : dl)}</p></details>`).join("")}
+      <div class="c-btns" style="margin-top:14px"><a class="c-btn" href="https://t.me/${esc(BOT)}" data-tg>${t("write_admin")}</a></div></div>
+      ${contactsHtml()}`;
   }
 
+  // ---------- Admin: mahsulot formasi ----------
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", tavsif: "", video: "", bor: true, mashhur: false, images: [], uploads: [] }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, images: p.images.slice(), uploads: [] }; }
+  function catOptions(sel, withTop, onlyTop) {
+    const list = onlyTop ? tops() : S.cats;
+    return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
+      list.map((c) => `<option value="${esc(c.name)}" ${norm(sel) === norm(c.name) ? "selected" : ""}>${c.parent ? "   › " : ""}${esc(c.name)}</option>`).join("");
+  }
+  function viewEdit() {
+    const e = S.ed;
+    const ph = [...e.images.map((u, i) => `<div class="ph"><img src="${esc(imgUrl(u, 300))}" alt=""><button data-rm-img="${i}">✕</button></div>`),
+      ...e.uploads.map((u, i) => `<div class="ph"><img src="${u}" alt=""><button data-rm-up="${i}">✕</button></div>`)].join("");
+    return header(e.id ? t("edit_product") : t("new_product")) + `<div class="form">
+      <div class="f"><label>${t("f_photos")}</label><div class="phs">${ph}<label class="ph add-ph">＋<input type="file" accept="image/*" multiple id="files" hidden></label></div></div>
+      <div class="f" id="e-nomi"><label>${t("f_name")}</label><input data-e="nomi" value="${esc(e.nomi)}"></div>
+      <div class="f"><label>${t("f_cat")}</label><select data-e="kategoriya">${catOptions(e.kategoriya)}</select></div>
+      <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"></div>
+      <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"></div>
+      <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="4">${esc(e.tavsif)}</textarea></div>
+      <div class="f"><label>${t("f_video")}</label><input data-e="video" value="${esc(e.video)}" placeholder="https://www.instagram.com/reel/..."></div>
+      <label class="sw"><input type="checkbox" data-e="bor" ${e.bor ? "checked" : ""}> ${t("f_avail")}</label>
+      <label class="sw"><input type="checkbox" data-e="mashhur" ${e.mashhur ? "checked" : ""}> ${t("f_popular")}</label>
+      <button class="add big-btn" data-ed-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      ${e.id ? `<button class="add del-btn" data-del="${esc(e.id)}">${t("adm_del")}</button>` : ""}
+    </div>`;
+  }
+  function viewCatEdit() {
+    const c = S.ce;
+    return header(t("cat_form")) + `<div class="form">
+      <div class="f" id="c-nomi"><label>${t("f_name")}</label><input data-c="nomi" value="${esc(c.nomi)}"></div>
+      <div class="f"><label>${t("f_icon")}</label><input data-c="belgi" value="${esc(c.belgi)}" placeholder="🧸" maxlength="8"></div>
+      <div class="f"><label>${t("f_parent")}</label><select data-c="ota">${catOptions(c.ota, true, true)}</select></div>
+      <button class="add big-btn" data-ce-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      ${c.old ? `<button class="add del-btn" data-ce-del="${esc(c.old)}">${t("adm_del")}</button>` : ""}
+    </div>`;
+  }
+  function viewBannerEdit() {
+    const b = S.be;
+    const img = b.upload || imgUrl(b.rasm, 600);
+    return header(t("banner_form")) + `<div class="form">
+      <div class="f"><label>${t("f_image")}</label><div class="phs">${img ? `<div class="ph wide"><img src="${esc(img)}" alt=""></div>` : ""}<label class="ph add-ph">📷<input type="file" accept="image/*" id="bfile" hidden></label></div></div>
+      <div class="f"><label>${t("f_title")}</label><input data-b="sarlavha" value="${esc(b.sarlavha)}"></div>
+      <div class="f"><label>${t("f_text")}</label><input data-b="matn" value="${esc(b.matn)}"></div>
+      <div class="f"><label>${t("f_link")}</label><input data-b="havola" value="${esc(b.havola)}" placeholder="https://instagram.com/pandakids.n1"></div>
+      <div class="f"><label>${t("f_cat")}</label><select data-b="kategoriya"><option value="">—</option>${catOptions(b.kategoriya)}</select></div>
+      <button class="add big-btn" data-be-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+    </div>`;
+  }
+  function resizeImage(file, max) {
+    return new Promise((ok, bad) => {
+      const fr = new FileReader();
+      fr.onerror = bad;
+      fr.onload = () => {
+        const im = new Image();
+        im.onerror = bad;
+        im.onload = () => {
+          const k = Math.min(1, max / Math.max(im.width, im.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          ok(c.toDataURL("image/jpeg", 0.82));
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  async function adminCall(body, okMsg, after) {
+    if (S.saving) return;
+    S.saving = true; render();
+    try {
+      const res = await api(Object.assign({ action: "admin" }, body));
+      toast(okMsg || t("saved")); haptic("medium");
+      S.saving = false;
+      await fetchCatalog();
+      if (after) after(res);
+    } catch (e) { S.saving = false; render(); toast(e.message || "Error"); }
+  }
+
+  // ---------- Fasllar va mavzular ----------
+  const SEASON = {
+    winter: { icon: "❄️", parts: ["❄", "❅", "❆", "❄"] },
+    spring: { icon: "🌸", parts: ["🌸", "🌼", "🌸", "🍃"] },
+    summer: { icon: "☀️", parts: ["✨", "🫧", "✨", "🦋"] },
+    autumn: { icon: "🍁", parts: ["🍁", "🍂", "🍁", "🍃"] },
+  };
+  function season() { const m = new Date().getMonth(); return m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn"; }
+  function themeNow() { return ["day", "night", "season"].includes(S.theme) ? S.theme : "season"; }
+  function applyTheme() {
+    const th = themeNow(), se = season();
+    root.classList.toggle("dark", th === "night");
+    root.dataset.season = th === "season" ? se : "";
+    const fx = $("#fx");
+    if (th === "season") {
+      if (fx.dataset.s !== se) {
+        const P = SEASON[se].parts;
+        let h = "";
+        for (let i = 0; i < 18; i++) {
+          const left = Math.random() * 100, dur = 9 + Math.random() * 10, del = -Math.random() * 18, sz = 12 + Math.random() * 14;
+          h += `<span style="left:${left.toFixed(1)}%;animation-duration:${dur.toFixed(1)}s;animation-delay:${del.toFixed(1)}s;font-size:${sz.toFixed(0)}px">${P[i % P.length]}</span>`;
+        }
+        fx.innerHTML = h; fx.dataset.s = se;
+      }
+      fx.classList.remove("hidden");
+    } else { fx.classList.add("hidden"); }
+    if (IN_TG) { try { tg.setHeaderColor(th === "night" ? "#1A1A1A" : "#FCBA12"); tg.setBackgroundColor(th === "night" ? "#121212" : "#F6F6F4"); } catch (e) {} }
+  }
+
+  // ---------- Chizish ----------
+  const VIEWS = { home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
+    root.lang = S.lang;
     const keep = [...document.querySelectorAll(".row, .cats, .banners")].map((el) => el.scrollLeft);
     const y = window.scrollY;
-    app.innerHTML = v === "home" ? viewHome() : v === "cart" ? viewCart() : v === "checkout" ? viewCheckout() : v === "orders" ? viewOrders() : v === "profile" ? viewProfile() : viewDone();
-    const showNav = v !== "checkout";
+    app.innerHTML = (VIEWS[v] || viewHome)();
+    const showNav = !["checkout", "edit", "catedit", "banner"].includes(v);
     $("#nav").innerHTML = showNav ? navHtml() : "";
     $("#nav").classList.toggle("hidden", !showNav);
     document.body.classList.toggle("has-nav", showNav);
@@ -285,17 +625,18 @@
     render._last = S.view;
     if (v === "home") {
       const q = $("#q");
-      if (render._focus) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); render._focus = false; }
+      if (q && render._focus) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); render._focus = false; }
+      watchFeed();
     }
     updateButtons();
   }
 
-  // ---------- Asosiy tugma (Telegram MainButton yoki brauzer tugmasi) ----------
+  // ---------- Asosiy tugma ----------
   function mainSpec() {
     const n = count();
-    if (S.view === "home") return n ? { text: `Savat · ${n} ta · ${money(total())}`, go: () => go("cart") } : null;
-    if (S.view === "cart") return n ? { text: "Rasmiylashtirish →", go: () => go("checkout") } : null;
-    if (S.view === "checkout") return { text: S.sending ? "Yuborilmoqda..." : `Buyurtma berish · ${money(total())}`, go: submit, busy: S.sending };
+    if (["home", "cats", "cat"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
+    if (S.view === "cart") return n ? { text: t("to_checkout"), go: () => go("checkout") } : null;
+    if (S.view === "checkout") return { text: S.sending ? t("sending") : `${t("order_btn")} · ${money(total())}`, go: submit, busy: S.sending };
     return null;
   }
   function updateButtons() {
@@ -307,7 +648,7 @@
         mb.setParams({ text: s.text, color: "#FCBA12", text_color: "#111111", is_active: !s.busy, is_visible: true });
         s.busy ? mb.showProgress(false) : mb.hideProgress();
       }
-      S.view === "home" ? tg.BackButton.hide() : tg.BackButton.show();
+      S.view === "home" && !S.sheetId ? tg.BackButton.hide() : tg.BackButton.show();
       return;
     }
     const bar = $("#fbar"), b = $("#fbtn");
@@ -317,24 +658,77 @@
   function onMain() { const s = mainSpec(); if (s && !s.busy) s.go(); }
   function goBack() {
     if (S.sheetId) return closeSheet();
-    go(S.view === "checkout" ? "cart" : "home");
+    if (S.view === "home" && S.q) { S.q = ""; return render(); }
+    const prev = S.hist.pop();
+    S.view = prev || "home"; render(); window.scrollTo(0, 0);
   }
-  function go(v) {
+  function go(v, noHist) {
+    if (v === "home") S.hist = [];
+    else if (!noHist && S.view !== v && S.view !== "done") S.hist.push(S.view);
+    if (S.hist.length > 20) S.hist.shift();
     S.view = v; closeSheet(); render(); window.scrollTo(0, 0);
     if (v === "orders" || v === "profile") loadMe(v === "orders");
+  }
+  function openCat(name) {
+    const c = catOf(name);
+    if (c && c.parent) { S.cat = c.parent; S.sub = c.name; } else { S.cat = name; S.sub = ""; }
+    go("cat");
   }
   function saveForm() { save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment }); }
 
   // ---------- Mahsulot oynasi ----------
-  function openSheet(id) {
+  function reviewsHtml(p) {
+    const rv = S.reviews[p.id] || { n: 0, list: [] };
+    const r = S.rv;
+    return `<div class="rv-box"><div class="sec-h"><h2 style="font-size:18px">${t("reviews")}</h2>${rv.n ? `<span>${rv.avg.toFixed(1)} ★ · ${rv.n}</span>` : ""}</div>
+      ${rv.n ? rv.list.map((x) => `<div class="rv"><div class="rv-top"><b>${esc(x.n)}</b>${stars(x.r)}<span class="muted">${esc(x.d)}</span></div>${x.t ? `<div>${esc(x.t)}</div>` : ""}
+        ${isAdmin() ? `<button class="link" data-rv-hide="${x.k}">${t("hide")}</button>` : ""}</div>`).join("") : `<div class="muted">${t("no_reviews")}</div>`}
+      <div class="rv-form"><div class="lbl">${t("your_review")}</div>
+        <div class="pick">${[1, 2, 3, 4, 5].map((i) => `<button data-star="${i}" class="${r.stars >= i ? "on" : ""}">★</button>`).join("")}</div>
+        <textarea id="rv-text" rows="3" maxlength="500" placeholder="${esc(t("review_ph"))}">${esc(r.text)}</textarea>
+        <button class="add" data-rv-send ${r.busy ? "disabled" : ""}>${r.busy ? t("sending") : t("send")}</button></div></div>`;
+  }
+  function openSheet(id, keepScroll) {
     const p = byId(id); if (!p) return;
+    if (S.sheetId !== id) S.rv = { stars: 0, text: "", busy: false };
     S.sheetId = id;
     const el = $("#sheet");
-    el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${pic(p)}<div class="body"><h3>${esc(p.name)}</h3>${priceHtml(p)}<div class="desc">${esc(p.description || p.category)}</div>${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>To‘liq video obzorni ko‘ring</b><small>Instagram'da ochiladi</small></span></a>` : ""}${buyBlock(p)}</div></div>`;
+    const inner = el.querySelector(".sheet-in");
+    const sy = keepScroll && inner ? inner.scrollTop : 0;
+    const desc = tx(p.description) || tx(p.category);
+    el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${gallery(p)}<div class="body">
+      <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}<div class="desc">${esc(desc)}</div>
+      ${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>${t("video_btn")}</b><small>${t("video_sub")}</small></span></a>` : ""}
+      ${buyBlock(p)}
+      ${isAdmin() ? `<div class="adm-bar" style="margin:14px 0 0"><b>${t("adm")}</b><div class="c-btns">
+        <button class="c-btn" data-ed="${esc(p.id)}">${t("adm_edit")}</button>
+        <button class="c-btn" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? t("adm_sold") : t("adm_back")}</button>
+        <button class="c-btn" data-tog="mashhur" data-id="${esc(p.id)}" data-val="${p.popular ? "" : "1"}">${p.popular ? t("adm_unpop") : t("adm_pop")}</button>
+        <button class="c-btn red" data-del="${esc(p.id)}">${t("adm_del")}</button></div></div>` : ""}
+      ${reviewsHtml(p)}
+    </div></div>`;
     el.classList.remove("hidden");
+    if (sy) el.querySelector(".sheet-in").scrollTop = sy;
     if (IN_TG) tg.BackButton.show();
   }
   function closeSheet() { S.sheetId = null; $("#sheet").classList.add("hidden"); if (IN_TG && S.view === "home") tg.BackButton.hide(); }
+  async function sendReview() {
+    const p = byId(S.sheetId); if (!p) return;
+    if (!IN_TG) return toast(t("review_tg"));
+    if (!S.rv.stars) return toast(t("pick_stars"));
+    S.rv.busy = true; openSheet(p.id, true);
+    try {
+      await api({ action: "review", id: p.id, rating: S.rv.stars, text: S.rv.text.trim() });
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user || {};
+      const rv = S.reviews[p.id] || { avg: 0, n: 0, list: [] };
+      rv.list.unshift({ n: u.first_name || "Siz", r: S.rv.stars, t: S.rv.text.trim(), d: "" });
+      rv.n = rv.list.length; rv.avg = rv.list.reduce((s, x) => s + x.r, 0) / rv.n; S.reviews[p.id] = rv;
+      S.rv = { stars: 0, text: "", busy: false };
+      toast(t("review_ok")); haptic("medium");
+      openSheet(p.id, true);
+      setTimeout(fetchCatalog, 1500);
+    } catch (e) { S.rv.busy = false; openSheet(p.id, true); toast(e.message || t("send_fail")); }
+  }
 
   // ---------- Buyurtma ----------
   function validate() {
@@ -346,11 +740,10 @@
     return ok;
   }
   async function submit() {
-    if (!validate()) { toast("Iltimos, qizil joylarni to‘ldiring"); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {} return; }
-    save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment });
+    if (!validate()) { toast(t("fill_red")); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {} return; }
+    saveForm();
     const payload = {
-      action: "order", initData: IN_TG ? tg.initData : "",
-      items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })),
+      action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })),
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.payment,
     };
@@ -358,71 +751,120 @@
     try {
       let res;
       if (DEMO) { await new Promise((r) => setTimeout(r, 700)); res = { ok: true, order: "DEMO" }; }
-      else {
-        // text/plain — Apps Script uchun "oddiy" so'rov (CORS preflight bo'lmaydi)
-        const r = await fetch(CFG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-        res = await r.json();
-      }
-      if (!res.ok) throw new Error(res.error || "Xatolik");
+      else res = await api(payload);
       S.orderNo = res.order; S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.me = null;
       try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
-      S.sending = false; go("done");
+      S.sending = false; S.hist = []; go("done", true);
     } catch (e) {
       S.sending = false; updateButtons();
-      toast(e.message && e.message.length < 120 ? e.message : "Yuborib bo‘lmadi. Internetni tekshirib, qayta bosing.");
+      toast(e.message && e.message.length < 120 ? e.message : t("send_fail"));
     }
   }
 
   // ---------- Hodisalar ----------
+  function openLink(url) {
+    if (IN_TG) { /^https:\/\/t\.me\//.test(url) && tg.openTelegramLink ? tg.openTelegramLink(url) : tg.openLink(url); }
+    else window.open(url, "_blank");
+  }
+  function setLang(l) { S.lang = l; save("pk_lang", l); haptic(); render(); if (S.sheetId) openSheet(S.sheetId, true); toast(t("lang_changed")); }
+  function setTheme(th) { S.theme = th; save("pk_theme", th); haptic(); applyTheme(); render(); }
+
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-tg], a[data-ext]");
-    if (a && IN_TG) {
-      e.preventDefault();
-      if (a.dataset.tg !== undefined && tg.openTelegramLink) tg.openTelegramLink(a.href); else tg.openLink(a.href);
-      return;
-    }
-    const t = e.target.closest("button, [data-open]");
-    if (!t) { if (e.target.id === "sheet") closeSheet(); return; }
-    const d = t.dataset;
+    if (a) { if (IN_TG) { e.preventDefault(); openLink(a.href); } return; }
+    const el = e.target.closest("button, [data-open], label.sw");
+    if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
+    const d = el.dataset;
     if (d.add) { e.stopPropagation(); setQty(d.add, 1); haptic("medium"); return; }
     if (d.inc) { e.stopPropagation(); setQty(d.inc, (S.cart[d.inc] || 0) + 1); return; }
     if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
-    if (d.nav) {
-      haptic();
-      if (d.nav === "search") { S.cat = "all"; if (S.view !== "home") go("home"); const q = $("#q"); if (q) { q.focus(); q.scrollIntoView({ block: "center" }); } return; }
-      go(d.nav); return;
-    }
+    if (d.nav) { haptic(); go(d.nav); return; }
+    if (d.back !== undefined) { goBack(); return; }
+    if (d.link) { openLink(d.link); return; }
+    if (d.langNext !== undefined) { setLang(LANGS[(LI() + 1) % LANGS.length][0]); return; }
+    if (d.lang) { setLang(d.lang); return; }
+    if (d.themeNext !== undefined) { const o = ["season", "day", "night"]; setTheme(o[(o.indexOf(themeNow()) + 1) % o.length]); toast({ day: t("th_day"), night: t("th_night"), season: SEASON[season()].icon + " " + t("th_season") }[themeNow()]); return; }
+    if (d.theme) { setTheme(d.theme); return; }
     if (d.reload !== undefined) { S.me = null; S.meError = ""; render(); loadMe(true); return; }
     if (d.invite !== undefined) {
-      const share = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + BOT) + "&text=" + encodeURIComponent("Panda Kids — bolalar uchun hamma narsa bir joyda 🐼");
-      if (IN_TG && tg.openTelegramLink) tg.openTelegramLink(share); else window.open(share, "_blank");
-      return;
+      const share = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + BOT) + "&text=" + encodeURIComponent(t("share_text"));
+      openLink(share); return;
     }
-    if (d.cat) { S.cat = d.cat; haptic(); render(); return; }
+    if (d.cat !== undefined) { haptic(); openCat(d.cat); return; }
+    if (d.sub !== undefined) { S.sub = d.sub; haptic(); render(); return; }
     if (d.go) { go(d.go); return; }
     if (d.seg) { S.form[d.seg] = d.v; haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
+    if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
+    if (d.rvSend !== undefined) { S.rv.text = ($("#rv-text") || {}).value || ""; sendReview(); return; }
+    // --- admin ---
+    if (d.edNew !== undefined) { S.ed = newEd(d.edNew); go("edit"); return; }
+    if (d.ed) { const p = byId(d.ed); if (p) { S.ed = edFrom(p); go("edit"); } return; }
+    if (d.rmImg !== undefined) { S.ed.images.splice(Number(d.rmImg), 1); render(); return; }
+    if (d.rmUp !== undefined) { S.ed.uploads.splice(Number(d.rmUp), 1); render(); return; }
+    if (d.edSave !== undefined) {
+      const e2 = S.ed;
+      if (e2.nomi.trim().length < 2) { const b = $("#e-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
+      adminCall({ op: "save", p: e2 }, t("saved"), (res) => { S.view = S.hist.pop() || "home"; render(); openSheet(res.id); });
+      return;
+    }
+    if (d.del) {
+      if (!confirm(t("confirm_del"))) return;
+      adminCall({ op: "delete", id: d.del }, t("deleted"), () => { closeSheet(); if (S.view === "edit") { S.view = S.hist.pop() || "home"; render(); } });
+      return;
+    }
+    if (d.tog) { adminCall({ op: "toggle", id: d.id, field: d.tog, value: !!d.val }, t("saved"), () => openSheet(d.id, true)); return; }
+    if (d.rvHide) { adminCall({ op: "review", k: Number(d.rvHide), show: false }, t("saved"), () => S.sheetId && openSheet(S.sheetId, true)); return; }
+    if (d.ceNew !== undefined) { S.ce = { old: "", nomi: "", belgi: "", ota: d.ceNew }; go("catedit"); return; }
+    if (d.ceEdit) { const c = catOf(d.ceEdit) || { name: d.ceEdit, icon: "", parent: "" }; S.ce = { old: c.name, nomi: c.name, belgi: c.icon, ota: c.parent }; go("catedit"); return; }
+    if (d.ceSave !== undefined) {
+      if (S.ce.nomi.trim().length < 2) { const b = $("#c-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
+      const name = S.ce.nomi.trim();
+      adminCall({ op: "cat_save", c: S.ce }, t("saved"), () => { S.hist.pop(); openCat(name); });
+      return;
+    }
+    if (d.ceDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "cat_delete", name: d.ceDel }, t("deleted"), () => { S.hist = []; go("cats"); }); return; }
+    if (d.beNew !== undefined) { S.be = { k: 0, rasm: "", upload: "", sarlavha: "", matn: "", havola: "", kategoriya: "" }; go("banner"); return; }
+    if (d.beEdit) { const b = S.banners.find((x) => String(x.k) === d.beEdit); if (b) { S.be = { k: b.k, rasm: b.image, upload: "", sarlavha: b.title, matn: b.text, havola: b.link, kategoriya: b.category }; go("banner"); } return; }
+    if (d.beSave !== undefined) { adminCall({ op: "banner_save", bn: S.be }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); }); return; }
+    if (d.beDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "banner_delete", k: Number(d.beDel) }, t("deleted")); return; }
     if (d.open) { openSheet(d.open); return; }
-    if (t.id === "clear") { S.cart = {}; save("pk_cart", {}); render(); return; }
-    if (t.id === "fbtn") onMain();
+    if (el.id === "clear") { S.cart = {}; save("pk_cart", {}); render(); return; }
+    if (el.id === "fbtn") onMain();
   });
   document.addEventListener("input", (e) => {
-    const t = e.target;
-    if (t.id === "q") { S.q = t.value; render._focus = true; render(); return; }
-    if (t.dataset.f) { S.form[t.dataset.f] = t.value; const box = t.closest(".f"); if (box) box.classList.remove("err"); if (t.dataset.f !== "comment") saveForm(); }
+    const x = e.target;
+    if (x.id === "q") { S.q = x.value; render._focus = true; render(); return; }
+    if (x.id === "rv-text") { S.rv.text = x.value; return; }
+    const val = x.type === "checkbox" ? x.checked : x.value;
+    if (x.dataset.e && S.ed) { S.ed[x.dataset.e] = val; const b = x.closest(".f"); if (b) b.classList.remove("err"); return; }
+    if (x.dataset.c && S.ce) { S.ce[x.dataset.c] = val; return; }
+    if (x.dataset.b && S.be) { S.be[x.dataset.b] = val; return; }
+    if (x.dataset.f) { S.form[x.dataset.f] = x.value; const box = x.closest(".f"); if (box) box.classList.remove("err"); if (x.dataset.f !== "comment") saveForm(); }
+  });
+  document.addEventListener("change", async (e) => {
+    const x = e.target;
+    if (x.dataset && (x.dataset.e || x.dataset.c || x.dataset.b) && x.tagName === "SELECT") { x.dispatchEvent(new Event("input", { bubbles: true })); return; }
+    if (x.dataset && x.dataset.e && x.type === "checkbox") { S.ed[x.dataset.e] = x.checked; return; }
+    if (x.id === "files" && S.ed) {
+      const fs = [...x.files].slice(0, 8);
+      for (const f of fs) { try { S.ed.uploads.push(await resizeImage(f, 1100)); } catch (er) {} }
+      render(); return;
+    }
+    if (x.id === "bfile" && S.be && x.files[0]) { try { S.be.upload = await resizeImage(x.files[0], 1400); } catch (er) {} render(); }
   });
 
   // ---------- Boshlash ----------
   if (IN_TG) {
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor("#FCBA12"); tg.setBackgroundColor(tg.colorScheme === "dark" ? "#121212" : "#F6F6F4"); } catch (e) {}
-    if (tg.colorScheme === "dark") document.documentElement.classList.add("dark");
     $("#fbar").classList.add("hidden");
     tg.MainButton.onClick(onMain);
     tg.BackButton.onClick(goBack);
     const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
-  app.innerHTML = `<div class="empty"><div class="big">🐼</div>Yuklanmoqda...</div>`;
+  applyTheme();
+  app.innerHTML = `<div class="empty"><div class="big">🐼</div>${t("loading")}</div>`;
   fetchCatalog();
+  loadMe();
 })();
