@@ -200,6 +200,7 @@
     pk_kg: ["Bola vazni (kg)", "Вес ребёнка (кг)", "Baby weight (kg)"],
     pk_kg_fit: ["Mos o‘lcham belgilandi ✅", "Подходящий размер отмечен ✅", "Matching size marked ✅"],
     pk_kg_none: ["Bu vaznga mos o‘lcham topilmadi", "Нет размера для этого веса", "No size for this weight"],
+    pk_only: ["📍 Oldindan to‘lab band qilish faqat shu bo‘limlar uchun: {c}. Ulardan boshqa mahsulot savatda bo‘lsa, band qilinmaydi.", "📍 Бронь с предоплатой доступна только для разделов: {c}. Если в корзине есть другие товары, бронь недоступна.", "📍 Prepay & reserve is only for: {c}. With other items in the cart it is unavailable."],
     pk_band_btn: ["📍 Band qilish", "📍 Забронировать", "📍 Reserve"],
     adm_qr: ["📷 QR: mahsulot berish"], adm_qr_scan: ["📷 QR-kodni skanerlash"], adm_qr_ph: ["Raqam va kod: 1023 482913"], adm_qr_find: ["Topish"],
     adm_qr_give: ["✅ Mijozga berildi"], adm_qr_h: ["Mijoz ko‘rsatgan QR-kodni skanerlang (yoki buyurtma raqami va kodni yozing). To‘langan bo‘lsa — mahsulotni berib, tugmani bosing."],
@@ -330,6 +331,10 @@
     return `<div class="cats subs">${["", ...bs].map((b) => `<button class="chip sm ${S.brand === b ? "on" : ""}" data-brand="${esc(b)}">${b ? "🏷 " + esc(b) : "🏷 " + t("all")}</button>`).join("")}</div>`;
   }
   const bandOn = () => !!(S.settings.band && S.settings.band.on);
+  // Band qilish faqat ruxsat etilgan bo'limlar uchun (bo'sh ro'yxat = hamma mahsulot)
+  const bandCats = () => (S.settings.band && S.settings.band.cats) || [];
+  const bandOk = () => !bandCats().length || Object.keys(S.cart).every((id) => { const p = byId(id); return p && bandCats().some((c) => inCat(p, c)); });
+  const bandUse = () => bandOn() && bandOk();
   const minsTxt = (m) => (m >= 60 && m % 60 === 0 ? m / 60 + t("pk_hours") : m + t("pk_mins"));
   const norm = (c) => String(c || "").toLowerCase().replace(/[‘’`ʻ]/g, "'").trim();
   const EMOJI = { "kalyaskalar": "👶", "lyulkalar": "🛏️", "cho'miltirish": "🛁", "xodunoklar": "🚶", "o'yinchoqlar": "🧸", "kiyimlar": "👕", "ovqatlanish": "🍼", "gigiyena": "🧷" };
@@ -833,8 +838,8 @@
         ${f.delivery === "yetkazish" ? regionHtml() : ""}
         ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>${hasBts() ? t("address2") : t("address")}</label><textarea data-f="address" placeholder="${hasBts() ? t("addr_ph2") : t("addr_ph")}">${esc(f.address)}</textarea></div>` : ""}
         ${f.delivery === "yetkazish" ? `<div class="f"><label>${t("payment")}</label><div class="infobox">${t("pre_card")}<br><small>${t("bts_note")}</small></div></div>`
-          : bandOn() ? `<div class="f"><label>${t("payment")}</label>${seg("payment", [["karta", t("pk_band")], ["naqd", t("pk_shop")]])}<div class="hint">${f.payment === "karta" ? esc(t("pk_band_h").replace("{m}", minsTxt(S.settings.band.min || 120))) : t("pk_shop_h")}</div></div>`
-          : `<div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}</div>`}
+          : bandUse() ? `<div class="f"><label>${t("payment")}</label>${seg("payment", [["karta", t("pk_band")], ["naqd", t("pk_shop")]])}<div class="hint">${f.payment === "karta" ? esc(t("pk_band_h").replace("{m}", minsTxt(S.settings.band.min || 120))) : t("pk_shop_h")}</div></div>`
+          : `<div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}${bandOn() && !bandOk() ? `<div class="hint">${esc(t("pk_only").replace("{c}", bandCats().map(tx).join(", ")))}</div>` : ""}</div>`}
         <div class="f"><label>${t("comment")}</label><textarea data-f="comment" placeholder="${t("comment_ph")}">${esc(f.comment)}</textarea></div>
         ${promoHtml()}
       </div>
@@ -1467,7 +1472,7 @@
     const n = count();
     if (["home", "cats", "cat", "age", "favs"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
     if (S.view === "cart") return n ? { text: t("to_checkout"), go: () => go("checkout") } : null;
-    if (S.view === "checkout") return { text: S.sending ? t("sending") : `${S.form.delivery === "olib" && S.form.payment === "karta" && bandOn() ? t("pk_band_btn") : t("order_btn")} · ${money(total() - disc().d)}`, go: submit, busy: S.sending };
+    if (S.view === "checkout") return { text: S.sending ? t("sending") : `${S.form.delivery === "olib" && S.form.payment === "karta" && bandUse() ? t("pk_band_btn") : t("order_btn")} · ${money(total() - disc().d)}`, go: submit, busy: S.sending };
     return null;
   }
   function updateButtons() {
@@ -1713,7 +1718,7 @@
     }
     if (d.asSave !== undefined) { adminCall({ op: "settings_save", values: S.as.values }, t("saved"), () => loadAdm("settings")); return; }
     if (d.go) { go(d.go); return; }
-    if (d.seg) { S.form[d.seg] = d.v; if (d.seg === "delivery" && d.v === "olib" && bandOn()) S.form.payment = "karta"; saveForm(); haptic(); render(); return; }
+    if (d.seg) { S.form[d.seg] = d.v; if (d.seg === "delivery" && d.v === "olib" && bandUse()) S.form.payment = "karta"; saveForm(); haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
     if (d.admAdd !== undefined) { const u = (($("#adm-u") || {}).value || "").trim(); if (!u) return; adminCall({ op: "admin_add", u: u }, t("saved"), () => loadX("admins", "admins_get")); return; }
@@ -1909,7 +1914,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 30;
+  const APP_V = 31;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
