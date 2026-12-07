@@ -222,7 +222,10 @@
   function imgUrl(u, w) {
     if (!u) return "";
     const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/);
-    return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w" + (w || 800) : u;
+    if (!m) return u;
+    const d = "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w" + (w || 800);
+    // CDN (wsrv.nl): kichik webp, keshda turadi; ishlamasa Drive'ning o'ziga qaytadi (default=)
+    return "https://wsrv.nl/?url=" + encodeURIComponent(d) + "&w=" + (w || 800) + "&we&output=webp&q=80&default=" + encodeURIComponent(d);
   }
   function haptic(k) { try { IN_TG && tg.HapticFeedback.impactOccurred(k || "light"); } catch (e) {} }
   function toast(msg) {
@@ -255,7 +258,7 @@
       const images = (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean).map(String);
       return {
         id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa"),
-        price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, images: images, image: imgUrl(images[0]),
+        price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, images: images, image: imgUrl(images[0], 600),
         description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
         video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
         isNew: !!p.isNew, ages: Array.isArray(p.ages) ? p.ages.map(String) : [],
@@ -1462,7 +1465,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 20;
+  const APP_V = 21;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
