@@ -1063,7 +1063,11 @@
       <div class="earn-c wide muted-c"><span>Kutilmoqda (hali to‘lanmagan)</span><b>+${money(P.pending.earn)}</b><small>${P.pending.n} ta buyurtma · ${money(P.pending.sum)}</small></div>
       <div class="lbl" style="margin-top:12px">Oxirgi 6 oy</div>
       <div class="bars">${e.hist.map((x) => `<div class="bar"><i style="height:${Math.round(x.sum / mx * 100)}%"></i><b>${x.earn ? money(x.earn).replace(/ [^ ]+$/, "") : "0"}</b><span>${M[Number(x.m.slice(5)) - 1].slice(0, 3)}</span></div>`).join("")}</div>
-      <div class="hint">Ustun ustidagi raqam — o‘sha oydagi ulushingiz (so‘m).</div></div>`;
+      <div class="hint">Ustun ustidagi raqam — o‘sha oydagi ulushingiz (so‘m).</div>
+      <div class="infobox" style="margin-top:14px">📅 Hisob boshlangan: <b>${e.from ? esc(e.from) : "boshidan"}</b><br><small>Masalan, ulushingizni olganingizdan keyin hisobni 0 dan boshlang. Buyurtmalar o‘chmaydi, oldingi davr pastda saqlanib qoladi.</small></div>
+      <button class="c-btn red" style="width:100%;margin-top:8px" data-earn-reset ${S.saving ? "disabled" : ""}>🔄 Ulush va sotuv hisobini 0 dan boshlash</button>
+      ${(e.resets || []).length ? `<div class="lbl" style="margin-top:14px">Oldingi davrlar</div>${e.resets.map((x) => `<div class="ap-row"><div class="ap-pic">💰</div><div class="ap-mid"><b>${money(x.earn)}</b>
+        <small>${esc(x.from)} → ${esc(x.to)} · ${x.n} ta buyurtma · ${money(x.sum)} · ${x.pct}%</small></div></div>`).join("")}` : ""}</div>`;
   }
   function viewAdmContest() {
     const head = header(t("adm_contest"), `<button class="link" data-xreload="contest">${t("refresh")}</button>`);
@@ -1587,6 +1591,11 @@
       return;
     }
     if (d.xSave === "bday") { xAct("bday", { op: "bday_save", cfg: S.X.bday.cfg, tpls: S.X.bday.tpls }); return; }
+    if (d.earnReset !== undefined) {
+      const a = S.X.earn && S.X.earn.p.all;
+      if (!confirm("Ulush va sotuv hisobi 0 dan boshlanadi.\nHozirgi davr (" + (a ? money(a.earn) : "") + ") «Oldingi davrlar»ga yoziladi. Davom etasizmi?")) return;
+      xAct("earn", { op: "earn_reset" }, "🔄 0 dan boshlandi"); return;
+    }
     if (d.xSave === "earn") { xAct("earn", { op: "earn_save", pct: S.X.earn.pct }); return; }
     if (d.xSave === "contest") { xAct("contest", { op: "contest_save", cfg: S.X.contest.cfg }); return; }
     if (d.contestFinish !== undefined) { if (!confirm("Tanlov yakunlanadi va top-3 ga tabrik xabari yuboriladi. Davom etasizmi?")) return; xAct("contest", { op: "contest_finish" }, "🏁 Yakunlandi"); return; }
@@ -1740,7 +1749,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 28;
+  const APP_V = 29;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
