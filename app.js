@@ -179,6 +179,7 @@
     ct_rule_royxat: ["Do‘stingiz havola orqali botga kirsa hisoblanadi", "Засчитывается, когда друг зайдёт по ссылке", "Counts when your friend joins via your link"],
     ct_rule_xarid: ["Do‘stingiz xarid qilib to‘lasa hisoblanadi", "Засчитывается, когда друг оплатит покупку", "Counts when your friend pays for a purchase"],
     ct_prize: ["{i}-o‘rin: {p}", "{i} место: {p}", "Place {i}: {p}"],
+    adm_zf: ["📥 Kassadan import"], adm_np: ["📷 Rasmsiz mahsulotlar"],
     adm_bday: ["🎂 Tug‘ilgan kunlar"], adm_earn: ["💰 Mening ulushim"], adm_contest: ["🏆 Referal tanlovi"], adm_bc: ["📣 Xabar yuborish"],
   };
   const FAQ = [
@@ -607,6 +608,8 @@
         ${tile('data-go="admtpl"', "⚡", t("adm_tpl").replace(/^\S+\s/, ""))}
         ${tile('data-go="admpromos"', "🎟", t("adm_promos").replace(/^\S+\s/, ""))}
         ${tile('data-go="admref"', "🤝", t("adm_ref").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admzf"', "📥", t("adm_zf").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admnp"', "📷", t("adm_np").replace(/^\S+\s/, ""))}
         ${tile('data-go="admcontest"', "🏆", t("adm_contest").replace(/^\S+\s/, ""))}
         ${tile('data-go="admbday"', "🎂", t("adm_bday").replace(/^\S+\s/, ""))}
         ${tile('data-go="admbc"', "📣", t("adm_bc").replace(/^\S+\s/, ""))}
@@ -812,7 +815,7 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup", "admbday", "admearn", "admcontest", "admbc"];
+    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup", "admbday", "admearn", "admcontest", "admbc", "admzf", "admnp"];
     const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && (S.view === "help" || S.view === "ref")) || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
@@ -1100,6 +1103,86 @@
       <button class="add big-btn" data-bc-send ${S.saving || run ? "disabled" : ""}>${S.saving ? t("sending") : "📣 " + b.counts[f.aud] + " kishiga yuborish"}</button>
       ${(b.hist || []).length ? `<div class="lbl" style="margin-top:14px">Oxirgi xabarlar</div>${b.hist.map((x) => `<div class="ap-row"><div class="ap-pic">📣</div><div class="ap-mid"><b>${esc(x.text)}</b><small>${esc(String(x.at || "").slice(0, 10))} · ${A[x.aud] || ""} · ✅ ${x.sent}/${x.total}${x.blocked ? " · 🚫 " + x.blocked : ""}${x.cancelled ? " · to‘xtatilgan" : ""}</small></div></div>`).join("")}` : ""}</div>`;
   }
+  // ---------- v28: kassa importi, rasmsiz mahsulotlar ----------
+  const ZF_KEYS = { name: ["наимен", "назван", "номенкл", "товар", "nomi", "nom", "mahsulot", "name", "product"], price: ["цена", "розн", "narx", "price", "sotish", "стоим"],
+    stock: ["остат", "колич", "кол-во", "qoldiq", "soni", "stock", "qty", "miqdor"], barcode: ["штрих", "barcode", "shtrix", "ean", "bar code"] };
+  async function loadXlsx() {
+    if (window.XLSX) return window.XLSX;
+    await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("Excel o‘quvchini yuklab bo‘lmadi (internet)")); document.head.appendChild(sc); });
+    return window.XLSX;
+  }
+  function csvParse(text) {
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+    const sample = lines.slice(0, 20).join("\n"), dl = [";", "\t", ","].map((d) => [d, sample.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+    return lines.filter((l) => l.trim() !== "" || true).map((l) => {
+      const out = []; let cur = "", q = false;
+      for (let i = 0; i < l.length; i++) {
+        const ch = l[i];
+        if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+        else if (ch === '"') q = true; else if (ch === dl) { out.push(cur); cur = ""; } else cur += ch;
+      }
+      out.push(cur); return out;
+    });
+  }
+  async function zfRead(file) {
+    let rows;
+    if (/\.csv$/i.test(file.name) || file.type === "text/csv") {
+      const buf = await file.arrayBuffer();
+      let text = new TextDecoder("utf-8").decode(buf);
+      if (text.includes("\uFFFD")) text = new TextDecoder("windows-1251").decode(buf); // Windows kassalari ko'pincha shunday saqlaydi
+      rows = csvParse(text);
+    } else {
+      const X = await loadXlsx();
+      const wb = X.read(await file.arrayBuffer(), { type: "array" });
+      rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" });
+    }
+    let best = { i: 0, score: -1, cols: {} };
+    rows.slice(0, 15).forEach((r, i) => {
+      const cols = {}; let score = 0;
+      r.forEach((c, j) => { const v = String(c).toLowerCase(); Object.keys(ZF_KEYS).forEach((k) => { if (cols[k] == null && ZF_KEYS[k].some((w) => v.includes(w))) { cols[k] = j; score++; } }); });
+      if (score > best.score) best = { i: i, score: score, cols: cols };
+    });
+    S.zf = { file: file.name, rows: rows, hr: best.i, cols: best.cols, rep: null };
+  }
+  function zfRows() {
+    const z = S.zf, c = z.cols, g = (r, k) => (c[k] == null || c[k] === "" ? "" : r[Number(c[k])]);
+    return z.rows.slice(z.hr + 1).map((r) => ({ name: String(g(r, "name") || "").trim(), price: g(r, "price"), stock: c.stock == null || c.stock === "" ? null : g(r, "stock"), barcode: String(g(r, "barcode") || "").trim() }))
+      .filter((r) => r.name);
+  }
+  function viewAdmZf() {
+    const head = header(t("adm_zf")), z = S.zf;
+    const intro = `<div class="hint" style="margin-bottom:10px">Kassa dasturidan (Zifra) mahsulotlar ro‘yxatini Excel yoki CSV qilib yuklab oling va shu yerga tanlang. Bor mahsulotlarning narxi va qoldig‘i yangilanadi (shtrix-kod yoki nom bo‘yicha). Yangilari qo‘shiladi, lekin rasm qo‘yilmaguncha mijozlarga ko‘rinmaydi. Aksiyadagi narxlarga tegilmaydi.</div>`;
+    const pick = `<label class="add big-btn" style="display:flex;justify-content:center;cursor:pointer">📂 ${z ? "Boshqa fayl tanlash" : "Faylni tanlash (.xlsx, .xls, .csv)"}<input type="file" id="zf-file" accept=".xlsx,.xls,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label>`;
+    if (!z) return head + `<div class="sec" style="padding-top:4px">${intro}${S.zfBusy ? `<div class="empty">⏳ ${t("loading")}</div>` : pick}</div>`;
+    const hr = z.rows[z.hr] || [], L = { name: "Nomi *", price: "Narx *", stock: "Qoldiq", barcode: "Shtrix-kod" };
+    const sel = (k) => `<div class="f"><label>${L[k]}</label><select data-zf-col="${k}"><option value="">— yo‘q —</option>${hr.map((h0, j) => `<option value="${j}" ${String(z.cols[k]) === String(j) ? "selected" : ""}>${esc(String(h0 || "Ustun " + (j + 1)).slice(0, 40))}</option>`).join("")}</select></div>`;
+    const rows = zfRows(), r = z.rep;
+    return head + `<div class="sec" style="padding-top:4px">${intro}
+      <div class="infobox">📄 ${esc(z.file)} · ${rows.length} ta qator</div>
+      ${sel("name")}${sel("price")}${sel("stock")}${sel("barcode")}
+      <div class="lbl">Namuna</div>
+      ${rows.slice(0, 4).map((x) => `<div class="ap-row"><div class="ap-mid"><b>${esc(x.name)}</b><small>${esc(String(x.price))} so‘m · qoldiq ${esc(String(x.stock == null ? "—" : x.stock))}${x.barcode ? " · " + esc(x.barcode) : ""}</small></div></div>`).join("")}
+      ${r ? `<div class="report" style="margin-top:10px">
+        ✅ Mos keldi: <b>${r.matched}</b> / ${r.total}<br>💰 Narx o‘zgaradi: <b>${r.priceN}</b>${r.price.length ? "<br>" + r.price.slice(0, 8).map((x) => `· ${esc(x.name)}: ${money(x.old)} → ${money(x.neu)}`).join("<br>") : ""}
+        <br>📦 Qoldiq o‘zgaradi: <b>${r.stock}</b>${r.restockN ? ` (qaytib kelgan: ${r.restockN} — kutganlarga xabar boradi)` : ""}${r.soldout ? ` · tugaydi: ${r.soldout}` : ""}
+        <br>🆕 Yangi mahsulot: <b>${r.freshN}</b>${r.fresh.length ? " — " + r.fresh.slice(0, 6).map(esc).join(", ") + (r.freshN > 6 ? "…" : "") : ""}
+        ${r.sale.length ? `<br>🔥 Aksiyada (narxiga tegilmadi): ${r.sale.slice(0, 5).map((x) => esc(x.name)).join(", ")}` : ""}${r.dupe ? `<br>♻️ Takroriy qatorlar o‘tkazib yuborildi: ${r.dupe}` : ""}
+        ${r.apply ? "<br><br><b>✅ Saqlandi.</b>" : ""}</div>` : ""}
+      ${r && r.apply ? `<button class="add big-btn" data-go="admnp" style="margin-top:10px">📷 Rasmsiz mahsulotlarga rasm qo‘yish</button>` : `<div class="c-btns" style="margin-top:10px"><button class="c-btn" data-zf-check ${S.saving ? "disabled" : ""}>🔍 Tekshirish</button>
+        ${r ? `<button class="c-btn" style="background:var(--y);border-color:var(--y)" data-zf-apply ${S.saving ? "disabled" : ""}>✅ Qo‘llash</button>` : ""}</div>`}
+      <div style="margin-top:12px">${pick}</div></div>`;
+  }
+  function viewAdmNp() {
+    const head = header(t("adm_np"), `<button class="link" data-xreload="np">${t("refresh")}</button>`);
+    const w = xState("np", head); if (w) return w;
+    const n = S.X.np;
+    return head + `<div class="sec" style="padding-top:4px">
+      <div class="hint" style="margin-bottom:10px">📷 ni bosing → mahsulotni suratga oling → tayyor. Gemini bo‘sh tavsif, bo‘lim va yoshni o‘zi to‘ldiradi. 🙈 belgili mahsulotlar rasm qo‘yilgach mijozlarga ko‘rinadi.</div>
+      <div class="stats" style="grid-template-columns:1fr 1fr"><div><b>${n.total}</b><span>rasmsiz</span></div><div><b>${n.list.filter((x) => x.hidden).length}</b><span>yashirin</span></div></div>
+      ${n.list.length ? n.list.map((x) => `<div class="ap-row"><div class="ap-pic">${x.hidden ? "🙈" : "🖼"}</div><div class="ap-mid"><b>${esc(x.name)}</b>
+        <small>${x.price ? money(x.price) : "—"} · ${x.stock == null ? "qoldiq —" : x.stock + " ta"}${x.cat ? " · " + esc(x.cat) : ""}</small></div>
+        <div class="ap-btns">${S.npBusy === x.id ? `<span class="c-btn">⏳</span>` : `<label class="c-btn" style="cursor:pointer">📷<input type="file" accept="image/*" capture="environment" data-np="${esc(x.id)}" hidden></label>`}</div></div>`).join("") : `<div class="empty"><div class="big">🎉</div>Hamma mahsulotda rasm bor</div>`}</div>`;
+  }
   async function xAct(key, body, okMsg) {
     if (S.saving) return;
     S.saving = true; render();
@@ -1226,7 +1309,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -1292,7 +1375,7 @@
     if (XL[v]) loadX(XL[v][0], XL[v][1]);
     if (v === "admreport") loadX("report", "report", false, { period: S.rp });
     if (v === "admprods") loadX("waits", "waits", true);
-    const XL2 = { admbday: ["bday", "bday_get"], admearn: ["earn", "earn"], admcontest: ["contest", "contest_get"], admbc: ["bc", "bc_info"] };
+    const XL2 = { admnp: ["np", "nophoto"], admbday: ["bday", "bday_get"], admearn: ["earn", "earn"], admcontest: ["contest", "contest_get"], admbc: ["bc", "bc_info"] };
     if (XL2[v]) loadX(XL2[v][0], XL2[v][1]);
   }
   function openCat(name) {
@@ -1442,7 +1525,7 @@
     if (d.promoApply !== undefined) { applyPromo(); return; }
     if (d.promoRm !== undefined) { S.promo = { code: "", input: "" }; render(); return; }
     if (d.repeat) { repeatOrder(d.repeat); return; }
-    if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
+    if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info", np: "nophoto" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
     if (d.rp) { S.rp = d.rp; loadX("report", "report", false, { period: S.rp }); return; }
     if (d.fsale !== undefined) { S.fsale = !S.fsale; haptic(); render(); return; }
     if (d.share) {
@@ -1493,6 +1576,16 @@
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
     if (d.admAdd !== undefined) { const u = (($("#adm-u") || {}).value || "").trim(); if (!u) return; adminCall({ op: "admin_add", u: u }, t("saved"), () => loadX("admins", "admins_get")); return; }
     if (d.admDel) { if (!confirm("@" + d.admDel + " — " + t("adm_del_q"))) return; adminCall({ op: "admin_del", u: d.admDel }, t("deleted"), () => loadX("admins", "admins_get")); return; }
+    if (d.zfCheck !== undefined || d.zfApply !== undefined) {
+      const rows = zfRows();
+      if (S.zf.cols.name == null || S.zf.cols.name === "" || S.zf.cols.price == null || S.zf.cols.price === "") return toast("Nomi va Narx ustunlarini tanlang");
+      const apply = d.zfApply !== undefined;
+      if (apply && !confirm(rows.length + " ta qator bo‘yicha do‘kon yangilanadi. Davom etasizmi?")) return;
+      S.saving = true; render();
+      api({ action: "admin", op: "zf_import", rows: rows, apply: apply }).then((r) => { S.zf.rep = r; if (apply) toast(t("saved")); })
+        .catch((er) => toast(er.message || "Error")).finally(() => { S.saving = false; render(); });
+      return;
+    }
     if (d.xSave === "bday") { xAct("bday", { op: "bday_save", cfg: S.X.bday.cfg, tpls: S.X.bday.tpls }); return; }
     if (d.xSave === "earn") { xAct("earn", { op: "earn_save", pct: S.X.earn.pct }); return; }
     if (d.xSave === "contest") { xAct("contest", { op: "contest_save", cfg: S.X.contest.cfg }); return; }
@@ -1605,6 +1698,18 @@
     if (x.dataset && x.dataset.pe && x.type === "checkbox" && S.pe) { S.pe[x.dataset.pe] = x.checked; return; }
     if (x.id === "sort-sel") { S.sort = x.value; render(); return; }
     if (x.dataset && x.dataset.xf) { setPath(x.dataset.xf, x.type === "checkbox" ? x.checked : x.value); return; }
+    if (x.dataset && x.dataset.zfCol && S.zf) { S.zf.cols[x.dataset.zfCol] = x.value; S.zf.rep = null; render(); return; }
+    if (x.id === "zf-file" && x.files[0]) { S.zfBusy = true; S.zf = null; render(); try { await zfRead(x.files[0]); } catch (er) { toast(er.message || "Faylni o‘qib bo‘lmadi"); } S.zfBusy = false; render(); return; }
+    if (x.dataset && x.dataset.np && x.files[0]) {
+      const id = x.dataset.np; S.npBusy = id; render();
+      try {
+        const img = await resizeImage(x.files[0], 1100);
+        const r = await api({ action: "admin", op: "photo_set", id: id, image: img });
+        S.X.np.list = S.X.np.list.filter((y) => y.id !== id); S.X.np.total--;
+        toast("✅ Rasm qo‘yildi" + (r.cat ? " · " + r.cat : "")); haptic("medium");
+      } catch (er) { toast(er.message || t("send_fail")); }
+      S.npBusy = ""; render(); return;
+    }
     if (x.id === "bc-file" && S.bcf && x.files[0]) { try { S.bcf.image = await resizeImage(x.files[0], 1280); } catch (er) {} render(); return; }
     if (x.id === "price-sel") { S.fprice = x.value; render(); return; }
     if (x.dataset && x.dataset.rcpt && x.files && x.files[0]) {
@@ -1635,7 +1740,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 27;
+  const APP_V = 28;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
