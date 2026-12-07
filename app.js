@@ -278,13 +278,22 @@
     save("pk_cart", S.cart);
   }
 
-  async function fetchCatalog() {
+  async function fetchCatalog(fresh) {
+    fresh = fresh === true;
     if (DEMO) { setCatalog(window.DEMO_CATALOG || { products: [] }); render(); return; }
     const cached = load("pk_catalog", null);
     if (cached && !S.products.length) { setCatalog(cached); render(); }
     try {
-      const r = await fetch(CFG.API_URL + "?action=catalog&t=" + Date.now());
-      const data = await r.json();
+      // Tez yo'l: Cloudflare Worker (keshdan ~0,2 s); ishlamasa Apps Script'ning o'zi
+      let data = null;
+      if (CFG.CATALOG_URL) {
+        try {
+          const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+          const r0 = await fetch(CFG.CATALOG_URL + (fresh ? "?fresh=1&t=" + Date.now() : ""), { signal: ctl.signal });
+          clearTimeout(tm); data = await r0.json(); if (!data.ok) data = null;
+        } catch (e) { data = null; }
+      }
+      if (!data) { const r = await fetch(CFG.API_URL + "?action=catalog&t=" + Date.now()); data = await r.json(); }
       if (!data.ok) throw new Error(data.error || "katalog");
       save("pk_catalog", data); setCatalog(data); render();
       if (S.sheetId) openSheet(S.sheetId);
@@ -293,7 +302,7 @@
         else if (qs.get("go") === "cart") go("cart");
         else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); } }
     } catch (e) {
-      if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = fetchCatalog; }
+      if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = () => fetchCatalog(true); }
     }
   }
 
@@ -355,7 +364,7 @@
   setInterval(() => {
     let ended = false;
     document.querySelectorAll("[data-cd]").forEach((el) => { const ms = Number(el.dataset.cd) - Date.now(); const b = el.querySelector("b"); if (b) b.textContent = cdText(ms); if (ms <= 0) ended = true; });
-    if (ended && !setInterval._f) { setInterval._f = 1; setTimeout(() => { setInterval._f = 0; S.products.forEach((p) => { if (p.sale_end && p.sale_end <= Date.now()) p.sale_end = 0; }); fetchCatalog(); }, 4000); }
+    if (ended && !setInterval._f) { setInterval._f = 1; setTimeout(() => { setInterval._f = 0; S.products.forEach((p) => { if (p.sale_end && p.sale_end <= Date.now()) p.sale_end = 0; }); fetchCatalog(true); }, 4000); }
   }, 1000);
   function card(p) {
     return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info"><div class="name">${esc(tx(p.name))}</div>${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
@@ -1074,7 +1083,7 @@
       const res = await api(Object.assign({ action: "admin" }, body));
       toast(okMsg || t("saved")); haptic("medium");
       S.saving = false;
-      await fetchCatalog();
+      await fetchCatalog(true);
       if (after) after(res);
     } catch (e) { S.saving = false; render(); toast(e.message || "Error"); }
   }
@@ -1225,7 +1234,7 @@
       S.rv = { stars: 0, text: "", busy: false };
       toast(t("review_ok")); haptic("medium");
       openSheet(p.id, true);
-      setTimeout(fetchCatalog, 1500);
+      setTimeout(() => fetchCatalog(true), 1500);
     } catch (e) { S.rv.busy = false; openSheet(p.id, true); toast(e.message || t("send_fail")); }
   }
 
@@ -1332,7 +1341,7 @@
     if (d.peSave !== undefined) { adminCall({ op: "promo_save", p: S.pe }, t("saved"), () => { S.hist.pop(); S.view = "admpromos"; loadX("promos", "promo_list"); }); return; }
     if (d.peDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "promo_delete", k: Number(d.peDel) }, t("deleted"), () => loadX("promos", "promo_list")); return; }
     if (d.repSend !== undefined) { adminCall({ op: "report_send", period: S.rp }, "✅"); return; }
-    if (d.btsSave !== undefined) { adminCall({ op: "bts_save", list: S.X.bts.ed }, t("saved"), () => fetchCatalog()); return; }
+    if (d.btsSave !== undefined) { adminCall({ op: "bts_save", list: S.X.bts.ed }, t("saved"), () => fetchCatalog(true)); return; }
     if (d.cat !== undefined) { haptic(); openCat(d.cat); return; }
     if (d.sub !== undefined) { S.sub = d.sub; S.age = ""; haptic(); render(); return; }
     if (d.ageGo) { S.age = d.ageGo; go("age"); return; }
@@ -1465,7 +1474,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 21;
+  const APP_V = 22;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
