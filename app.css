@@ -438,3 +438,24 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .bar span { font-size: 11px; color: var(--muted); }
 .kid-row select { flex: 1; min-width: 0; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 10px; font-size: 16px; color: var(--ink); outline: 0; }
 .kid-row input:not([type]), .kid-row input[inputmode] { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 10px; font-size: 16px; color: var(--ink); outline: 0; }
+/* v30: o'lchamlar, band, QR */
+.vn { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 2px 0; }
+.vars { margin: 8px 0 4px; }
+.vars .lbl { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+.v-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.v-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid rgba(127,127,127,.25); background: var(--card, transparent); color: inherit; font: inherit; min-width: 72px; }
+.v-chip b { font-size: 14px; }
+.v-chip small { font-size: 11.5px; color: var(--muted); }
+.v-chip.on { border-color: #FCBA12; background: rgba(252,186,18,.14); }
+.v-chip.fit { box-shadow: 0 0 0 2px #2fb26a inset; }
+.v-chip.off { opacity: .55; }
+.kg-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; }
+.kg-row input { width: 80px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid rgba(127,127,127,.3); font: inherit; background: transparent; color: inherit; }
+.stock-l { font-size: 13.5px; font-weight: 800; color: #2fb26a; margin: 6px 0 2px; }
+.steps { display: flex; gap: 4px; margin: 10px 0 6px; }
+.steps span { flex: 1; text-align: center; font-size: 11px; font-weight: 800; padding: 6px 2px; border-radius: 8px; background: rgba(127,127,127,.12); color: var(--muted); }
+.steps span.on { background: rgba(47,178,106,.16); color: #1f8a4f; }
+.qr-box { text-align: center; margin: 10px 0; padding: 12px; border-radius: 14px; background: #fff; color: #111; }
+.qr-box img { width: 220px; height: 220px; display: block; margin: 8px auto; }
+.qr-code { font-size: 22px; letter-spacing: 3px; }
+.card-num { font-size: 22px; font-weight: 900; letter-spacing: 1px; margin: 8px 0; }
