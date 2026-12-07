@@ -415,3 +415,6 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .kid-row { display: flex; gap: 8px; align-items: center; }
 .kid-row input { flex: 1; min-width: 0; }
 .kid-row .c-btn { flex: none; }
+.cd { font-size: 12px; font-weight: 800; color: #E5484D; margin-top: 2px; }
+.cd b { font-variant-numeric: tabular-nums; }
+.sheet .cd { font-size: 14px; margin: 4px 0 6px; }

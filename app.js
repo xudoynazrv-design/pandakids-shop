@@ -49,6 +49,18 @@
     no_orders: ["Hali buyurtma bermagansiz", "У вас пока нет заказов", "No orders yet"],
     profile: ["Profil", "Профиль", "Profile"], guest: ["Mehmon", "Гость", "Guest"], no_phone: ["Raqam tasdiqlanmagan", "Номер не подтверждён", "Phone not confirmed"],
     invite: ["Do‘stlarni taklif qiling", "Пригласите друзей", "Invite friends"], invite_sub: ["Panda Kids botini ulashing", "Поделитесь ботом Panda Kids", "Share the Panda Kids bot"],
+    adm_admins: ["👮 Adminlar", "👮 Админы", "👮 Admins"], adm_bk: ["💾 Zaxira nusxa", "💾 Резервная копия", "💾 Backup"],
+    adm_u_ph: ["@username", "@username", "@username"], adm_add_b: ["＋ Qo‘shish", "＋ Добавить", "＋ Add"],
+    adm_u_hint: ["Yangi admin Telegram username'ini yozing. U botga birinchi kirganda shu akkauntga bog‘lanadi — username boshqaga o‘tsa ham begona odam admin bo‘lolmaydi. O‘zingizni o‘chira olmaysiz. Har bir o‘zgarish admin guruhiga yoziladi.", "Введите Telegram username нового админа. При первом входе он привязывается к этому аккаунту. Себя удалить нельзя. Каждое изменение пишется в группу админов.", "Enter the new admin's Telegram username. It binds to that account on first login. You can't remove yourself. Every change is posted to the admin group."],
+    adm_bound: ["✅ kirgan", "✅ входил", "✅ logged in"], adm_unbound: ["⏳ hali kirmagan", "⏳ ещё не входил", "⏳ not yet"], adm_me: ["siz", "вы", "you"],
+    adm_del_q: ["Adminlikdan olinsinmi?", "Убрать из админов?", "Remove this admin?"],
+    bk_hint: ["Har yakshanba kechasi butun jadval (buyurtmalar, mijozlar, mahsulotlar) Google Drive'dagi alohida papkaga nusxalanadi. Oxirgi 8 ta nusxa saqlanadi.", "Каждое воскресенье ночью вся таблица копируется в отдельную папку Google Drive. Хранятся последние 8 копий.", "Every Sunday night the whole sheet is copied to a separate Google Drive folder. The last 8 copies are kept."],
+    bk_last: ["Oxirgi nusxa", "Последняя копия", "Last copy"], bk_none: ["hali yo‘q", "ещё нет", "none yet"], bk_now: ["💾 Hozir nusxa olish", "💾 Сделать копию сейчас", "💾 Back up now"],
+    bk_folder: ["📁 Papkani ochish", "📁 Открыть папку", "📁 Open folder"], bk_done: ["✅ Nusxa olindi", "✅ Копия создана", "✅ Backed up"],
+    trek_go: ["🚚 Posilkam qayerda?", "🚚 Где посылка?", "🚚 Track parcel"], trek_copy: ["📋 Nusxalash", "📋 Копировать", "📋 Copy"],
+    cd_left: ["⏰ Aksiya tugashiga", "⏰ До конца акции", "⏰ Sale ends in"], cd_day: ["kun", "дн", "d"], cd_end: ["Aksiya tugadi", "Акция закончилась", "Sale ended"],
+    f_sale: ["⏰ Aksiya tugash vaqti (ixtiyoriy)", "⏰ Конец акции (необязательно)", "⏰ Sale end (optional)"],
+    h_sale: ["Eski narx yozilgan bo‘lsa, mahsulotda sanoq chiqadi. Vaqt tugaganda narx o‘zi eski narxga qaytadi.", "Если указана старая цена, на товаре появится таймер. Когда время выйдет, цена сама вернётся к старой.", "With an old price set, a countdown shows. When it ends the price returns to the old one."],
     sup_t: ["🛠 Botda muammo bo‘lsa", "🛠 Проблема с ботом?", "🛠 Problem with the bot?"],
     sup_h: ["Ilova ochilmasa, buyurtma o‘tmasa yoki biror narsa ishlamasa — qo‘ng‘iroq qiling, yordam beramiz.", "Если приложение не открывается, заказ не проходит или что-то не работает — позвоните, поможем.", "If the app won't open, an order fails or something doesn't work — call us and we'll help."],
     kid_t: ["👶 Farzandim", "👶 Мой ребёнок", "👶 My child"], kid_l: ["Tug‘ilgan oyi va yili", "Месяц и год рождения", "Birth month and year"],
@@ -248,6 +260,7 @@
         video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
         isNew: !!p.isNew, ages: Array.isArray(p.ages) ? p.ages.map(String) : [],
         stock: p.stock == null || p.stock === "" ? null : Number(p.stock) || 0,
+        sale_end: Number(p.sale_end) > Date.now() && Number(p.old_price) > Number(p.price) ? Number(p.sale_end) : 0,
       };
     }).filter((p) => p.id && p.name);
     const cats = [];
@@ -328,8 +341,19 @@
   }
   function priceHtml(p) {
     if (!(p.price > 0)) return `<div class="price" style="color:var(--muted);font-size:14px">—</div>`;
-    return `<div class="price">${money(p.price)}${p.old_price > p.price ? `<span class="old">${money(p.old_price)}</span>` : ""}</div>`;
+    return `<div class="price">${money(p.price)}${p.old_price > p.price ? `<span class="old">${money(p.old_price)}</span>` : ""}</div>` +
+      (p.sale_end ? `<div class="cd" data-cd="${p.sale_end}">${t("cd_left")} <b>${cdText(p.sale_end - Date.now())}</b></div>` : "");
   }
+  function cdText(ms) {
+    if (ms <= 0) return t("cd_end");
+    const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), p2 = (n) => String(n).padStart(2, "0");
+    return (d ? d + " " + t("cd_day") + " " : "") + p2(Math.floor((s % 86400) / 3600)) + ":" + p2(Math.floor((s % 3600) / 60)) + ":" + p2(s % 60);
+  }
+  setInterval(() => {
+    let ended = false;
+    document.querySelectorAll("[data-cd]").forEach((el) => { const ms = Number(el.dataset.cd) - Date.now(); const b = el.querySelector("b"); if (b) b.textContent = cdText(ms); if (ms <= 0) ended = true; });
+    if (ended && !setInterval._f) { setInterval._f = 1; setTimeout(() => { setInterval._f = 0; S.products.forEach((p) => { if (p.sale_end && p.sale_end <= Date.now()) p.sale_end = 0; }); fetchCatalog(); }, 4000); }
+  }, 1000);
   function card(p) {
     return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info"><div class="name">${esc(tx(p.name))}</div>${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
   }
@@ -555,6 +579,8 @@
         ${tile('data-go="admpromos"', "🎟", t("adm_promos").replace(/^\S+\s/, ""))}
         ${tile('data-go="admref"', "🤝", t("adm_ref").replace(/^\S+\s/, ""))}
         ${tile('data-go="admbts"', "🚚", t("adm_bts").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admusers"', "👮", t("adm_admins").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admbackup"', "💾", t("adm_bk").replace(/^\S+\s/, ""))}
         ${tile('data-go="admguide"', "❓", t("adm_guide").replace(/^\S+\s/, ""))}
         <a class="a-tile" href="https://docs.google.com/spreadsheets/d/1c9SINinp7dN0n76ZRHnm77qYLpjpapB45z99psoR4m8" data-ext><span class="ai">📊</span><b>${t("adm_sheet").replace(/^\S+\s/, "")}</b></a>
       </div>
@@ -743,7 +769,7 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl"];
+    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup"];
     const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && (S.view === "help" || S.view === "ref")) || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
@@ -761,7 +787,9 @@
       <div class="o-top"><b>№${esc(o.no)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
       <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
       <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
-      ${o.trek ? `<div class="trek">${t("trek_l")}: <b>${esc(o.trek)}</b></div>` : ""}
+      ${o.trek ? `<div class="trek">${t("trek_l")}: <b>${esc(o.trek)}</b></div><div class="c-btns" style="margin-top:6px">
+        ${S.settings.trek_url ? `<a class="c-btn" href="${esc(S.settings.trek_url.replace("{trek}", encodeURIComponent(o.trek)))}" data-ext>${t("trek_go")}</a>` : ""}
+        <button class="c-btn" data-copy="${esc(o.trek)}">${t("trek_copy")}</button></div>` : ""}
       ${o.discount ? `<div class="muted">${t("discount")}: −${money(o.discount)}</div>` : ""}
       <div class="o-tot">${money(o.total)}</div>
       ${/kart/i.test(o.payment || "") && ["Yangi", "Qabul qilindi"].includes(o.status) ? `<label class="c-btn rcpt ${o.chek ? "done" : ""}">${S.rcptBusy === o.no ? t("rcpt_busy") : o.chek ? t("rcpt_again") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(o.no)}" hidden></label>` : ""}
@@ -897,6 +925,25 @@
         <small>${x.n} ${t("cl_orders")} · ${t("cl_paid")} ${money(x.paid)}${x.last ? " · " + esc(x.last) : ""}</small></div>
         <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : ""}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
   }
+  function viewAdmUsers() {
+    const head = header(t("adm_admins"));
+    const w = xState("admins", head); if (w) return w;
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("adm_u_hint")}</div>
+      ${S.X.admins.list.map((a) => `<div class="ap-row"><div class="ap-pic">👮</div><div class="ap-mid"><b>@${esc(a.u)}${a.me ? " (" + t("adm_me") + ")" : ""}</b>
+        <small>${a.bound ? t("adm_bound") : t("adm_unbound")}</small></div>
+        <div class="ap-btns">${a.me ? "" : `<button class="c-btn red" data-adm-del="${esc(a.u)}" ${S.saving ? "disabled" : ""}>🗑</button>`}</div></div>`).join("")}
+      <div class="kid-row" style="margin-top:12px"><input id="adm-u" placeholder="${t("adm_u_ph")}" autocomplete="off" autocapitalize="off">
+        <button class="c-btn" data-adm-add ${S.saving ? "disabled" : ""}>${t("adm_add_b")}</button></div></div>`;
+  }
+  function viewAdmBackup() {
+    const head = header(t("adm_bk"));
+    const w = xState("bk", head); if (w) return w;
+    const b = S.X.bk;
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("bk_hint")}</div>
+      <div class="stats" style="grid-template-columns:1fr"><div><b>${esc(b.last || t("bk_none"))}</b><span>${t("bk_last")}</span></div></div>
+      <button class="add big-btn" data-bk-now ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("bk_now")}</button>
+      ${b.folder ? `<a class="c-btn" style="display:flex;justify-content:center;margin-top:10px" href="${esc(b.folder)}" data-ext>${t("bk_folder")}</a>` : ""}</div>`;
+  }
   function viewAdmTpl() {
     const head = header(t("adm_tpl"));
     const w = xState("tpl", head); if (w) return w;
@@ -946,8 +993,8 @@
   }
 
   // ---------- Admin: mahsulot formasi ----------
-  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "" }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock }; }
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "" }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
@@ -965,6 +1012,7 @@
       <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"><div class="hint">${t("h_price")}</div></div>
       <div class="f"><label>${t("f_stock")}</label><input data-e="soni" value="${esc(e.soni == null ? "" : e.soni)}" inputmode="numeric" placeholder="—"><div class="hint">${t("h_stock")}</div></div>
       <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"><div class="hint">${t("h_old")}</div></div>
+      <div class="f"><label>${t("f_sale")}</label><input type="datetime-local" data-e="aksiya" value="${esc(e.aksiya || "")}"><div class="hint">${t("h_sale")}</div></div>
       <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="4">${esc(e.tavsif)}</textarea><div class="hint">${t("h_desc")}</div></div>
       <div class="f"><label>${t("f_video")}</label><input data-e="video" value="${esc(e.video)}" placeholder="https://www.instagram.com/reel/..."><div class="hint">${t("h_video")}</div></div>
       <label class="sw"><input type="checkbox" data-e="bor" ${e.bor ? "checked" : ""}> ${t("f_avail")}</label>
@@ -1037,7 +1085,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -1099,7 +1147,7 @@
     if (v === "admorders" && !(S.ao && S.ao.list)) loadAdm("orders");
     if (v === "ref") loadMe(true);
     if (v === "checkout" && S.promo.ok && S.promo.sub !== total()) { S.promo.input = S.promo.code; S.promo.ok = false; applyPromo(); }
-    const XL = { admpromos: ["promos", "promo_list"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"], admclients: ["clients", "clients"], admtpl: ["tpl", "tpl_get"] };
+    const XL = { admpromos: ["promos", "promo_list"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"], admclients: ["clients", "clients"], admtpl: ["tpl", "tpl_get"], admusers: ["admins", "admins_get"], admbackup: ["bk", "backup_info"] };
     if (XL[v]) loadX(XL[v][0], XL[v][1]);
     if (v === "admreport") loadX("report", "report", false, { period: S.rp });
     if (v === "admprods") loadX("waits", "waits", true);
@@ -1300,6 +1348,10 @@
     if (d.seg) { S.form[d.seg] = d.v; haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
+    if (d.admAdd !== undefined) { const u = (($("#adm-u") || {}).value || "").trim(); if (!u) return; adminCall({ op: "admin_add", u: u }, t("saved"), () => loadX("admins", "admins_get")); return; }
+    if (d.admDel) { if (!confirm("@" + d.admDel + " — " + t("adm_del_q"))) return; adminCall({ op: "admin_del", u: d.admDel }, t("deleted"), () => loadX("admins", "admins_get")); return; }
+    if (d.bkNow !== undefined) { adminCall({ op: "backup_now" }, t("bk_done"), () => loadX("bk", "backup_info")); return; }
+    if (d.copy) { const v = d.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(t("copied")), () => prompt("", v)); return; }
     if (d.kidSave !== undefined) {
       const v = ($("#kid-m") || {}).value || "";
       S.kidBusy = true; render();
@@ -1410,7 +1462,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 19;
+  const APP_V = 20;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
