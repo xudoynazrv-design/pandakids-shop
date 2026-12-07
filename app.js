@@ -49,6 +49,8 @@
     no_orders: ["Hali buyurtma bermagansiz", "У вас пока нет заказов", "No orders yet"],
     profile: ["Profil", "Профиль", "Profile"], guest: ["Mehmon", "Гость", "Guest"], no_phone: ["Raqam tasdiqlanmagan", "Номер не подтверждён", "Phone not confirmed"],
     invite: ["Do‘stlarni taklif qiling", "Пригласите друзей", "Invite friends"], invite_sub: ["Panda Kids botini ulashing", "Поделитесь ботом Panda Kids", "Share the Panda Kids bot"],
+    sup_t: ["🛠 Botda muammo bo‘lsa", "🛠 Проблема с ботом?", "🛠 Problem with the bot?"],
+    sup_h: ["Ilova ochilmasa, buyurtma o‘tmasa yoki biror narsa ishlamasa — qo‘ng‘iroq qiling, yordam beramiz.", "Если приложение не открывается, заказ не проходит или что-то не работает — позвоните, поможем.", "If the app won't open, an order fails or something doesn't work — call us and we'll help."],
     kid_t: ["👶 Farzandim", "👶 Мой ребёнок", "👶 My child"], kid_l: ["Tug‘ilgan oyi va yili", "Месяц и год рождения", "Birth month and year"],
     kid_h: ["6 oylik, 1 yosh, 2 yosh... bo‘lganda shu yoshga mos mahsulotlar haqida bir marta xabar beramiz.", "Когда ребёнку исполнится 6 мес, 1 год, 2 года... сообщим о подходящих товарах.", "At 6 months, 1 year, 2 years... we will tell you about suitable products."],
     kid_saved: ["✅ Saqlandi", "✅ Сохранено", "✅ Saved"], kid_del: ["O‘chirish", "Удалить", "Remove"],
@@ -817,6 +819,9 @@
         <div class="mi"><span>${t("pay_methods")}</span><span class="mv">${t("pay_val")}</span></div>
         <button class="mi" data-go="help"><span>ℹ️ ${t("help")}</span><span class="mv">›</span></button>
       </div></div>
+      ${S.settings.support ? `<div class="sec"><div class="sec-h"><h2>${t("sup_t")}</h2></div><div class="store">
+        <div class="muted">${t("sup_h")}</div>
+        <div class="c-btns">${phones(S.settings.support).map((x) => `<a class="c-btn" href="${esc(telHref(x))}">📞 ${esc(x)}</a>`).join("")}</div></div></div>` : ""}
       ${contactsHtml()}
       <div class="note">Panda Kids</div>`;
   }
@@ -1405,7 +1410,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 18;
+  const APP_V = 19;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
