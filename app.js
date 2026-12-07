@@ -165,6 +165,21 @@
     bts_hint: ["Narxni BTS kalkulyatoridan tekshirib yozing (bts.uz yoki 1230). Bo‘sh qolsa, mijozga narx ko‘rsatilmaydi — faqat izoh chiqadi."], bts_price: ["Narx, so‘m"], bts_days_l: ["Muddat: 2–3 kun"],
     ref_adm_hint: ["Har mijozning profilida shaxsiy havola bor. Do‘sti shu havola orqali botga kirib birinchi xaridini qilsa — do‘stga chegirma, to‘lov «To‘landi» bo‘lgach taklif qilganga bonus promokod (bot o‘zi yuboradi). Summalarni «Do‘kon sozlamalari»da o‘zgartirasiz."],
     ref_top: ["Eng ko‘p taklif qilganlar"], waiting_n: ["kutmoqda"],
+    bd_t: ["🎂 Tug‘ilgan kunim", "🎂 Мой день рождения", "🎂 My birthday"],
+    bd_h: ["Tug‘ilgan kuningiz arafasida sizga {p}% chegirma sovg‘a qilamiz 🎁 (bir marta kiritiladi)", "Накануне дня рождения подарим скидку {p}% 🎁 (указывается один раз)", "We'll gift you {p}% off before your birthday 🎁 (set once)"],
+    bd_day: ["Kun", "День", "Day"], bd_mon: ["Oy", "Месяц", "Month"], bd_saved: ["Saqlandi 🎂", "Сохранено 🎂", "Saved 🎂"],
+    bd_set: ["Kiritilgan: {d} ✅", "Указано: {d} ✅", "Saved: {d} ✅"],
+    bd_ask: ["🎂 Tug‘ilgan kuningizni kiriting — sizga sovg‘a chegirma tayyorlaymiz", "🎂 Укажите день рождения — подготовим скидку-подарок", "🎂 Add your birthday — we'll prepare a gift discount"],
+    months: ["Yanvar,Fevral,Mart,Aprel,May,Iyun,Iyul,Avgust,Sentabr,Oktabr,Noyabr,Dekabr", "Январь,Февраль,Март,Апрель,Май,Июнь,Июль,Август,Сентябрь,Октябрь,Ноябрь,Декабрь", "January,February,March,April,May,June,July,August,September,October,November,December"],
+    my_codes: ["🎁 Sizning promokodlaringiz:", "🎁 Ваши промокоды:", "🎁 Your promo codes:"],
+    ct_t: ["🏆 Tanlov: eng ko‘p do‘st taklif qilganlarga sovg‘a!", "🏆 Конкурс: подарки тем, кто пригласит больше друзей!", "🏆 Contest: prizes for top inviters!"],
+    ct_me: ["Sizda: {n} ta · o‘rningiz: {r}", "У вас: {n} · место: {r}", "You: {n} · rank: {r}"],
+    ct_until: ["Tugaydi: {d}", "До: {d}", "Ends: {d}"],
+    ct_rule_telefon: ["Do‘stingiz botga kirib, telefon raqamini tasdiqlasa hisoblanadi", "Засчитывается, когда друг подтвердит номер в боте", "Counts when your friend verifies their phone in the bot"],
+    ct_rule_royxat: ["Do‘stingiz havola orqali botga kirsa hisoblanadi", "Засчитывается, когда друг зайдёт по ссылке", "Counts when your friend joins via your link"],
+    ct_rule_xarid: ["Do‘stingiz xarid qilib to‘lasa hisoblanadi", "Засчитывается, когда друг оплатит покупку", "Counts when your friend pays for a purchase"],
+    ct_prize: ["{i}-o‘rin: {p}", "{i} место: {p}", "Place {i}: {p}"],
+    adm_bday: ["🎂 Tug‘ilgan kunlar"], adm_earn: ["💰 Mening ulushim"], adm_contest: ["🏆 Referal tanlovi"], adm_bc: ["📣 Xabar yuborish"],
   };
   const FAQ = [
     [["🛒 Qanday buyurtma beraman?", "🛒 Как оформить заказ?", "🛒 How do I order?"],
@@ -300,6 +315,8 @@
       else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const pid = new URLSearchParams(location.search).get("p"); const qs = new URLSearchParams(location.search);
         if (pid && byId(pid)) { openSheet(pid); if (qs.get("rev")) setTimeout(() => { const x = $("#rv-text"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 500); }
         else if (qs.get("go") === "cart") go("cart");
+        else if (qs.get("promo")) { S.promo.input = String(qs.get("promo")).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30); go("cart"); toast("🎁 " + S.promo.input); }
+        else if (qs.get("go") === "bday") { go("profile"); setTimeout(() => { const x = $("#bd-box"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 600); }
         else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); } }
     } catch (e) {
       if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = () => fetchCatalog(true); }
@@ -590,6 +607,10 @@
         ${tile('data-go="admtpl"', "⚡", t("adm_tpl").replace(/^\S+\s/, ""))}
         ${tile('data-go="admpromos"', "🎟", t("adm_promos").replace(/^\S+\s/, ""))}
         ${tile('data-go="admref"', "🤝", t("adm_ref").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admcontest"', "🏆", t("adm_contest").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admbday"', "🎂", t("adm_bday").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admbc"', "📣", t("adm_bc").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admearn"', "💰", t("adm_earn").replace(/^\S+\s/, ""))}
         ${tile('data-go="admbts"', "🚚", t("adm_bts").replace(/^\S+\s/, ""))}
         ${tile('data-go="admusers"', "👮", t("adm_admins").replace(/^\S+\s/, ""))}
         ${tile('data-go="admbackup"', "💾", t("adm_bk").replace(/^\S+\s/, ""))}
@@ -735,8 +756,9 @@
     const mine = S.me && S.me.ref && (S.me.ref.codes || []).length;
     if (!S.settings.promo && !mine && !p.ok) return o ? `<div class="f"><div class="infobox">${esc(t("ref_offer").replace("{f}", money(o.amount)).replace("{m}", o.min ? t("ref_min_t").replace("{m}", money(o.min)) : ""))}</div></div>` : "";
     const offer = o ? `<div class="infobox" style="margin-bottom:8px">${esc(t("ref_offer").replace("{f}", money(o.amount)).replace("{m}", o.min ? t("ref_min_t").replace("{m}", money(o.min)) : ""))}</div>` : "";
+    const chips = !p.ok && mine ? `<div class="hint" style="margin:0 0 6px">${t("my_codes")} ${S.me.ref.codes.map((c) => `<button class="chip" data-promo-use="${esc(c.kod)}">${esc(c.kod)}</button>`).join(" ")}</div>` : "";
     if (p.ok && p.sub === total()) return `<div class="f"><label>${t("promo")}</label>${offer}<div class="promo-ok"><b>${esc(p.code)}</b><span>−${money(p.d)}</span><button class="link" data-promo-rm>${t("promo_rm")}</button></div></div>`;
-    return `<div class="f" id="f-promo"><label>${t("promo")}</label>${offer}<div class="promo-row"><input id="promo-in" value="${esc(p.input)}" placeholder="${esc(t("promo_ph"))}" autocapitalize="characters" autocomplete="off">
+    return `<div class="f" id="f-promo"><label>${t("promo")}</label>${offer}${chips}<div class="promo-row"><input id="promo-in" value="${esc(p.input)}" placeholder="${esc(t("promo_ph"))}" autocapitalize="characters" autocomplete="off">
       <button class="c-btn" data-promo-apply ${p.busy ? "disabled" : ""}>${p.busy ? "…" : t("apply")}</button></div>${p.err ? `<div class="hint" style="color:#d33">${esc(p.err)}</div>` : ""}</div>`;
   }
   async function applyPromo() {
@@ -751,8 +773,17 @@
     } catch (e) { S.promo = { code: code, input: code, err: e.message || t("send_fail") }; }
     render();
   }
+  function bdayHtml() {
+    if (!IN_TG || !S.me || !S.me.bday_on) return "";
+    const cur = S.bd != null ? S.bd : S.me.bday || "", M = t("months").split(",");
+    if (cur) { const [mm, dd] = cur.split("-"); return `<div class="sec" id="bd-box"><div class="sec-h"><h2>${t("bd_t")}</h2></div><div class="infobox">${esc(t("bd_set").replace("{d}", Number(dd) + " " + M[Number(mm) - 1]))}</div></div>`; }
+    const sel = (id, n, lbl, names) => `<select id="${id}"><option value="">${lbl}</option>${Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${names ? names[i] : i + 1}</option>`).join("")}</select>`;
+    return `<div class="sec" id="bd-box"><div class="sec-h"><h2>${t("bd_t")}</h2></div>
+      <div class="kid-row">${sel("bd-d", 31, t("bd_day"))}${sel("bd-m", 12, t("bd_mon"), M)}<button class="c-btn" data-bd-save ${S.bdBusy ? "disabled" : ""}>${S.bdBusy ? "…" : t("save")}</button></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">${esc(t("bd_h").replace("{p}", S.me.bday_pct || ""))}</div></div>`;
+  }
   function viewDone() {
-    return `<div class="done"><div class="big">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>${t("op_call")}</p><br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
+    return `<div class="done"><div class="big">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>${t("op_call")}</p>${S.me && S.me.bday_on && !S.me.bday ? `<br><button class="invite" data-bd-go><span class="gi">🎂</span><span><b>${t("bd_ask")}</b></span><span class="chev">›</span></button>` : ""}<br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
   }
 
   // ---------- Buyurtmalarim, Profil, Yordam ----------
@@ -781,7 +812,7 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup"];
+    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup", "admbday", "admearn", "admcontest", "admbc"];
     const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && (S.view === "help" || S.view === "ref")) || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
@@ -841,6 +872,7 @@
       ${isAdmin() ? `<div class="sec"><div class="menu"><button class="mi" data-nav="admin"><span>${t("adm")}</span><span class="mv">›</span></button></div></div>` : ""}
       <button class="invite" data-invite><span class="gi">🎁</span><span><b>${t("invite")}</b><small>${t("invite_sub")}</small></span><span class="chev">›</span></button>
       ${settingsHtml()}
+      ${bdayHtml()}
       ${IN_TG ? `<div class="sec"><div class="sec-h"><h2>${t("kid_t")}</h2></div>
         <div class="f"><label>${t("kid_l")}</label><div class="kid-row"><input type="month" id="kid-m" value="${esc(S.kid != null ? S.kid : (S.me && S.me.kid) || "")}" max="${new Date().toISOString().slice(0, 7)}">
         <button class="c-btn" data-kid-save ${S.kidBusy ? "disabled" : ""}>${S.kidBusy ? "…" : t("save")}</button></div></div>
@@ -865,6 +897,15 @@
       ${contactsHtml()}
       <div class="note">Panda Kids</div>`;
   }
+  function contestHtml() {
+    const c = S.me && S.me.contest; if (!c) return "";
+    const d = (x) => x ? x.split("-").reverse().join(".") : "";
+    return `<div class="ct-box"><b>${t("ct_t")}</b>
+      <div class="ct-me">${esc(t("ct_me").replace("{n}", c.score).replace("{r}", c.rank ? "#" + c.rank : "—"))}</div>
+      ${c.top.length ? `<div class="ct-top">${c.top.map((x, i) => `<span>${["🥇", "🥈", "🥉"][i]} ${esc(x.name)} · ${x.score}</span>`).join("")}</div>` : ""}
+      ${(c.prizes || []).length ? `<div class="hint">${c.prizes.map((p, i) => esc(t("ct_prize").replace("{i}", i + 1).replace("{p}", p))).join("<br>")}</div>` : ""}
+      <div class="hint">${esc(t("ct_rule_" + c.rule))}${c.to ? " · " + esc(t("ct_until").replace("{d}", d(c.to))) : ""}</div></div>`;
+  }
   function viewRef() {
     const head = header(t("ref_title"));
     if (!IN_TG) return head + `<div class="empty"><div class="big">🎁</div>${t("open_in_tg")}</div>`;
@@ -876,8 +917,9 @@
       <div class="ref-hero"><div class="big">🎁</div><p>${esc(how)}</p></div>
       <div class="lbl">${t("ref_link")}</div><div class="ref-link">${esc(r.link)}</div>
       <div class="c-btns"><button class="c-btn" data-ref-share>${t("ref_share")}</button><button class="c-btn" data-ref-copy>${t("ref_copy")}</button></div>
+      ${contestHtml()}
       <div class="stats" style="margin-top:14px;grid-template-columns:1fr 1fr"><div><b>${r.invited || 0}</b><span>${t("ref_invited")}</span></div><div><b>${r.rewarded || 0}</b><span>${t("ref_paid")}</span></div></div>
-      ${(r.codes || []).length ? `<div class="lbl">${t("ref_codes")}</div>${r.codes.map((c) => `<div class="promo-ok"><b>${esc(c.kod)}</b><span>−${money(c.qiymat)}</span><small>${c.muddat ? esc(c.muddat) + " " + t("ref_until") : ""}</small></div>`).join("")}` : ""}
+      ${(r.codes || []).length ? `<div class="lbl">${t("ref_codes")}</div>${r.codes.map((c) => `<div class="promo-ok"><b>${esc(c.kod)}</b><span>−${c.turi === "foiz" ? c.qiymat + "%" : money(c.qiymat)}</span><small>${c.muddat ? esc(c.muddat) + " " + t("ref_until") : ""}</small></div>`).join("")}` : ""}
     </div>`;
   }
   // ---------- Admin: promokod, hisobot, BTS, referal ----------
@@ -982,6 +1024,93 @@
       <button class="c-btn" data-adm="settings" style="margin-bottom:12px">⚙️ ${t("adm_settings").replace(/^\S+\s/, "")}</button>
       <div class="lbl">${t("ref_top")}</div>
       ${S.X.ref.top.length ? S.X.ref.top.map((x, i) => `<div class="ap-row"><div class="ap-pic">${i + 1}</div><div class="ap-mid"><b>${esc(x.name)}</b><small>${x.n} ${t("ref_invited").toLowerCase()} · ${x.paid} ${t("ref_paid").toLowerCase()}</small></div></div>`).join("") : `<div class="muted">—</div>`}</div>`;
+  }
+  // ---------- v27: tug'ilgan kun, ulush, tanlov, xabar yuborish ----------
+  const ival = (path, v, attrs) => `<input data-xf="${path}" value="${esc(v == null ? "" : v)}" ${attrs || ""}>`;
+  function viewAdmBday() {
+    const head = header(t("adm_bday"), `<button class="link" data-xreload="bday">${t("refresh")}</button>`);
+    const w = xState("bday", head); if (w) return w;
+    const b = S.X.bday, c = b.cfg;
+    return head + `<div class="sec" style="padding-top:4px">
+      <div class="hint" style="margin-bottom:10px">Mijoz ilovadagi Profil bo‘limida tug‘ilgan kunini kiritadi. Tug‘ilgan kunidan 1 kun oldin soat 10:00 da bot unga tabrik (quyidagi 10 shablondan biri) va shaxsiy promokod yuboradi. Kod faqat o‘sha mijozda, 1 marta ishlaydi. Yaqinda (30 kundan kam) kiritilgan sanaga sovg‘a berilmaydi — aldovdan himoya.</div>
+      <div class="stats"><div><b>${b.total}</b><span>kiritgan</span></div><div><b>${b.month}</b><span>shu oyda</span></div><div><b>${b.used}/${b.sent}</b><span>ishlatildi / yuborildi</span></div></div>
+      <div class="stats" style="grid-template-columns:1fr"><div><b>${money(b.sum)}</b><span>tug‘ilgan kun kodlari bilan qilingan xaridlar</span></div></div>
+      <label class="sw"><input type="checkbox" data-xf="bday.cfg.on" ${c.on ? "checked" : ""}><span>Tabrik yuborish yoqilgan</span></label>
+      <div class="f"><label>Chegirma (%)</label>${ival("bday.cfg.foiz", c.foiz, 'inputmode="numeric"')}</div>
+      <div class="f"><label>Kod necha kun amal qiladi</label>${ival("bday.cfg.kun", c.kun, 'inputmode="numeric"')}</div>
+      <div class="f"><label>Minimal xarid (so‘m, 0 = cheklovsiz)</label>${ival("bday.cfg.min", c.min, 'inputmode="numeric"')}</div>
+      <div class="f"><label>Eng ko‘p chegirma (so‘m, 0 = cheklovsiz)</label>${ival("bday.cfg.max", c.max, 'inputmode="numeric"')}</div>
+      <div class="lbl">Tabrik shablonlari (10 ta). Belgilar: {ism} {foiz} {kod} {kun}</div>
+      ${b.tpls.map((x, i) => `<div class="tpl"><textarea data-xf="bday.tpls.${i}" rows="4">${esc(x)}</textarea></div>`).join("")}
+      <button class="add big-btn" data-x-save="bday" ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <div class="lbl" style="margin-top:14px">Yaqin 14 kundagi tug‘ilgan kunlar</div>
+      ${b.upcoming.length ? b.upcoming.map((x) => `<div class="ap-row"><div class="ap-pic">🎂</div><div class="ap-mid"><b>${esc(x.name || "—")} ${esc(x.u)}</b><small>${esc(x.date)} · ${x.d === 0 ? "bugun" : x.d === 1 ? "ertaga" : x.d + " kundan keyin"}</small></div></div>`).join("") : `<div class="muted">—</div>`}</div>`;
+  }
+  function viewAdmEarn() {
+    const head = header(t("adm_earn"), `<button class="link" data-xreload="earn">${t("refresh")}</button>`);
+    const w = xState("earn", head); if (w) return w;
+    const e = S.X.earn, P = e.p, mx = Math.max(1, ...e.hist.map((x) => x.sum));
+    const card = (k, lbl) => `<div class="earn-c"><span>${lbl}</span><b>${money(P[k].earn)}</b><small>${P[k].n} ta buyurtma · ${money(P[k].sum)}</small></div>`;
+    const M = t("months").split(",");
+    return head + `<div class="sec" style="padding-top:4px">
+      <div class="hint" style="margin-bottom:10px">Onlayn (bot va ilova orqali) sotuvlardan sizning ulushingiz. Faqat to‘langan buyurtmalar hisoblanadi: ${e.statuses.map(esc).join(", ")}. Summa — chegirmadan keyingi jami.</div>
+      <div class="kid-row"><span style="align-self:center">Ulushim (%)</span>${ival("earn.pct", e.pct, 'inputmode="decimal" style="max-width:90px"')}<button class="c-btn" data-x-save="earn" ${S.saving ? "disabled" : ""}>${t("save")}</button></div>
+      <div class="earn-g">${card("today", "Bugun")}${card("week", "Shu hafta")}${card("month", "Shu oy")}${card("last", "O‘tgan oy")}</div>
+      <div class="earn-c wide"><span>Jami (boshidan)</span><b>${money(P.all.earn)}</b><small>${P.all.n} ta buyurtma · ${money(P.all.sum)}</small></div>
+      <div class="earn-c wide muted-c"><span>Kutilmoqda (hali to‘lanmagan)</span><b>+${money(P.pending.earn)}</b><small>${P.pending.n} ta buyurtma · ${money(P.pending.sum)}</small></div>
+      <div class="lbl" style="margin-top:12px">Oxirgi 6 oy</div>
+      <div class="bars">${e.hist.map((x) => `<div class="bar"><i style="height:${Math.round(x.sum / mx * 100)}%"></i><b>${x.earn ? money(x.earn).replace(/ [^ ]+$/, "") : "0"}</b><span>${M[Number(x.m.slice(5)) - 1].slice(0, 3)}</span></div>`).join("")}</div>
+      <div class="hint">Ustun ustidagi raqam — o‘sha oydagi ulushingiz (so‘m).</div></div>`;
+  }
+  function viewAdmContest() {
+    const head = header(t("adm_contest"), `<button class="link" data-xreload="contest">${t("refresh")}</button>`);
+    const w = xState("contest", head); if (w) return w;
+    const c = S.X.contest, g = c.cfg, R = { royxat: "Botga kirsa", telefon: "Telefonini tasdiqlasa (tavsiya)", xarid: "Xarid qilib to‘lasa" };
+    const pr = (i) => ival("contest.cfg.prizes." + i, (g.prizes || [])[i] || "", `placeholder="${i + 1}-o‘rin sovg‘asi"`);
+    return head + `<div class="sec" style="padding-top:4px">
+      <div class="hint" style="margin-bottom:10px">Har bir mijozning shaxsiy havolasi bor (Profil → 🎁 Do‘stni taklif qiling). Belgilangan muddatda kim ko‘p do‘st olib kelsa, top-3 ga sovg‘a. Soxta akkauntlardan himoya uchun «telefon tasdiqlasa» shartini tanlang.</div>
+      <label class="sw"><input type="checkbox" data-xf="contest.cfg.on" ${g.on ? "checked" : ""}><span>Tanlov yoqilgan (mijozlarga ko‘rinadi)</span></label>
+      <div class="f"><label>Boshlanish</label>${ival("contest.cfg.from", g.from, 'type="date"')}</div>
+      <div class="f"><label>Tugash</label>${ival("contest.cfg.to", g.to, 'type="date"')}</div>
+      <div class="f"><label>Do‘st qachon hisoblanadi</label><select data-xf="contest.cfg.rule">${Object.keys(R).map((k) => `<option value="${k}" ${g.rule === k ? "selected" : ""}>${R[k]}</option>`).join("")}</select></div>
+      <div class="f"><label>Sovg‘alar</label>${pr(0)}${pr(1)}${pr(2)}</div>
+      <button class="add big-btn" data-x-save="contest" ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <div class="stats" style="margin-top:12px"><div><b>${c.people}</b><span>ishtirokchi</span></div><div><b>${c.total}</b><span>kelgan do‘stlar</span></div><div><b>${g.on ? "✅" : "⏸"}</b><span>holat</span></div></div>
+      <div class="lbl">Reyting (${esc(R[g.rule])})</div>
+      ${c.list.length ? c.list.map((x, i) => `<div class="ap-row"><div class="ap-pic">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</div><div class="ap-mid"><b>${esc(x.name)} ${esc(x.u)}</b>
+        <small>✅ ${x.score} hisoblandi · kirdi ${x.joined} · 📱 ${x.phone} · 🛍 ${x.buy}</small></div>${/^@\w+/.test(x.u) ? `<div class="ap-btns"><a class="c-btn" href="https://t.me/${esc(x.u.slice(1))}" data-tg>✍️</a></div>` : ""}</div>`).join("") : `<div class="muted">Hali hech kim yo‘q</div>`}
+      ${c.list.length ? `<button class="c-btn red" style="margin-top:12px;width:100%" data-contest-finish>🏁 Tanlovni yakunlash va g‘oliblarga xabar yuborish</button>` : ""}</div>`;
+  }
+  function viewAdmBc() {
+    const head = header(t("adm_bc"), `<button class="link" data-xreload="bc">${t("refresh")}</button>`);
+    const w = xState("bc", head); if (w) return w;
+    const b = S.X.bc, f = S.bcf = S.bcf || { text: "", aud: "all", btn: "shop", btnText: "", url: "", image: "" };
+    const A = { all: "Hamma", phone: "Telefoni tasdiqlanganlar", buyers: "Xarid qilganlar", nobuy: "Hali xarid qilmaganlar" };
+    const j = b.job, run = j && !j.done;
+    return head + `<div class="sec" style="padding-top:4px">
+      ${run ? `<div class="infobox">📣 Yuborilmoqda: ${j.pos}/${j.total} · ✅ ${j.sent}${j.blocked ? " · 🚫 " + j.blocked : ""}<br><small>«${esc(j.text)}…»</small><br><button class="c-btn red" data-bc-cancel style="margin-top:6px">To‘xtatish</button></div>` : ""}
+      <div class="hint" style="margin-bottom:10px">Xabar bot orqali yuboriladi (daqiqasiga ~1300 kishi). Botni bloklaganlar keyingi safar o‘tkazib yuboriladi. Avval «O‘zimga sinab ko‘rish» tugmasini bosing.</div>
+      <div class="f"><label>Kimga</label><div class="seg">${Object.keys(A).map((k) => `<button data-bc-aud="${k}" class="${f.aud === k ? "on" : ""}">${A[k]} (${b.counts[k]})</button>`).join("")}</div></div>
+      <div class="f"><label>Matn</label><textarea id="bc-text" rows="6" placeholder="Masalan: Yangi kalyaskalar keldi! 🎉">${esc(f.text)}</textarea></div>
+      <div class="f"><label>Rasm (ixtiyoriy)</label><div class="phs">${f.image ? `<div class="ph wide"><img src="${esc(f.image)}" alt=""><button class="c-btn red" data-bc-noimg>✕</button></div>` : ""}<label class="ph add-ph">📷<input type="file" accept="image/*" id="bc-file" hidden></label></div></div>
+      <div class="f"><label>Tugma</label><div class="seg"><button data-bc-btn="shop" class="${f.btn === "shop" ? "on" : ""}">🛍 Do‘kon</button><button data-bc-btn="url" class="${f.btn === "url" ? "on" : ""}">🔗 Havola</button><button data-bc-btn="" class="${!f.btn ? "on" : ""}">Yo‘q</button></div></div>
+      ${f.btn ? `<div class="f">${ival("bcf.btnText", f.btnText, `placeholder="${f.btn === "shop" ? "🛍 Do‘konni ochish" : "Tugma matni"}"`)}</div>` : ""}
+      ${f.btn === "url" ? `<div class="f">${ival("bcf.url", f.url, 'placeholder="https://..." inputmode="url"')}</div>` : ""}
+      <div class="c-btns"><button class="c-btn" data-bc-test ${S.saving ? "disabled" : ""}>👀 O‘zimga sinab ko‘rish</button></div>
+      <button class="add big-btn" data-bc-send ${S.saving || run ? "disabled" : ""}>${S.saving ? t("sending") : "📣 " + b.counts[f.aud] + " kishiga yuborish"}</button>
+      ${(b.hist || []).length ? `<div class="lbl" style="margin-top:14px">Oxirgi xabarlar</div>${b.hist.map((x) => `<div class="ap-row"><div class="ap-pic">📣</div><div class="ap-mid"><b>${esc(x.text)}</b><small>${esc(String(x.at || "").slice(0, 10))} · ${A[x.aud] || ""} · ✅ ${x.sent}/${x.total}${x.blocked ? " · 🚫 " + x.blocked : ""}${x.cancelled ? " · to‘xtatilgan" : ""}</small></div></div>`).join("")}` : ""}</div>`;
+  }
+  async function xAct(key, body, okMsg) {
+    if (S.saving) return;
+    S.saving = true; render();
+    try { const r = await api(Object.assign({ action: "admin" }, body)); if (r && r.ok && key) S.X[key] = r; toast(okMsg || t("saved")); haptic("medium"); }
+    catch (e) { toast(e.message || "Error"); }
+    S.saving = false; render();
+  }
+  function setPath(path, v) {
+    const k = path.split("."); let o = k[0] === "bcf" ? S : S.X; const ks = k[0] === "bcf" ? k : k;
+    for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; o = o[ks[i]]; }
+    o[ks[ks.length - 1]] = v;
   }
   function adminProfile() {
     return `<div class="sec"><div class="sec-h"><h2>${t("adm")}</h2></div><div class="menu">
@@ -1097,7 +1226,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -1163,6 +1292,8 @@
     if (XL[v]) loadX(XL[v][0], XL[v][1]);
     if (v === "admreport") loadX("report", "report", false, { period: S.rp });
     if (v === "admprods") loadX("waits", "waits", true);
+    const XL2 = { admbday: ["bday", "bday_get"], admearn: ["earn", "earn"], admcontest: ["contest", "contest_get"], admbc: ["bc", "bc_info"] };
+    if (XL2[v]) loadX(XL2[v][0], XL2[v][1]);
   }
   function openCat(name) {
     const c = catOf(name);
@@ -1311,7 +1442,7 @@
     if (d.promoApply !== undefined) { applyPromo(); return; }
     if (d.promoRm !== undefined) { S.promo = { code: "", input: "" }; render(); return; }
     if (d.repeat) { repeatOrder(d.repeat); return; }
-    if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
+    if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
     if (d.rp) { S.rp = d.rp; loadX("report", "report", false, { period: S.rp }); return; }
     if (d.fsale !== undefined) { S.fsale = !S.fsale; haptic(); render(); return; }
     if (d.share) {
@@ -1362,6 +1493,32 @@
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
     if (d.admAdd !== undefined) { const u = (($("#adm-u") || {}).value || "").trim(); if (!u) return; adminCall({ op: "admin_add", u: u }, t("saved"), () => loadX("admins", "admins_get")); return; }
     if (d.admDel) { if (!confirm("@" + d.admDel + " — " + t("adm_del_q"))) return; adminCall({ op: "admin_del", u: d.admDel }, t("deleted"), () => loadX("admins", "admins_get")); return; }
+    if (d.xSave === "bday") { xAct("bday", { op: "bday_save", cfg: S.X.bday.cfg, tpls: S.X.bday.tpls }); return; }
+    if (d.xSave === "earn") { xAct("earn", { op: "earn_save", pct: S.X.earn.pct }); return; }
+    if (d.xSave === "contest") { xAct("contest", { op: "contest_save", cfg: S.X.contest.cfg }); return; }
+    if (d.contestFinish !== undefined) { if (!confirm("Tanlov yakunlanadi va top-3 ga tabrik xabari yuboriladi. Davom etasizmi?")) return; xAct("contest", { op: "contest_finish" }, "🏁 Yakunlandi"); return; }
+    if (d.bcAud) { S.bcf.aud = d.bcAud; render(); return; }
+    if (d.bcBtn !== undefined) { S.bcf.btn = d.bcBtn; render(); return; }
+    if (d.bcNoimg !== undefined) { S.bcf.image = ""; render(); return; }
+    if (d.bcTest !== undefined) { xAct("", Object.assign({ op: "bc_test" }, S.bcf), "✅ Sizga yuborildi — botni tekshiring"); return; }
+    if (d.bcSend !== undefined) {
+      const n = S.X.bc.counts[S.bcf.aud];
+      if (!S.bcf.text.trim() && !S.bcf.image) return toast("Xabar matnini yozing");
+      if (!confirm(n + " kishiga xabar yuboriladi. Ishonchingiz komilmi?")) return;
+      xAct("bc", Object.assign({ op: "bc_start" }, S.bcf), "📣 Yuborish boshlandi").then(() => { if (S.X.bc && S.X.bc.job && !S.X.bc.job.done) S.bcf = null; });
+      return;
+    }
+    if (d.bcCancel !== undefined) { if (!confirm("Yuborish to‘xtatilsinmi?")) return; xAct("bc", { op: "bc_cancel" }, "To‘xtatildi"); return; }
+    if (d.promoUse) { S.promo.input = d.promoUse; applyPromo(); return; }
+    if (d.bdGo !== undefined) { go("profile"); setTimeout(() => { const x = $("#bd-box"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 400); return; }
+    if (d.bdSave !== undefined) {
+      const dd = ($("#bd-d") || {}).value, mm = ($("#bd-m") || {}).value;
+      if (!dd || !mm) return toast(t("bd_day") + " / " + t("bd_mon"));
+      S.bdBusy = true; render();
+      api({ action: "bday", day: dd, month: mm }).then((r) => { S.bd = r.bday; if (S.me) S.me.bday = r.bday; toast(t("bd_saved")); haptic("medium"); })
+        .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.bdBusy = false; render(); });
+      return;
+    }
     if (d.bkNow !== undefined) { adminCall({ op: "backup_now" }, t("bk_done"), () => loadX("bk", "backup_info")); return; }
     if (d.copy) { const v = d.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(t("copied")), () => prompt("", v)); return; }
     if (d.kidSave !== undefined) {
@@ -1419,6 +1576,8 @@
     if (x.id === "aq") { S.aq = x.value; const pos = x.selectionStart; render(); const n = $("#aq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
     if (x.id === "promo-in") { S.promo.input = x.value.toUpperCase(); return; }
+    if (x.dataset && x.dataset.xf) { setPath(x.dataset.xf, x.type === "checkbox" ? x.checked : x.value); return; }
+    if (x.id === "bc-text" && S.bcf) { S.bcf.text = x.value; return; }
     if (x.id === "ask-text") { if (S.ask) S.ask.text = x.value; return; }
     if (x.id === "cq") { S.cq = x.value; const pos = x.selectionStart; render(); const n = $("#cq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.dataset.tpl !== undefined && S.X.tpl && S.X.tpl.list) { S.X.tpl.list[Number(x.dataset.tpl)][x.dataset.k] = x.value; return; }
@@ -1445,6 +1604,8 @@
     if (x.dataset && x.dataset.e && x.type === "checkbox") { S.ed[x.dataset.e] = x.checked; return; }
     if (x.dataset && x.dataset.pe && x.type === "checkbox" && S.pe) { S.pe[x.dataset.pe] = x.checked; return; }
     if (x.id === "sort-sel") { S.sort = x.value; render(); return; }
+    if (x.dataset && x.dataset.xf) { setPath(x.dataset.xf, x.type === "checkbox" ? x.checked : x.value); return; }
+    if (x.id === "bc-file" && S.bcf && x.files[0]) { try { S.bcf.image = await resizeImage(x.files[0], 1280); } catch (er) {} render(); return; }
     if (x.id === "price-sel") { S.fprice = x.value; render(); return; }
     if (x.dataset && x.dataset.rcpt && x.files && x.files[0]) {
       const no = x.dataset.rcpt; S.rcptBusy = no; render();
@@ -1474,7 +1635,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 22;
+  const APP_V = 27;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});

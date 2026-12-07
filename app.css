@@ -418,3 +418,23 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .cd { font-size: 12px; font-weight: 800; color: #E5484D; margin-top: 2px; }
 .cd b { font-variant-numeric: tabular-nums; }
 .sheet .cd { font-size: 14px; margin: 4px 0 6px; }
+
+/* v27: tanlov, ulush */
+.ct-box { margin: 12px 0 4px; padding: 12px 14px; border-radius: 16px; background: var(--y-soft); border: 1.5px solid var(--y); }
+.ct-box b { display: block; font-size: 15px; margin-bottom: 6px; }
+.ct-me { font-weight: 800; font-size: 18px; margin: 4px 0; }
+.ct-top { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 6px 0; font-size: 14px; font-weight: 600; }
+.earn-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 8px; }
+.earn-c { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.earn-c.wide { margin-bottom: 8px; }
+.earn-c span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.earn-c b { font-size: 20px; font-weight: 800; }
+.earn-c small { color: var(--muted); font-size: 12px; }
+.earn-c.muted-c b { color: var(--muted); }
+.bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; align-items: end; height: 150px; margin: 8px 0; }
+.bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+.bar i { display: block; width: 70%; min-height: 3px; background: var(--y); border-radius: 6px 6px 2px 2px; }
+.bar b { font-size: 10px; font-weight: 700; }
+.bar span { font-size: 11px; color: var(--muted); }
+.kid-row select { flex: 1; min-width: 0; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 10px; font-size: 16px; color: var(--ink); outline: 0; }
+.kid-row input:not([type]), .kid-row input[inputmode] { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 10px; font-size: 16px; color: var(--ink); outline: 0; }
