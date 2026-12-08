@@ -443,8 +443,8 @@
     return b; // rasm ustida faqat bitta kichik belgi; video va "N ta qoldi" — rasm ostida (tags)
   }
   function tags(p) {
-    const left = p.available && p.stock != null && p.stock > 0 && p.stock <= 5 ? `<span class="tg left">🔥 ${t("left_s").replace("{n}", p.stock)}</span>` : "";
-    const v = p.video ? `<span class="tg vid">${t("video")}</span>` : "";
+    const left = p.available && p.stock != null && p.stock > 0 && p.stock <= 5 ? `<span class="ptag left">🔥 ${t("left_s").replace("{n}", p.stock)}</span>` : "";
+    const v = p.video ? `<span class="ptag vid">${t("video")}</span>` : "";
     return v || left ? `<div class="tags">${v}${left}</div>` : "";
   }
   const fallback = (p) => `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))"`;
@@ -1940,7 +1940,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 36;
+  const APP_V = 37;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});

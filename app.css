@@ -472,9 +472,9 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 /* v35: belgilar rasmni to'smasin */
 .badge { left: 6px; top: 6px; font-size: 11px; padding: 2px 7px; opacity: .95; }
 .tags { display: flex; flex-wrap: nowrap; gap: 4px; margin-bottom: 4px; overflow: hidden; white-space: nowrap; }
-.tg { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; line-height: 16px; }
-.tg.vid { background: #1B2541; color: #fff; }
-.tg.left { background: #FDECEC; color: #D93636; }
+.ptag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; line-height: 16px; }
+.ptag.vid { background: #1B2541; color: #fff; }
+.ptag.left { background: #FDECEC; color: #D93636; }
 .sheet .pic { aspect-ratio: 1 / 1; }
 .banner { scroll-snap-stop: always; }
 .tags { flex-wrap: wrap; white-space: normal; }
