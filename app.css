@@ -497,3 +497,10 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .search .cam { position: relative; font-size: 20px; padding: 0 2px 0 6px; cursor: pointer; }
 .ball-t { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .ball-t input { width: 20px; height: 20px; }
+/* v40: so'rovnoma oynasi, foydalanuvchilar */
+.ask-in { padding: 22px 18px calc(28px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; }
+.ask-in h3 { margin: 0; font-size: 20px; } .ask-in p { margin: 0; font-size: 14px; }
+.ask-in select, .ask-in input { width: 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; font-size: 15px; color: var(--ink); }
+.ask-later { align-self: center; color: var(--muted); }
+.pp-row .ap-mid small { display: block; margin-top: 2px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }

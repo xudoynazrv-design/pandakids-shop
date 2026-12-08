@@ -114,6 +114,12 @@
     ball_h: ["Har to‘langan xariddan {p}% ball qaytadi. Keyingi xaridda «Rasmiylashtirish»da ishlatasiz.", "С каждой оплаченной покупки возвращается {p}% баллами. Используйте их при оформлении.", "Get {p}% back in points on every paid order. Use them at checkout."],
     img_busy: ["📷 Rasm tahlil qilinmoqda...", "📷 Анализ фото...", "📷 Analyzing photo..."], img_res: ["📷 Rasm bo‘yicha: {w}", "📷 По фото: {w}", "📷 By photo: {w}"],
     img_none: ["O‘xshash mahsulot topilmadi. Nomini yozib qidirib ko‘ring.", "Похожих товаров нет. Попробуйте поиск по названию.", "No similar products. Try searching by name."], img_x: ["✕ Yopish", "✕ Закрыть", "✕ Close"],
+    ask_t: ["🎁 Sizni yaxshiroq bilaylik", "🎁 Давайте познакомимся", "🎁 Let's get to know you"],
+    ask_h: ["Tug‘ilgan kuningizda sovg‘a chegirma, farzandingiz yoshiga mos mahsulotlar haqida xabar beramiz.", "Подарим скидку на день рождения и подскажем товары по возрасту ребёнка.", "We'll gift you a birthday discount and suggest products for your child's age."],
+    ask_bd: ["🎂 Tug‘ilgan kuningiz", "🎂 Ваш день рождения", "🎂 Your birthday"], ask_kid: ["👶 Farzandingiz tug‘ilgan oy va yil", "👶 Месяц и год рождения ребёнка", "👶 Child's birth month and year"],
+    ask_later: ["Keyinroq", "Позже", "Later"], ask_ok: ["Rahmat! Saqlandi 🎁", "Спасибо! Сохранено 🎁", "Thanks! Saved 🎁"],
+    adm_people: ["📈 Foydalanuvchilar"], pp_h: ["Botga kirgan hamma odam: qachon qo‘shilgan, oxirgi marta qachon ilovani ochgan, necha marta kirgan, telefoni, tug‘ilgan kuni, farzand yoshi va xaridlari."],
+    pp_all: ["Hammasi"], pp_today: ["Bugun kirgan"], pp_new: ["Yangi (7 kun)"], pp_buy: ["Xaridor"], pp_nobuy: ["Xarid qilmagan"],
     rv_count: ["ta izoh", "отзывов", "reviews"], demo: ["🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.", "🧪 Демо-режим: заказы никуда не отправляются.", "🧪 Demo mode: orders are not sent anywhere."],
     net_err: ["Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.", "Не удалось загрузить каталог.<br>Проверьте интернет.", "Couldn't load the catalog.<br>Check your connection."],
     new_arr: ["🆕 Yangi kelganlar", "🆕 Новинки", "🆕 New arrivals"], b_new: ["Yangi", "Новинка", "New"],
@@ -766,6 +772,7 @@
         ${tile('data-go="admbanners"', "🖼", t("adm_banners").replace(/^\S+\s/, ""), S.banners.length + " " + t("pcs"))}
         ${tile('data-adm="settings"', "⚙️", t("adm_settings").replace(/^\S+\s/, ""))}
         ${tile('data-go="admreport"', "📊", t("adm_report").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admpeople"', "📈", t("adm_people").replace(/^\S+\s/, ""))}
         ${tile('data-go="admsearch"', "🔍", t("adm_srch").replace(/^\S+\s/, ""))}
         ${tile('data-go="admclients"', "👥", t("adm_clients").replace(/^\S+\s/, ""))}
         ${tile('data-go="admtpl"', "⚡", t("adm_tpl").replace(/^\S+\s/, ""))}
@@ -1001,6 +1008,40 @@
   }
 
   // ---------- Buyurtmalarim, Profil, Yordam ----------
+  // Ilova ochilganda: tug'ilgan kun va farzand yoshi (bir marta; «Keyinroq» — 7 kundan keyin, ko'pi bilan 3 marta)
+  function maybeAsk() {
+    const m = S.me; if (!m || !IN_TG || S.askShown || document.getElementById("ask")) return;
+    const needBd = !m.bday, needKid = !m.kid;
+    if (!needBd && !needKid) return;
+    const sk = load("pk_ask", { t: 0, n: 0 });
+    if (sk.n >= 3 || Date.now() - sk.t < 7 * 864e5) return;
+    S.askShown = true;
+    setTimeout(() => {
+      if (S.view === "checkout" || S.sheetId) return;
+      const M = t("months").split(","), sel = (id, n, lbl, names) => `<select id="${id}"><option value="">${lbl}</option>${Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${names ? names[i] : i + 1}</option>`).join("")}</select>`;
+      const el = document.createElement("div"); el.id = "ask"; el.className = "sheet";
+      el.innerHTML = `<div class="sheet-in ask-in"><h3>${t("ask_t")}</h3><p class="muted">${t("ask_h")}</p>
+        ${needBd ? `<div class="f"><label>${t("ask_bd")}</label><div class="kid-row">${sel("ask-d", 31, t("bd_day"))}${sel("ask-m", 12, t("bd_mon"), M)}</div></div>` : ""}
+        ${needKid ? `<div class="f"><label>${t("ask_kid")}</label><input type="month" id="ask-kid" max="${new Date().toISOString().slice(0, 7)}"></div>` : ""}
+        <button class="add big-btn" data-ask-save>${t("save")}</button><button class="link ask-later" data-ask-later>${t("ask_later")}</button></div>`;
+      document.body.appendChild(el);
+    }, 1500);
+  }
+  function closeAsk(skip) {
+    const el = document.getElementById("ask"); if (el) el.remove();
+    if (skip) { const sk = load("pk_ask", { t: 0, n: 0 }); save("pk_ask", { t: Date.now(), n: (sk.n || 0) + 1 }); }
+  }
+  async function saveAsk() {
+    const dd = ($("#ask-d") || {}).value, mm = ($("#ask-m") || {}).value, kid = ($("#ask-kid") || {}).value;
+    if (!(dd && mm) && !kid) return toast(t("ask_bd") + " / " + t("ask_kid"));
+    const btn = $("[data-ask-save]"); if (btn) { btn.disabled = true; btn.textContent = t("saving"); }
+    try {
+      if (dd && mm) { const r = await api({ action: "bday", day: dd, month: mm }); S.bd = r.bday; if (S.me) S.me.bday = r.bday; }
+      if (kid) { const r = await api({ action: "kid", month: kid }); S.kid = r.month || ""; if (S.me) S.me.kid = S.kid; }
+      closeAsk(!(S.me && S.me.bday && S.me.kid)); toast(t("ask_ok")); haptic("medium");
+      if (S.view === "profile") render();
+    } catch (er) { if (btn) { btn.disabled = false; btn.textContent = t("save"); } toast(er.message || t("send_fail")); }
+  }
   async function loadMe(force) {
     if (DEMO || !IN_TG || S.meLoading || (S.me && !force)) return;
     S.meLoading = true; S.meError = "";
@@ -1014,6 +1055,7 @@
     } catch (e) { S.meError = e.message || "Error"; }
     S.meLoading = false;
     if (["orders", "profile", "ref", "checkout"].includes(S.view)) render();
+    maybeAsk();
     tryReorder();
   }
   const ICON = {
@@ -1193,6 +1235,30 @@
     return head + `<div class="sec" style="padding-top:4px"><div class="report">${S.X.report.text.replace(/\n/g, "<br>")}</div>
       <button class="add" style="margin-top:12px" data-rep-send ${S.saving ? "disabled" : ""}>${S.saving ? t("sending") : t("rep_send")}</button>
       <div class="hint">${t("rep_auto2")}</div></div>`;
+  }
+  function viewAdmPeople() {
+    const head = header(t("adm_people"), `<button class="link" data-xreload="people">${t("refresh")}</button>`);
+    const w = xState("people", head); if (w) return w;
+    const X = S.X.people, st = X.stats || {}, f = S.ppf || "all", q = (S.ppq || "").trim().toLowerCase();
+    const today = new Date().toLocaleDateString("ru-RU").replace(/\//g, ".");
+    const wk = Date.now() - 7 * 864e5;
+    const pj = (s) => { const m = String(s || "").match(/^(\d\d)\.(\d\d)\.(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; };
+    const ok = (x) => f === "all" || (f === "today" && x.last.startsWith(today)) || (f === "new" && pj(x.joined) > wk) || (f === "buy" && x.n) || (f === "nobuy" && !x.n);
+    const list = X.list.filter((x) => ok(x) && (!q || [x.name, x.username, x.phone, x.id].join(" ").toLowerCase().includes(q)));
+    const M = t("months").split(",");
+    const bd = (v) => { const m = String(v).match(/^(\d\d)-(\d\d)$/); return m ? Number(m[2]) + " " + M[Number(m[1]) - 1] : ""; };
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("pp_h")}</div>
+      <div class="stats"><div><b>${st.total || 0}</b><span>jami</span></div><div><b>${st.today || 0}</b><span>bugun kirgan</span></div><div><b>${st.d7 || 0}</b><span>7 kunda faol</span></div></div>
+      <div class="stats"><div><b>${st.new7 || 0}</b><span>yangi (7 kun)</span></div><div><b>${st.new30 || 0}</b><span>yangi (30 kun)</span></div><div><b>${st.buyers || 0}</b><span>xaridor</span></div></div>
+      <div class="stats"><div><b>${st.phone || 0}</b><span>telefoni bor</span></div><div><b>${st.bday || 0}</b><span>tug‘ilgan kuni</span></div><div><b>${st.kid || 0}</b><span>farzand yoshi</span></div></div>
+      <div class="chips" style="margin:10px 0">${[["all", "pp_all"], ["today", "pp_today"], ["new", "pp_new"], ["buy", "pp_buy"], ["nobuy", "pp_nobuy"]].map(([k, l]) => `<button class="chip ${f === k ? "on" : ""}" data-ppf="${k}">${t(l)}</button>`).join("")}</div>
+      <div class="f"><input id="ppq" value="${esc(S.ppq || "")}" placeholder="${esc(t("cl_search"))}" autocomplete="off"></div>
+      <div class="muted" style="font-size:12px;margin-bottom:6px">${list.length} ta</div>
+      ${list.slice(0, 300).map((x) => `<div class="ap-row pp-row"><div class="ap-pic">${x.n ? "🛍" : "👤"}</div><div class="ap-mid"><b>${esc(x.name || "—")}${x.username ? ` <span class="muted">${esc(x.username)}</span>` : ""}</b>
+        <small>📞 ${esc(x.phone || "—")}${x.bday ? " · 🎂 " + esc(bd(x.bday)) : ""}${x.kid ? " · 👶 " + esc(x.kid) : ""}</small>
+        <small>➕ ${esc(x.joined || "—")} · 👁 ${esc(x.last || "—")}${x.visits ? " · " + x.visits + " marta" : ""}${x.src ? " · " + esc(x.src) : ""}</small>
+        ${x.n ? `<small>🧾 ${x.n} ta buyurtma · ${money(x.paid)}</small>` : ""}</div>
+        <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : `<a class="c-btn" href="tg://user?id=${esc(x.id)}">✍️</a>`}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
   }
   function viewAdmSearch() {
     const head = header(t("adm_srch"), `<button class="link" data-xreload="search">${t("refresh")}</button>`) +
@@ -1547,7 +1613,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -1620,6 +1686,7 @@
     const XL = { admpromos: ["promos", "promo_list"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"], admclients: ["clients", "clients"], admtpl: ["tpl", "tpl_get"], admusers: ["admins", "admins_get"], admbackup: ["bk", "backup_info"] };
     if (XL[v]) loadX(XL[v][0], XL[v][1]);
     if (v === "admreport") loadX("report", "report", false, { period: S.rp });
+    if (v === "admpeople") loadX("people", "users_list");
     if (v === "admsearch") loadX("search", "search_report", false, { days: S.sd || 7 });
     if (v === "admprods") loadX("waits", "waits", true);
     const XL2 = { admnp: ["np", "nophoto"], admbday: ["bday", "bday_get"], admearn: ["earn", "earn"], admcontest: ["contest", "contest_get"], admbc: ["bc", "bc_info"] };
@@ -1797,6 +1864,8 @@
     if (d.promoRm !== undefined) { S.promo = { code: "", input: "" }; render(); return; }
     if (d.repeat) { repeatOrder(d.repeat); return; }
     if (d.sd) { S.sd = Number(d.sd); loadX("search", "search_report", false, { days: S.sd }); return; }
+    if (d.ppf) { S.ppf = d.ppf; render(); return; }
+    if (d.xreload === "people") { loadX("people", "users_list"); return; }
     if (d.xreload === "search") { loadX("search", "search_report", false, { days: S.sd || 7 }); return; }
     if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info", np: "nophoto" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
     if (d.rp) { S.rp = d.rp; loadX("report", "report", false, { period: S.rp }); return; }
@@ -1899,6 +1968,8 @@
         .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.kidBusy = false; if (S.view === "profile") render(); });
       return;
     }
+    if (d.askSave !== undefined) { saveAsk(); return; }
+    if (d.askLater !== undefined) { closeAsk(true); return; }
     if (d.imgX !== undefined) { S.isr = null; render(); return; }
     if (d.rvImgX !== undefined) { S.rv.text = ($("#rv-text") || {}).value || S.rv.text; S.rv.img = ""; openSheet(S.sheetId, true); return; }
     if (d.rvZoom) { e.stopPropagation(); try { tg.openLink(d.rvZoom); } catch (er) { window.open(d.rvZoom, "_blank"); } return; }
@@ -1971,6 +2042,7 @@
   document.addEventListener("input", (e) => {
     const x = e.target;
     if (x.id === "q") { S.q = x.value; S.brand = ""; S.isr = null; render._focus = true; render(); logSearch(); return; }
+    if (x.id === "ppq") { S.ppq = x.value; const pos = x.selectionStart; render(); const n = $("#ppq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "aq") { S.aq = x.value; const pos = x.selectionStart; render(); const n = $("#aq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
     if (x.id === "promo-in") { S.promo.input = x.value.toUpperCase(); return; }
@@ -2060,7 +2132,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 39;
+  const APP_V = 40;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
