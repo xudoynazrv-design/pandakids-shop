@@ -120,6 +120,7 @@
     ask_later: ["Keyinroq", "Позже", "Later"], ask_ok: ["Rahmat! Saqlandi 🎁", "Спасибо! Сохранено 🎁", "Thanks! Saved 🎁"],
     adm_people: ["📈 Foydalanuvchilar"], pp_h: ["Botga kirgan hamma odam: qachon qo‘shilgan, oxirgi marta qachon ilovani ochgan, necha marta kirgan, telefoni, tug‘ilgan kuni, farzand yoshi va xaridlari."],
     pp_all: ["Hammasi"], pp_today: ["Bugun kirgan"], pp_new: ["Yangi (7 kun)"], pp_buy: ["Xaridor"], pp_nobuy: ["Xarid qilmagan"],
+    bg_fail: ["⚠️ Saqlanmadi", "⚠️ Не сохранено", "⚠️ Not saved"], bg_wait: ["⏳ Saqlanmoqda — ilovani 5 soniya yopmang", "⏳ Сохраняется — не закрывайте 5 секунд", "⏳ Saving — keep the app open 5 seconds"],
     rv_count: ["ta izoh", "отзывов", "reviews"], demo: ["🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.", "🧪 Демо-режим: заказы никуда не отправляются.", "🧪 Demo mode: orders are not sent anywhere."],
     net_err: ["Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.", "Не удалось загрузить каталог.<br>Проверьте интернет.", "Couldn't load the catalog.<br>Check your connection."],
     new_arr: ["🆕 Yangi kelganlar", "🆕 Новинки", "🆕 New arrivals"], b_new: ["Yangi", "Новинка", "New"],
@@ -379,8 +380,8 @@
   const inCat = (p, name) => norm(p.category) === norm(name) || subsOf(name).some((s) => norm(s.name) === norm(p.category));
 
   // ---------- Server ----------
-  async function api(body) {
-    const r = await fetch(CFG.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) });
+  async function api(body, keep) {
+    const r = await fetch(CFG.API_URL, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) });
     const res = await r.json();
     if (!res.ok) throw new Error(res.error || "Xatolik");
     return res;
@@ -1004,7 +1005,7 @@
       <br><br><label class="c-btn rcpt">${S.rcptBusy === b.no ? t("rcpt_busy") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(b.no)}" hidden></label>
       <p class="muted" style="font-size:13px">${esc(t("pk_band_h").replace("{m}", minsTxt(b.min)))}</p>
       <button class="chip" data-go="orders">${t("my_orders")}</button> <button class="chip on" data-go="home">${t("to_home")}</button></div>`;
-    return `<div class="done"><div class="big">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : ""}.</p><p>${t("op_call")}</p>${S.me && S.me.bday_on && !S.me.bday ? `<br><button class="invite" data-bd-go><span class="gi">🎂</span><span><b>${t("bd_ask")}</b></span><span class="chev">›</span></button>` : ""}<br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
+    return `<div class="done"><div class="big">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : S.orderPending ? ` — <b class="muted">№ …</b>` : ""}.</p><p>${t("op_call")}</p>${S.me && S.me.bday_on && !S.me.bday ? `<br><button class="invite" data-bd-go><span class="gi">🎂</span><span><b>${t("bd_ask")}</b></span><span class="chev">›</span></button>` : ""}<br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
   }
 
   // ---------- Buyurtmalarim, Profil, Yordam ----------
@@ -1592,17 +1593,36 @@
       fr.readAsDataURL(file);
     });
   }
-  async function adminCall(body, okMsg, after) {
+  // local berilsa: o'zgarish ekranda darrov, server fonda saqlaydi (xato bo'lsa — xabar va katalog qaytadan)
+  async function adminCall(body, okMsg, after, local) {
+    if (local) {
+      try { local(); } catch (e) { console.warn(e); }
+      toast(okMsg || t("saved")); haptic("medium");
+      if (after) after({});
+      bgSave(body);
+      return;
+    }
     if (S.saving) return;
     S.saving = true; render();
     try {
       const res = await api(Object.assign({ action: "admin" }, body));
       toast(okMsg || t("saved")); haptic("medium");
       S.saving = false;
-      await fetchCatalog(true);
-      if (after) after(res);
+      // Bu amallardan keyingi ekran yangi katalogga tayanadi — kutamiz; qolganlari darrov
+      if (["dup", "cat_save", "cat_delete", "banner_save", "banner_delete", "bts_save"].includes(body.op)) await fetchCatalog(true); else refreshSoon();
+      if (after) after(res); else render();
     } catch (e) { S.saving = false; render(); toast(e.message || "Error"); }
   }
+  function bgSave(body, onOk, onErr) {
+    const small = JSON.stringify(body).length < 60000;
+    BG.n++;
+    return api(Object.assign({ action: "admin" }, body), small)
+      .then((r) => { if (onOk) onOk(r); refreshSoon(); return r; })
+      .catch((e) => { toast(t("bg_fail") + ": " + (e.message || "Error")); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (er) {} if (onErr) onErr(e); fetchCatalog(true); })
+      .finally(() => { BG.n--; });
+  }
+  const BG = { n: 0 };
+  function refreshSoon() { clearTimeout(refreshSoon._t); refreshSoon._t = setTimeout(() => { if (!BG.n) fetchCatalog(true); else refreshSoon(); }, 800); }
 
   // ---------- Mavzu: Kun / Tun ----------
   function themeNow() { return S.theme === "day" || S.theme === "night" ? S.theme : (IN_TG && tg.colorScheme === "dark" ? "night" : "day"); }
@@ -1807,16 +1827,24 @@
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
       region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "", useBall: !!ballD(),
     };
-    S.sending = true; updateButtons();
+    // Darrov «Rahmat» ekrani; so'rov fonda (keepalive — ilova yopilsa ham yetib boradi). Xato bo'lsa savat qaytadi.
+    const back = { cart: Object.assign({}, S.cart), comment: S.form.comment, promo: Object.assign({}, S.promo), ball: S.useBall };
+    S.sending = true; S.orderNo = ""; S.lastBand = null; S.orderPending = true;
+    S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.promo = { code: "", input: "" }; S.useBall = false;
+    try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+    S.hist = []; go("done", true);
     try {
       let res;
       if (DEMO) { await new Promise((r) => setTimeout(r, 700)); res = { ok: true, order: "DEMO" }; }
-      else res = await api(payload);
-      S.orderNo = res.order; S.lastBand = res.band ? { no: res.order, min: res.pay_min, card: res.card || "", total: res.total } : null; S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.me = null; S.promo = { code: "", input: "" }; S.useBall = false; loadMe(true);
-      try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
-      S.sending = false; S.hist = []; go("done", true);
+      else res = await api(payload, true);
+      S.orderNo = res.order; S.lastBand = res.band ? { no: res.order, min: res.pay_min, card: res.card || "", total: res.total } : null;
+      S.sending = false; S.orderPending = false; S.me = null; loadMe(true);
+      if (S.view === "done") render();
     } catch (e) {
-      S.sending = false; updateButtons();
+      S.sending = false; S.orderPending = false;
+      S.cart = back.cart; save("pk_cart", S.cart); S.form.comment = back.comment; S.promo = back.promo; S.useBall = back.ball;
+      try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (er) {}
+      S.hist = ["cart"]; go("checkout", true);
       toast(e.message && e.message.length < 120 ? e.message : t("send_fail"));
     }
   }
@@ -1908,10 +1936,11 @@
     if (d.ost) { const a = S.ao; const o = a.list.find((x) => x.no === d.no); const cur = a.ed[d.no] || { status: o.status, trek: o.trek }; a.ed[d.no] = Object.assign({}, cur, { status: d.ost }); haptic(); render(); return; }
     if (d.osave) {
       const a = S.ao, e2 = a.ed[d.osave]; if (!e2) return;
-      adminCall({ op: "order_status", no: d.osave, status: e2.status, trek: (e2.trek || "").trim() }, t("saved"), () => { delete a.ed[d.osave]; loadAdm("orders"); });
+      const ono = d.osave, o2 = a.list.find((x) => x.no === ono);
+      adminCall({ op: "order_status", no: ono, status: e2.status, trek: (e2.trek || "").trim() }, t("saved"), () => render(), () => { if (o2) { o2.status = e2.status; o2.trek = (e2.trek || "").trim(); } delete a.ed[ono]; });
       return;
     }
-    if (d.asSave !== undefined) { adminCall({ op: "settings_save", values: S.as.values }, t("saved"), () => loadAdm("settings")); return; }
+    if (d.asSave !== undefined) { const vals = Object.assign({}, S.as.values); adminCall({ op: "settings_save", values: vals }, t("saved"), () => render(), () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; }); return; }
     if (d.go) { go(d.go); return; }
     if (d.seg) { S.form[d.seg] = d.v; if (d.seg === "delivery" && d.v === "olib" && bandUse()) S.form.payment = "karta"; saveForm(); haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
@@ -1997,16 +2026,31 @@
     if (d.edSave !== undefined) {
       const e2 = S.ed;
       if (e2.nomi.trim().length < 2) { const b = $("#e-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
-      adminCall({ op: "save", p: e2 }, e2.ai ? t("ai_done").split(" — ")[0] + " · " + t("saved") : t("saved"), (res) => { S.view = S.hist.pop() || "home"; render(); openSheet(res.id); });
+      const p0 = e2.id && byId(e2.id);
+      if (p0 && !e2.uploads.length && !e2.ai) {
+        // Mavjud mahsulot, yangi rasm/AI yo'q: darrov ko'rinadi
+        adminCall({ op: "save", p: e2 }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); openSheet(p0.id); }, () => {
+          Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya, price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
+            available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: e2.images.slice(), image: imgUrl(e2.images[0], 600),
+            stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "" });
+          delete p0._h;
+        });
+        return;
+      }
+      // Yangi mahsulot / rasm / AI: oyna darrov yopiladi, saqlash fonda; xato bo'lsa tahrir oynasi qaytadi
+      S.ed = null; S.view = S.hist.pop() || "home"; render(); toast(t("bg_wait"));
+      bgSave({ op: "save", p: e2 }, (res) => { toast((e2.ai ? "✨ " : "") + t("saved") + ": " + e2.nomi.trim().slice(0, 40)); haptic("medium"); fetchCatalog(true).then(() => { if (S.view !== "edit" && res.id && !S.sheetId) openSheet(res.id); }); },
+        () => { S.ed = e2; go("edit"); });
       return;
     }
     if (d.del) {
       if (!confirm(t("confirm_del"))) return;
-      adminCall({ op: "delete", id: d.del }, t("deleted"), () => { closeSheet(); if (S.view === "edit") { S.view = S.hist.pop() || "home"; render(); } });
+      const did = d.del;
+      adminCall({ op: "delete", id: did }, t("deleted"), () => { closeSheet(); if (S.view === "edit") { S.view = S.hist.pop() || "home"; } render(); }, () => { S.products = S.products.filter((x) => x.id !== did); });
       return;
     }
-    if (d.tog) { adminCall({ op: "toggle", id: d.id, field: d.tog, value: !!d.val }, t("saved"), () => openSheet(d.id, true)); return; }
-    if (d.rvHide) { adminCall({ op: "review", k: Number(d.rvHide), show: false }, t("saved"), () => S.sheetId && openSheet(S.sheetId, true)); return; }
+    if (d.tog) { const tp = byId(d.id), tf = d.tog, tv = !!d.val; adminCall({ op: "toggle", id: d.id, field: tf, value: tv }, t("saved"), () => { openSheet(d.id, true); render(); }, () => { if (tp) tp[tf === "mashhur" ? "popular" : "available"] = tv; }); return; }
+    if (d.rvHide) { const rk = Number(d.rvHide); adminCall({ op: "review", k: rk, show: false }, t("saved"), () => S.sheetId && openSheet(S.sheetId, true), () => { Object.values(S.reviews).forEach((rv) => { rv.list = rv.list.filter((x) => x.k !== rk); rv.n = rv.list.length; }); }); return; }
     if (d.ceNew !== undefined) { S.ce = { old: "", nomi: "", belgi: "", ota: d.ceNew }; go("catedit"); return; }
     if (d.ceEdit) { const c = catOf(d.ceEdit) || { name: d.ceEdit, icon: "", parent: "" }; S.ce = { old: c.name, nomi: c.name, belgi: c.icon, ota: c.parent }; go("catedit"); return; }
     if (d.ceSave !== undefined) {
@@ -2132,7 +2176,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 40;
+  const APP_V = 41;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
