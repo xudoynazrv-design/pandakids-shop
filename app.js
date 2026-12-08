@@ -94,6 +94,9 @@
     f_avail: ["Sotuvda bor", "В наличии", "In stock"], f_popular: ["Ko‘p sotilgan (bosh sahifada)", "Хит продаж (на главной)", "Best seller (on home)"],
     f_icon: ["Belgi (emoji)", "Значок (эмодзи)", "Icon (emoji)"], f_parent: ["Qaysi bo‘lim ichida", "Внутри раздела", "Inside category"], f_top: ["— Asosiy bo‘lim —", "— Основной раздел —", "— Top level —"],
     f_title: ["Sarlavha", "Заголовок", "Title"], f_text: ["Matn", "Текст", "Text"], f_link: ["Havola (Instagram, aksiya...)", "Ссылка (Instagram, акция...)", "Link (Instagram, promo...)"], f_image: ["Rasm", "Изображение", "Image"],
+    f_ai: ["✨ Nom va tavsifni AI o‘zi yozsin (rasmga qarab)", "✨ ИИ сам напишет название и описание (по фото)", "✨ AI writes the name and description (from the photo)"],
+    h_ai: ["Nomni oddiy yozing, tavsifni bo‘sh qoldiring — saqlaganda AI nomni chiroyli qiladi va to‘liq tavsif yozadi. Video havola bo‘lsa, tavsif boshida «🎬 Video obzori bor» chiqadi.", "Напишите простое название, описание оставьте пустым — ИИ всё сделает при сохранении.", "Type a simple name, leave the description empty — AI does the rest on save."],
+    ai_btn: ["✨ AI bilan hozir yozish", "✨ Написать с ИИ сейчас", "✨ Write with AI now"], ai_busy: ["✨ AI yozmoqda...", "✨ ИИ пишет...", "✨ AI is writing..."], ai_done: ["✨ Tayyor — tekshirib, saqlang", "✨ Готово — проверьте и сохраните", "✨ Done — check and save"],
     save: ["💾 Saqlash", "💾 Сохранить", "💾 Save"], saving: ["Saqlanmoqda...", "Сохранение...", "Saving..."], saved: ["✅ Saqlandi", "✅ Сохранено", "✅ Saved"], deleted: ["🗑 O‘chirildi", "🗑 Удалено", "🗑 Deleted"],
     confirm_del: ["Rostdan o‘chirilsinmi? Buni qaytarib bo‘lmaydi.", "Удалить? Это нельзя отменить.", "Delete? This cannot be undone."],
     hide: ["🙈 Yashirish", "🙈 Скрыть", "🙈 Hide"], new_product: ["Yangi mahsulot", "Новый товар", "New product"], edit_product: ["Mahsulotni tahrirlash", "Изменить товар", "Edit product"],
@@ -123,6 +126,7 @@
     share: ["📤 Ulashish", "📤 Поделиться", "📤 Share"], share_p: ["Mana bu mahsulotga qarang 👇", "Посмотри этот товар 👇", "Check this out 👇"],
     ask: ["💬 Savol berish", "💬 Задать вопрос", "💬 Ask a question"], ask_ph: ["Masalan: boshqa rangi bormi? Necha yoshgacha?", "Например: есть другой цвет? До какого возраста?", "E.g.: other colors? Up to what age?"],
     ask_ok: ["Savolingiz yuborildi ✅ Javob botga keladi", "Вопрос отправлен ✅ Ответ придёт в бот", "Question sent ✅ The answer will come to the bot"], cancel: ["Bekor qilish", "Отмена", "Cancel"],
+    left_s: ["{n} ta qoldi", "Осталось {n}", "{n} left"],
     left_n: ["Faqat {n} ta qoldi", "Осталось {n} шт.", "Only {n} left"], max_stock: ["Omborda bundan ko‘p yo‘q", "Больше нет в наличии", "No more in stock"],
     s_def: ["Tavsiya", "Рекомендуемые", "Recommended"], s_cheap: ["Arzonroq", "Дешевле", "Cheapest"], s_exp: ["Qimmatroq", "Дороже", "Most expensive"], s_new: ["Yangilari", "Новые", "Newest"],
     f_sale: ["🔥 Chegirma", "🔥 Скидки", "🔥 On sale"], f_any: ["Har qanday narx", "Любая цена", "Any price"],
@@ -436,8 +440,12 @@
     if (!p.available) b = `<span class="badge soon">${t("soon")}</span>`;
     else if (p.old_price > p.price && p.price > 0) b = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
     else if (p.isNew) b = `<span class="badge new">🆕 ${t("b_new")}</span>`;
-    const left = p.available && p.stock != null && p.stock > 0 && p.stock <= 5 ? `<span class="badge left">${t("left_n").replace("{n}", p.stock)}</span>` : "";
-    return b + left + (p.video ? `<span class="vbadge">${t("video")}</span>` : "");
+    return b; // rasm ustida faqat bitta kichik belgi; video va "N ta qoldi" — rasm ostida (tags)
+  }
+  function tags(p) {
+    const left = p.available && p.stock != null && p.stock > 0 && p.stock <= 5 ? `<span class="tg left">🔥 ${t("left_s").replace("{n}", p.stock)}</span>` : "";
+    const v = p.video ? `<span class="tg vid">${t("video")}</span>` : "";
+    return v || left ? `<div class="tags">${v}${left}</div>` : "";
   }
   const fallback = (p) => `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))"`;
   function pic(p) {
@@ -474,7 +482,7 @@
     if (ended && !setInterval._f) { setInterval._f = 1; setTimeout(() => { setInterval._f = 0; S.products.forEach((p) => { if (p.sale_end && p.sale_end <= Date.now()) p.sale_end = 0; }); fetchCatalog(true); }, 4000); }
   }, 1000);
   function card(p) {
-    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info"><div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${t("pk_sizes").replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${t("pk_sizes").replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
   }
   function catTile(c) {
     const n = S.products.filter((p) => inCat(p, c.name)).length;
@@ -1351,8 +1359,8 @@
   }
 
   // ---------- Admin: mahsulot formasi ----------
-  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "" }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant }; }
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ai: true }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim() }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
@@ -1373,13 +1381,15 @@
       <div class="f"><label>${t("f_stock")}</label><input data-e="soni" value="${esc(e.soni == null ? "" : e.soni)}" inputmode="numeric" placeholder="—"><div class="hint">${t("h_stock")}</div></div>
       <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"><div class="hint">${t("h_old")}</div></div>
       <div class="f"><label>${t("f_sale")}</label><input type="datetime-local" data-e="aksiya" value="${esc(e.aksiya || "")}"><div class="hint">${t("h_sale")}</div></div>
-      <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="4">${esc(e.tavsif)}</textarea><div class="hint">${t("h_desc")}</div></div>
+      <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="${e.tavsif && e.tavsif.length > 200 ? 9 : 4}">${esc(e.tavsif)}</textarea><div class="hint">${t("h_desc")}</div>
+        <button class="add ai-btn" data-ai-now ${S.aiBusy || S.saving ? "disabled" : ""}>${S.aiBusy ? t("ai_busy") : t("ai_btn")}</button></div>
+      <label class="sw"><input type="checkbox" data-e="ai" ${e.ai ? "checked" : ""}> ${t("f_ai")}</label><div class="hint" style="margin:-4px 0 12px">${t("h_ai")}</div>
       <div class="f"><label>${t("f_video")}</label><input data-e="video" value="${esc(e.video)}" placeholder="https://www.instagram.com/reel/..."><div class="hint">${t("h_video")}</div></div>
       <label class="sw"><input type="checkbox" data-e="bor" ${e.bor ? "checked" : ""}> ${t("f_avail")}</label>
       <label class="sw"><input type="checkbox" data-e="mashhur" ${e.mashhur ? "checked" : ""}> ${t("f_popular")}</label>
       <label class="sw"><input type="checkbox" data-e="yangi" ${e.yangi ? "checked" : ""}> ${t("f_new")}</label>
       <div class="f"><label>${t("f_ages")}</label><div class="ages">${AGES.map((a) => `<button class="age-b ${e.yosh.includes(a) ? "on" : ""}" data-age-tog="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>
-      <button class="add big-btn" data-ed-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <button class="add big-btn" data-ed-save ${S.saving || S.aiBusy ? "disabled" : ""}>${S.saving ? (e.ai ? t("ai_busy") : t("saving")) : t("save")}</button>
       ${e.id ? `<button class="add del-btn" data-del="${esc(e.id)}">${t("adm_del")}</button>` : ""}
     </div>`;
   }
@@ -1785,10 +1795,19 @@
     }
     if (d.rmImg !== undefined) { S.ed.images.splice(Number(d.rmImg), 1); render(); return; }
     if (d.rmUp !== undefined) { S.ed.uploads.splice(Number(d.rmUp), 1); render(); return; }
+    if (d.aiNow !== undefined) {
+      const e4 = S.ed;
+      if (e4.nomi.trim().length < 2) { const b = $("#e-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
+      S.aiBusy = true; render();
+      api({ action: "admin", op: "ai_text", nomi: e4.nomi, tavsif: e4.tavsif, kategoriya: e4.kategoriya, variant: e4.variant, video: e4.video, images: e4.images.slice(0, 1), uploads: e4.uploads.slice(0, 1) })
+        .then((r) => { if (S.ed === e4) { e4.nomi = r.nomi; e4.tavsif = r.tavsif; e4.ai = false; } toast(t("ai_done")); haptic("medium"); })
+        .catch((er) => toast(er.message || "Error")).finally(() => { S.aiBusy = false; if (S.view === "edit") render(); });
+      return;
+    }
     if (d.edSave !== undefined) {
       const e2 = S.ed;
       if (e2.nomi.trim().length < 2) { const b = $("#e-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
-      adminCall({ op: "save", p: e2 }, t("saved"), (res) => { S.view = S.hist.pop() || "home"; render(); openSheet(res.id); });
+      adminCall({ op: "save", p: e2 }, e2.ai ? t("ai_done").split(" — ")[0] + " · " + t("saved") : t("saved"), (res) => { S.view = S.hist.pop() || "home"; render(); openSheet(res.id); });
       return;
     }
     if (d.del) {
@@ -1914,7 +1933,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 34;
+  const APP_V = 35;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});

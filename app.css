@@ -466,3 +466,13 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .banner.has-img.ig .b-txt::after, .banner.has-img.yt .b-txt::after, .banner.has-img.tg .b-txt::after { content: "Ochish ›"; align-self: flex-start; margin-top: 6px; padding: 4px 10px; border-radius: 99px; background: #fff; color: #111; font-size: 11.5px; font-weight: 800; text-shadow: none; }
 .banner.has-img.yt .b-txt { right: 56%; }
 .banner.has-img[data-link*="PandaKids02"] .b-txt { right: 58%; }
+/* v35: AI bilan yozish */
+.ai-btn { margin-top: 8px; height: 40px; font-size: 14px; background: linear-gradient(90deg, #7b61ff, #3a7bd5); color: #fff; }
+.ai-btn[disabled] { opacity: .6; }
+/* v35: belgilar rasmni to'smasin */
+.badge { left: 6px; top: 6px; font-size: 11px; padding: 2px 7px; opacity: .95; }
+.tags { display: flex; flex-wrap: nowrap; gap: 4px; margin-bottom: 4px; overflow: hidden; white-space: nowrap; }
+.tg { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; line-height: 16px; }
+.tg.vid { background: #1B2541; color: #fff; }
+.tg.left { background: #FDECEC; color: #D93636; }
+.sheet .pic { aspect-ratio: 1 / 1; }
