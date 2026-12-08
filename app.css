@@ -478,3 +478,15 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .sheet .pic { aspect-ratio: 1 / 1; }
 .banner { scroll-snap-stop: always; }
 .tags { flex-wrap: wrap; white-space: normal; }
+/* v38: sovg'a chegarasi, savatdagi tavsiya, rasmli izoh */
+.gift { margin: 14px 16px 0; background: #fff7e0; border: 1px solid #ffd76a; border-radius: var(--r); padding: 12px 14px; font-weight: 700; font-size: 14px; color: #6b4a00; }
+.gift i { display: block; height: 8px; background: rgba(0,0,0,.08); border-radius: 8px; margin-top: 8px; overflow: hidden; }
+.gift i b { display: block; height: 100%; background: linear-gradient(90deg, #ffb800, #ff7a00); border-radius: 8px; transition: width .3s; }
+.gift.ok { background: #e8f8ec; border-color: #9fdcae; color: #14692c; }
+.gift.ok i b { background: #1a8f3c; }
+.up { margin-top: 18px; }
+.rv-img { display: block; width: 110px; height: 110px; object-fit: cover; border-radius: 10px; margin-top: 6px; }
+.rv-pv { display: flex; align-items: center; gap: 10px; } .rv-pv img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.rv-ph { text-align: center; cursor: pointer; }
+.rv-b { color: #b45f00; font-weight: 700; }
+.rv-ph { background: var(--bg) !important; border: 1.5px dashed var(--line) !important; font-weight: 700; }

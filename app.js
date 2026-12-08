@@ -101,6 +101,13 @@
     confirm_del: ["Rostdan o‘chirilsinmi? Buni qaytarib bo‘lmaydi.", "Удалить? Это нельзя отменить.", "Delete? This cannot be undone."],
     hide: ["🙈 Yashirish", "🙈 Скрыть", "🙈 Hide"], new_product: ["Yangi mahsulot", "Новый товар", "New product"], edit_product: ["Mahsulotni tahrirlash", "Изменить товар", "Edit product"],
     cat_form: ["Bo‘lim", "Раздел", "Category"], banner_form: ["Banner", "Баннер", "Banner"], adm_hint: ["O‘zgarishlar do‘konda darhol ko‘rinadi.", "Изменения сразу видны в магазине.", "Changes appear in the store right away."],
+    up_h: ["🧺 Buni ham olasizmi?", "🧺 Возьмёте ещё?", "🧺 Add this too?"], also_h: ["🤝 Birga olishadi", "🤝 Покупают вместе", "🤝 Bought together"],
+    gift_left: ["Yana {s} qo‘shsangiz — {g} 🎁", "Добавьте ещё {s} — {g} 🎁", "Add {s} more — {g} 🎁"], gift_ok: ["🎉 Tabriklaymiz! Sizga {g}", "🎉 Поздравляем! Вам {g}", "🎉 Congrats! You get {g}"],
+    rv_photo: ["📷 Rasm qo‘shish", "📷 Добавить фото", "📷 Add photo"], rv_photo_x: ["Rasmni olib tashlash", "Убрать фото", "Remove photo"],
+    rv_bonus: ["🎁 Mahsulot rasmi bilan izoh qoldirsangiz — {b}lik promokod sovg‘a!", "🎁 Оставьте отзыв с фото товара — промокод на {b} в подарок!", "🎁 Leave a review with a photo — get a {b} promo code!"],
+    rv_bonus2: ["🎁 Izoh qoldirsangiz — {b}lik promokod sovg‘a!", "🎁 Оставьте отзыв — промокод на {b} в подарок!", "🎁 Leave a review — get a {b} promo code!"],
+    rv_bonus_ok: ["🎁 Bonus promokod botga yuborildi!", "🎁 Бонусный промокод отправлен в бот!", "🎁 Bonus promo code sent to the bot!"],
+    adm_srch: ["🔍 Qidiruvlar"], srch_h: ["Mijozlar ilovada nimani qidirgani. «Topolmadi» ro‘yxatidagi narsalarni olib kelish yoki mahsulot nomiga qo‘shish kerak. Har dushanba hisobot guruhga ham keladi."],
     rv_count: ["ta izoh", "отзывов", "reviews"], demo: ["🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.", "🧪 Демо-режим: заказы никуда не отправляются.", "🧪 Demo mode: orders are not sent anywhere."],
     net_err: ["Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.", "Не удалось загрузить каталог.<br>Проверьте интернет.", "Couldn't load the catalog.<br>Check your connection."],
     new_arr: ["🆕 Yangi kelganlar", "🆕 Новинки", "🆕 New arrivals"], b_new: ["Yangi", "Новинка", "New"],
@@ -308,6 +315,17 @@
     if (!p._h) { p._h = sn([p.name, tx(p.name), p.category, tx(p.category), p.description, p.variant, p.group].join(" ")); p._w = Array.from(new Set(p._h.split(" "))); p._n = sn(p.name + " " + tx(p.name)); }
     return p;
   }
+  // Qidiruv tahlili: yozib bo'lgach (1,5 s) bir marta yuboriladi; bir so'z bir marta
+  function logSearch() {
+    clearTimeout(logSearch._t);
+    logSearch._t = setTimeout(() => {
+      const q = S.q.trim().toLowerCase();
+      if (q.length < 2 || DEMO) return;
+      const seen = logSearch._s || (logSearch._s = new Set());
+      if (seen.has(q)) return; seen.add(q);
+      api({ action: "search", q: q, n: search(q).length }).catch(() => {});
+    }, 1500);
+  }
   function search(q) {
     const raw = q.trim(), digits = raw.replace(/\s/g, "");
     if (/^\d{6,}$/.test(digits)) { const b = S.products.filter((p) => p.barcode && p.barcode.includes(digits)); if (b.length) return b; }
@@ -377,6 +395,7 @@
     S.cats = cats;
     S.banners = (data.banners || []).map((b) => ({ k: b.k, image: imgUrl(b.image, 1200), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || ""), link: String(b.link || "") }));
     S.reviews = data.reviews || {};
+    S.also = data.also || {};
     S.tr = data.tr || { ru: {}, en: {} };
     S.settings = data.settings || {};
     Object.keys(S.cart).forEach((id) => { if (!canBuy(byId(id))) delete S.cart[id]; });
@@ -404,10 +423,10 @@
       if (S.sheetId) openSheet(S.sheetId);
       else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const pid = new URLSearchParams(location.search).get("p"); const qs = new URLSearchParams(location.search);
         if (pid && byId(pid)) { openSheet(pid); if (qs.get("rev")) setTimeout(() => { const x = $("#rv-text"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 500); }
+        else if (qs.get("promo")) { S.promo.input = String(qs.get("promo")).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30); go("cart"); toast("🎁 " + S.promo.input); }
         else if (qs.get("go") === "cart") go("cart");
         else if (qs.get("go") === "orders") go("orders");
         else if (qs.get("reorder")) { S.pendingReorder = String(qs.get("reorder")); tryReorder(); }
-        else if (qs.get("promo")) { S.promo.input = String(qs.get("promo")).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30); go("cart"); toast("🎁 " + S.promo.input); }
         else if (qs.get("go") === "bday") { go("profile"); setTimeout(() => { const x = $("#bd-box"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 600); }
         else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); } }
     } catch (e) {
@@ -722,6 +741,7 @@
         ${tile('data-go="admbanners"', "🖼", t("adm_banners").replace(/^\S+\s/, ""), S.banners.length + " " + t("pcs"))}
         ${tile('data-adm="settings"', "⚙️", t("adm_settings").replace(/^\S+\s/, ""))}
         ${tile('data-go="admreport"', "📊", t("adm_report").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admsearch"', "🔍", t("adm_srch").replace(/^\S+\s/, ""))}
         ${tile('data-go="admclients"', "👥", t("adm_clients").replace(/^\S+\s/, ""))}
         ${tile('data-go="admtpl"', "⚡", t("adm_tpl").replace(/^\S+\s/, ""))}
         ${tile('data-go="admpromos"', "🎟", t("adm_promos").replace(/^\S+\s/, ""))}
@@ -834,7 +854,35 @@
     return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
       <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div><div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
       <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
-      <div class="sum"><div><span>${t("goods")} (${count()} ${t("pcs")})</span><span>${money(total())}</span></div><div><span>${t("delivery")}</span><span>${t("bts")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(total())}</span></div></div>`;
+      ${giftHtml()}
+      <div class="sum"><div><span>${t("goods")} (${count()} ${t("pcs")})</span><span>${money(total())}</span></div><div><span>${t("delivery")}</span><span>${t("bts")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(total())}</span></div></div>
+      ${upsellHtml()}`;
+  }
+  // Sovg'a chegarasi: "yana X so'm qo'shsangiz — sovg'a"
+  function giftHtml() {
+    const g = S.settings.plus && S.settings.plus.gift;
+    if (!g || !g.sum) return "";
+    const sum = total(), left = g.sum - sum, pct = Math.min(100, Math.round(sum / g.sum * 100));
+    return `<div class="gift ${left <= 0 ? "ok" : ""}"><div>${left > 0 ? esc(t("gift_left").replace("{s}", money(left)).replace("{g}", tx(g.text))) : esc(t("gift_ok").replace("{g}", tx(g.text)))}</div><i><b style="width:${pct}%"></b></i></div>`;
+  }
+  // Savatdagi tavsiya: avval birga olinganlar, keyin boshqa bo'limdan arzon va mashhurlar
+  function upsellList() {
+    const inCart = new Set(Object.keys(S.cart));
+    const ok = (p) => p && p.available && p.price > 0 && !inCart.has(p.id);
+    const score = {};
+    Object.keys(S.cart).forEach((id) => (S.also[id] || []).forEach((x, i) => { score[x] = (score[x] || 0) + 10 - i; }));
+    let list = Object.keys(score).sort((a, b) => score[b] - score[a]).map(byId).filter(ok);
+    const cats = new Set(Object.keys(S.cart).map(byId).filter(Boolean).map((p) => p.category));
+    const sum = total();
+    const extra = S.products.filter((p) => ok(p) && !list.includes(p) && !cats.has(p.category) && (!sum || p.price <= Math.max(sum * 0.5, 100000)))
+      .sort((a, b) => (b.popular - a.popular) || (b.isNew - a.isNew) || (a.price - b.price));
+    return uniq(list.concat(extra)).slice(0, 8);
+  }
+  function upsellHtml() {
+    if (!(S.settings.plus || {}).upsell) return "";
+    const list = upsellList();
+    if (!list.length) return "";
+    return `<div class="sec up"><div class="sec-h"><h2 style="font-size:18px">${t("up_h")}</h2></div><div class="row">${list.map(card).join("")}</div></div>`;
   }
   function viewCheckout() {
     const f = S.form;
@@ -1107,6 +1155,12 @@
     return head + `<div class="sec" style="padding-top:4px"><div class="report">${S.X.report.text.replace(/\n/g, "<br>")}</div>
       <button class="add" style="margin-top:12px" data-rep-send ${S.saving ? "disabled" : ""}>${S.saving ? t("sending") : t("rep_send")}</button>
       <div class="hint">${t("rep_auto2")}</div></div>`;
+  }
+  function viewAdmSearch() {
+    const head = header(t("adm_srch"), `<button class="link" data-xreload="search">${t("refresh")}</button>`) +
+      `<div class="seg3" style="margin:0 16px 10px">${[7, 30, 90].map((k) => `<button class="${(S.sd || 7) === k ? "on" : ""}" data-sd="${k}">${k} kun</button>`).join("")}</div>`;
+    const w = xState("search", head); if (w) return w;
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("srch_h")}</div><div class="report">${esc(S.X.search.text).replace(/\n/g, "<br>")}</div></div>`;
   }
   function viewAdmClients() {
     const head = header(t("adm_clients"), `<button class="link" data-xreload="clients">${t("refresh")}</button>`);
@@ -1455,7 +1509,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -1527,6 +1581,7 @@
     const XL = { admpromos: ["promos", "promo_list"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"], admclients: ["clients", "clients"], admtpl: ["tpl", "tpl_get"], admusers: ["admins", "admins_get"], admbackup: ["bk", "backup_info"] };
     if (XL[v]) loadX(XL[v][0], XL[v][1]);
     if (v === "admreport") loadX("report", "report", false, { period: S.rp });
+    if (v === "admsearch") loadX("search", "search_report", false, { days: S.sd || 7 });
     if (v === "admprods") loadX("waits", "waits", true);
     const XL2 = { admnp: ["np", "nophoto"], admbday: ["bday", "bday_get"], admearn: ["earn", "earn"], admcontest: ["contest", "contest_get"], admbc: ["bc", "bc_info"] };
     if (XL2[v]) loadX(XL2[v][0], XL2[v][1]);
@@ -1544,19 +1599,30 @@
     const rv = S.reviews[p.id] || { n: 0, list: [] };
     const r = S.rv;
     return `<div class="rv-box"><div class="sec-h"><h2 style="font-size:18px">${t("reviews")}</h2>${rv.n ? `<span>${rv.avg.toFixed(1)} ★ · ${rv.n}</span>` : ""}</div>
-      ${rv.n ? rv.list.map((x) => `<div class="rv"><div class="rv-top"><b>${esc(x.n)}</b>${stars(x.r)}<span class="muted">${esc(x.d)}</span></div>${x.t ? `<div>${esc(x.t)}</div>` : ""}
+      ${rv.n ? rv.list.map((x) => `<div class="rv"><div class="rv-top"><b>${esc(x.n)}</b>${stars(x.r)}<span class="muted">${esc(x.d)}</span></div>${x.t ? `<div>${esc(x.t)}</div>` : ""}${x.img ? `<img class="rv-img" src="${esc(x.img)}" alt="" loading="lazy" data-rv-zoom="${esc(x.img)}">` : ""}
         ${isAdmin() ? `<button class="link" data-rv-hide="${x.k}">${t("hide")}</button>` : ""}</div>`).join("") : `<div class="muted">${t("no_reviews")}</div>`}
-      <div class="rv-form"><div class="lbl">${t("your_review")}</div>
+      <div class="rv-form"><div class="lbl">${t("your_review")}</div>${rvBonusLine()}
         <div class="pick">${[1, 2, 3, 4, 5].map((i) => `<button data-star="${i}" class="${r.stars >= i ? "on" : ""}">★</button>`).join("")}</div>
         <textarea id="rv-text" rows="3" maxlength="500" placeholder="${esc(t("review_ph"))}">${esc(r.text)}</textarea>
+        ${r.img ? `<div class="rv-pv"><img src="${r.img}" alt=""><button class="link" data-rv-img-x>${t("rv_photo_x")}</button></div>` : `<label class="c-btn rv-ph">${t("rv_photo")}<input type="file" id="rv-file" accept="image/*" hidden></label>`}
         <button class="add" data-rv-send ${r.busy ? "disabled" : ""}>${r.busy ? t("sending") : t("send")}</button></div></div>`;
+  }
+  function alsoHtml(p) {
+    const list = uniq((S.also[p.id] || []).map(byId).filter((x) => x && x.available && x.price > 0 && x.id !== p.id && (!p.group || x.group !== p.group))).slice(0, 8);
+    if (!list.length) return "";
+    return `<div class="sim"><div class="sec-h"><h2 style="font-size:18px">${t("also_h")}</h2></div><div class="row">${list.map(card).join("")}</div></div>`;
+  }
+  function rvBonusLine() {
+    const b = S.settings.plus && S.settings.plus.rev;
+    return b && b.bonus ? `<div class="hint rv-b">${esc(t(b.photo ? "rv_bonus" : "rv_bonus2").replace("{b}", money(b.bonus)))}</div>` : "";
   }
   function similarHtml(p) {
     const c = catOf(p.category);
     const top = c && c.parent ? c.parent : p.category;
     let list = S.products.filter((x) => x.id !== p.id && x.available && inCat(x, top));
     if (list.length < 4) list = list.concat(S.products.filter((x) => x.id !== p.id && x.available && !list.includes(x) && (x.popular || x.isNew)));
-    list = uniq(list.filter((x) => !p.group || x.group !== p.group)).slice(0, 8);
+    const al = new Set(S.also[p.id] || []);
+    list = uniq(list.filter((x) => (!p.group || x.group !== p.group) && !al.has(x.id))).slice(0, 8);
     if (!list.length) return "";
     return `<div class="sim"><div class="sec-h"><h2 style="font-size:18px">${t("similar")}</h2></div><div class="row">${list.map(card).join("")}</div></div>`;
   }
@@ -1590,6 +1656,7 @@
         <button class="c-btn" data-tog="bor" data-id="${esc(p.id)}" data-val="${p.available ? "" : "1"}">${p.available ? t("adm_sold") : t("adm_back")}</button>
         <button class="c-btn" data-tog="mashhur" data-id="${esc(p.id)}" data-val="${p.popular ? "" : "1"}">${p.popular ? t("adm_unpop") : t("adm_pop")}</button>
         <button class="c-btn red" data-del="${esc(p.id)}">${t("adm_del")}</button></div></div>` : ""}
+      ${alsoHtml(p)}
       ${similarHtml(p)}
       ${reviewsHtml(p)}
     </div></div>`;
@@ -1604,13 +1671,13 @@
     if (!S.rv.stars) return toast(t("pick_stars"));
     S.rv.busy = true; openSheet(p.id, true);
     try {
-      await api({ action: "review", id: p.id, rating: S.rv.stars, text: S.rv.text.trim() });
+      const res = await api({ action: "review", id: p.id, rating: S.rv.stars, text: S.rv.text.trim(), image: S.rv.img || "" });
       const u = tg.initDataUnsafe && tg.initDataUnsafe.user || {};
       const rv = S.reviews[p.id] || { avg: 0, n: 0, list: [] };
-      rv.list.unshift({ n: u.first_name || "Siz", r: S.rv.stars, t: S.rv.text.trim(), d: "" });
+      rv.list.unshift({ n: u.first_name || "Siz", r: S.rv.stars, t: S.rv.text.trim(), d: "", img: res.img || "" });
       rv.n = rv.list.length; rv.avg = rv.list.reduce((s, x) => s + x.r, 0) / rv.n; S.reviews[p.id] = rv;
       S.rv = { stars: 0, text: "", busy: false };
-      toast(t("review_ok")); haptic("medium");
+      toast(res.bonus ? t("rv_bonus_ok") : t("review_ok")); haptic("medium");
       openSheet(p.id, true);
       setTimeout(() => fetchCatalog(true), 1500);
     } catch (e) { S.rv.busy = false; openSheet(p.id, true); toast(e.message || t("send_fail")); }
@@ -1689,6 +1756,8 @@
     if (d.promoApply !== undefined) { applyPromo(); return; }
     if (d.promoRm !== undefined) { S.promo = { code: "", input: "" }; render(); return; }
     if (d.repeat) { repeatOrder(d.repeat); return; }
+    if (d.sd) { S.sd = Number(d.sd); loadX("search", "search_report", false, { days: S.sd }); return; }
+    if (d.xreload === "search") { loadX("search", "search_report", false, { days: S.sd || 7 }); return; }
     if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info", np: "nophoto" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
     if (d.rp) { S.rp = d.rp; loadX("report", "report", false, { period: S.rp }); return; }
     if (d.fsale !== undefined) { S.fsale = !S.fsale; haptic(); render(); return; }
@@ -1790,6 +1859,8 @@
         .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.kidBusy = false; if (S.view === "profile") render(); });
       return;
     }
+    if (d.rvImgX !== undefined) { S.rv.text = ($("#rv-text") || {}).value || S.rv.text; S.rv.img = ""; openSheet(S.sheetId, true); return; }
+    if (d.rvZoom) { e.stopPropagation(); try { tg.openLink(d.rvZoom); } catch (er) { window.open(d.rvZoom, "_blank"); } return; }
     if (d.rvSend !== undefined) { S.rv.text = ($("#rv-text") || {}).value || ""; sendReview(); return; }
     // --- admin ---
     if (d.edNew !== undefined) { S.ed = newEd(d.edNew); go("edit"); return; }
@@ -1858,7 +1929,7 @@
   });
   document.addEventListener("input", (e) => {
     const x = e.target;
-    if (x.id === "q") { S.q = x.value; S.brand = ""; render._focus = true; render(); return; }
+    if (x.id === "q") { S.q = x.value; S.brand = ""; render._focus = true; render(); logSearch(); return; }
     if (x.id === "aq") { S.aq = x.value; const pos = x.selectionStart; render(); const n = $("#aq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
     if (x.id === "promo-in") { S.promo.input = x.value.toUpperCase(); return; }
@@ -1927,6 +1998,7 @@
       for (const f of fs) { try { S.ed.uploads.push(await resizeImage(f, 1100)); } catch (er) {} }
       render(); return;
     }
+    if (x.id === "rv-file" && x.files[0] && S.rv) { try { S.rv.text = ($("#rv-text") || {}).value || S.rv.text; S.rv.img = await resizeImage(x.files[0], 1000); } catch (er) {} openSheet(S.sheetId, true); return; }
     if (x.id === "bfile" && S.be && x.files[0]) { try { S.be.upload = await resizeImage(x.files[0], 1400); } catch (er) {} render(); }
   });
 
@@ -1940,7 +2012,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 37;
+  const APP_V = 38;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
