@@ -490,3 +490,10 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .rv-ph { text-align: center; cursor: pointer; }
 .rv-b { color: #b45f00; font-weight: 700; }
 .rv-ph { background: var(--bg) !important; border: 1.5px dashed var(--line) !important; font-weight: 700; }
+/* v39: kun mahsuloti, rasm qidiruv, ballar */
+.deal .sec-h span { color: #d33; font-weight: 800; font-size: 13px; }
+.deal-in { background: linear-gradient(135deg, #fff1c2, #ffd3d3); border-radius: 20px; padding: 10px; }
+.deal-in .card { width: 100%; max-width: none; display: grid; grid-template-columns: 42% 1fr; align-items: center; }
+.search .cam { position: relative; font-size: 20px; padding: 0 2px 0 6px; cursor: pointer; }
+.ball-t { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.ball-t input { width: 20px; height: 20px; }

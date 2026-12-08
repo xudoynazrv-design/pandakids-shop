@@ -108,6 +108,12 @@
     rv_bonus2: ["🎁 Izoh qoldirsangiz — {b}lik promokod sovg‘a!", "🎁 Оставьте отзыв — промокод на {b} в подарок!", "🎁 Leave a review — get a {b} promo code!"],
     rv_bonus_ok: ["🎁 Bonus promokod botga yuborildi!", "🎁 Бонусный промокод отправлен в бот!", "🎁 Bonus promo code sent to the bot!"],
     adm_srch: ["🔍 Qidiruvlar"], srch_h: ["Mijozlar ilovada nimani qidirgani. «Topolmadi» ro‘yxatidagi narsalarni olib kelish yoki mahsulot nomiga qo‘shish kerak. Har dushanba hisobot guruhga ham keladi."],
+    deal_h: ["⚡ Kun mahsuloti", "⚡ Товар дня", "⚡ Deal of the day"], deal_sub: ["Faqat bugun shu narxda!", "Только сегодня по этой цене!", "Today only at this price!"],
+    ball_use: ["🪙 Ballarni ishlatish", "🪙 Использовать баллы", "🪙 Use points"], ball_have: ["Sizda {b} ball bor (1 ball = 1 so‘m)", "У вас {b} баллов (1 балл = 1 сум)", "You have {b} points (1 point = 1 sum)"],
+    ball_line: ["🪙 Ball", "🪙 Баллы", "🪙 Points"], ball_my: ["🪙 Ballarim", "🪙 Мои баллы", "🪙 My points"],
+    ball_h: ["Har to‘langan xariddan {p}% ball qaytadi. Keyingi xaridda «Rasmiylashtirish»da ishlatasiz.", "С каждой оплаченной покупки возвращается {p}% баллами. Используйте их при оформлении.", "Get {p}% back in points on every paid order. Use them at checkout."],
+    img_busy: ["📷 Rasm tahlil qilinmoqda...", "📷 Анализ фото...", "📷 Analyzing photo..."], img_res: ["📷 Rasm bo‘yicha: {w}", "📷 По фото: {w}", "📷 By photo: {w}"],
+    img_none: ["O‘xshash mahsulot topilmadi. Nomini yozib qidirib ko‘ring.", "Похожих товаров нет. Попробуйте поиск по названию.", "No similar products. Try searching by name."], img_x: ["✕ Yopish", "✕ Закрыть", "✕ Close"],
     rv_count: ["ta izoh", "отзывов", "reviews"], demo: ["🧪 Namuna rejim: buyurtmalar hech qayerga yuborilmaydi.", "🧪 Демо-режим: заказы никуда не отправляются.", "🧪 Demo mode: orders are not sent anywhere."],
     net_err: ["Katalogni yuklab bo‘lmadi.<br>Internetni tekshirib, qayta oching.", "Не удалось загрузить каталог.<br>Проверьте интернет.", "Couldn't load the catalog.<br>Check your connection."],
     new_arr: ["🆕 Yangi kelganlar", "🆕 Новинки", "🆕 New arrivals"], b_new: ["Yangi", "Новинка", "New"],
@@ -386,7 +392,7 @@
         isNew: !!p.isNew, ages: Array.isArray(p.ages) ? p.ages.map(String) : [],
         stock: p.stock == null || p.stock === "" ? null : Number(p.stock) || 0,
         sale_end: Number(p.sale_end) > Date.now() && Number(p.old_price) > Number(p.price) ? Number(p.sale_end) : 0,
-        group: String(p.group || ""), variant: String(p.variant || ""), barcode: String(p.barcode || ""),
+        group: String(p.group || ""), variant: String(p.variant || ""), barcode: String(p.barcode || ""), deal: !!p.deal,
       };
     }).filter((p) => p.id && p.name);
     const cats = [];
@@ -395,6 +401,7 @@
     S.cats = cats;
     S.banners = (data.banners || []).map((b) => ({ k: b.k, image: imgUrl(b.image, 1200), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || ""), link: String(b.link || "") }));
     S.reviews = data.reviews || {};
+    if (S.favs.length && Date.now() - (load("pk_favsync", 0) || 0) > 864e5) favSync();
     S.also = data.also || {};
     S.tr = data.tr || { ru: {}, en: {} };
     S.settings = data.settings || {};
@@ -566,10 +573,23 @@
       <div class="hero-top"><img src="logo.png" alt="Panda Kids"><div class="hero-t"><div class="hero-hi">${hi}</div><div class="hero-name">${esc(CFG.SHOP_NAME || "Panda Kids")} ${t("shop")}</div></div>
         <div class="hero-btns"><button class="hb" data-lang-next>🌐 ${LANGS[LI()][2]}</button><button class="hb" data-theme-next>${th === "night" ? "🌙" : "☀️"}</button></div></div>
       <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off"></label>
+      <input id="q" type="search" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off">${S.settings.imgs && IN_TG ? `<span class="cam">📷<input type="file" id="img-q" accept="image/*" hidden></span>` : ""}</label>
     </div>`;
   }
+  function dealHtml() {
+    const p = S.products.find((x) => x.deal && x.sale_end > Date.now());
+    if (!p) return "";
+    return `<div class="sec deal"><div class="sec-h"><h2>${t("deal_h")}</h2><span>${t("deal_sub")}</span></div><div class="deal-in">${card(p)}</div></div>`;
+  }
+  function imgResHtml() {
+    const r = S.isr;
+    if (r.busy) return `<div class="sec"><div class="empty"><div class="big">🔎</div>${t("img_busy")}</div></div>`;
+    const list = (r.ids || []).map(byId).filter(Boolean);
+    return `<div class="sec"><div class="sec-h"><h2 style="font-size:17px">${esc(t("img_res").replace("{w}", r.what || ""))}</h2><button class="link" data-img-x>${t("img_x")}</button></div>
+      ${r.err ? `<div class="empty"><div class="big">⚠️</div>${esc(r.err)}</div>` : list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">🔍</div>${t("img_none")}</div>`}</div>`;
+  }
   function viewHome() {
+    if (S.isr) return heroHtml() + imgResHtml();
     const q = S.q.trim().toLowerCase();
     if (q) {
       const found = search(q), list = filt(found);
@@ -580,7 +600,7 @@
     const pop = uniq(S.products.filter((p) => p.available && p.popular));
     const fresh = uniq(S.products.filter((p) => p.isNew));
     const ages = AGES.filter((a) => S.products.some((p) => p.ages.includes(a)));
-    return heroHtml() + bannerHtml() +
+    return heroHtml() + bannerHtml() + dealHtml() +
       (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
       `<div class="cats">${tops().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
       (recentList().length ? `<div class="sec"><div class="sec-h"><h2>${t("recent")}</h2></div><div class="row">${recentList().map(card).join("")}</div></div>` : "") +
@@ -651,10 +671,15 @@
     const list = S.favs.map(byId).filter(Boolean);
     return header(t("favs")) + `<div class="sec" style="padding-top:8px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">♡</div>${t("fav_empty")}</div>`}</div>`;
   }
+  function favSync() {
+    if (!IN_TG || DEMO) return;
+    clearTimeout(favSync._t);
+    favSync._t = setTimeout(() => { api({ action: "fav", ids: S.favs.slice(0, 60) }).then(() => save("pk_favsync", Date.now())).catch(() => {}); }, 2000);
+  }
   function toggleFav(id) {
     const on = isFav(id);
     S.favs = on ? S.favs.filter((x) => x !== id) : [id].concat(S.favs).slice(0, 200);
-    save("pk_favs", S.favs); haptic(on ? "light" : "medium"); toast(on ? t("fav_rm") : t("fav_add"));
+    save("pk_favs", S.favs); favSync(); haptic(on ? "light" : "medium"); toast(on ? t("fav_rm") : t("fav_add"));
     render(); if (S.sheetId) openSheet(S.sheetId, true);
   }
   // ---------- Admin: buyurtmalar va sozlamalar ----------
@@ -898,9 +923,11 @@
           : `<div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}${bandOn() && !bandOk() ? `<div class="hint">${esc(t("pk_only").replace("{c}", bandCats().map(tx).join(", ")))}</div>` : ""}</div>`}
         <div class="f"><label>${t("comment")}</label><textarea data-f="comment" placeholder="${t("comment_ph")}">${esc(f.comment)}</textarea></div>
         ${promoHtml()}
+        ${ballHtml()}
       </div>
       <div class="sum">${disc().d ? `<div><span>${t("goods")}</span><span>${money(total())}</span></div><div class="disc"><span>${esc(disc().label)}</span><span>−${money(disc().d)}</span></div>` : ""}
-        <div class="tot" style="${disc().d ? "" : "border:0;margin:0;padding:0"}"><span>${disc().d ? t("to_pay") : t("total")}</span><span>${money(total() - disc().d)}</span></div>
+        ${ballD() ? `${disc().d ? "" : `<div><span>${t("goods")}</span><span>${money(total())}</span></div>`}<div class="disc"><span>${t("ball_line")}</span><span>−${money(ballD())}</span></div>` : ""}
+        <div class="tot" style="${disc().d || ballD() ? "" : "border:0;margin:0;padding:0"}"><span>${disc().d || ballD() ? t("to_pay") : t("total")}</span><span>${money(payable())}</span></div>
         ${f.delivery === "yetkazish" ? btsLine() : ""}<div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
   }
   // BTS, promokod va do'st taklifi
@@ -917,6 +944,16 @@
     return `<div class="bts-l"><span>${t("bts_est")}${b.days ? ` · ${esc(b.days)}` : ""}</span><span>~${money(b.price)}</span>${nt ? `<small>${esc(nt)}</small>` : ""}</div>`;
   }
   function refOffer() { const o = S.me && S.me.ref && S.me.ref.offer; return o && total() >= (o.min || 0) ? o.amount : 0; }
+  function ballD() {
+    const b = (S.me && S.me.ball) || 0, mx = ((S.settings.ball || {}).max) || 30;
+    return S.useBall && b > 0 ? Math.max(0, Math.min(b, Math.floor((total() - disc().d) * mx / 100))) : 0;
+  }
+  const payable = () => total() - disc().d - ballD();
+  function ballHtml() {
+    const b = (S.me && S.me.ball) || 0;
+    if (b <= 0) return "";
+    return `<div class="f"><label class="ball-t"><input type="checkbox" data-ball ${S.useBall ? "checked" : ""}> <b>${t("ball_use")}</b></label><div class="hint">${esc(t("ball_have").replace("{b}", money(b).replace(/\s\S+$/, "")))}</div></div>`;
+  }
   function disc() {
     const pr = S.promo.ok && S.promo.sub === total() ? S.promo.d : 0, rf = refOffer();
     return pr >= rf ? { d: pr, label: pr ? t("promo") + " " + S.promo.code : "" } : { d: rf, label: t("ref_disc") };
@@ -1075,6 +1112,7 @@
         <div class="muted" style="font-size:12px;margin-top:6px">${t("autofill")}</div>
       </div>
       <div class="sec"><div class="menu">
+        ${(S.me && S.me.ball) || ((S.settings.ball || {}).pct) ? `<div class="mi"><span>${t("ball_my")}<br><small class="muted">${esc(t("ball_h").replace("{p}", (S.settings.ball || {}).pct || 0))}</small></span><span class="mv"><b>${money((S.me && S.me.ball) || 0).replace(/\s\S+$/, "")}</b></span></div>` : ""}
         <button class="mi" data-go="favs"><span>${t("favs")}</span><span class="mv">${S.favs.length ? S.favs.length + " " + t("pcs") + " " : ""}›</span></button>
         <button class="mi" data-go="orders"><span>🧾 ${t("my_orders")}</span><span class="mv">${S.me ? (S.me.orders || []).length + " " + t("pcs") + " " : ""}›</span></button>
         <div class="mi"><span>${t("pay_methods")}</span><span class="mv">${t("pay_val")}</span></div>
@@ -1543,7 +1581,7 @@
     const n = count();
     if (["home", "cats", "cat", "age", "favs"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
     if (S.view === "cart") return n ? { text: t("to_checkout"), go: () => go("checkout") } : null;
-    if (S.view === "checkout") return { text: S.sending ? t("sending") : `${S.form.delivery === "olib" && S.form.payment === "karta" && bandUse() ? t("pk_band_btn") : t("order_btn")} · ${money(total() - disc().d)}`, go: submit, busy: S.sending };
+    if (S.view === "checkout") return { text: S.sending ? t("sending") : `${S.form.delivery === "olib" && S.form.payment === "karta" && bandUse() ? t("pk_band_btn") : t("order_btn")} · ${money(payable())}`, go: submit, busy: S.sending };
     return null;
   }
   function updateButtons() {
@@ -1565,6 +1603,7 @@
   function onMain() { const s = mainSpec(); if (s && !s.busy) s.go(); }
   function goBack() {
     if (S.sheetId) return closeSheet();
+    if (S.view === "home" && S.isr) { S.isr = null; return render(); }
     if (S.view === "home" && S.q) { S.q = ""; return render(); }
     const prev = S.hist.pop();
     S.view = prev || "home"; render(); window.scrollTo(0, 0);
@@ -1699,14 +1738,14 @@
       action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })),
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
-      region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "",
+      region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "", useBall: !!ballD(),
     };
     S.sending = true; updateButtons();
     try {
       let res;
       if (DEMO) { await new Promise((r) => setTimeout(r, 700)); res = { ok: true, order: "DEMO" }; }
       else res = await api(payload);
-      S.orderNo = res.order; S.lastBand = res.band ? { no: res.order, min: res.pay_min, card: res.card || "", total: res.total } : null; S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.me = null; S.promo = { code: "", input: "" }; loadMe(true);
+      S.orderNo = res.order; S.lastBand = res.band ? { no: res.order, min: res.pay_min, card: res.card || "", total: res.total } : null; S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.me = null; S.promo = { code: "", input: "" }; S.useBall = false; loadMe(true);
       try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
       S.sending = false; S.hist = []; go("done", true);
     } catch (e) {
@@ -1726,6 +1765,7 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-tg], a[data-ext]");
     if (a) { if (IN_TG) { e.preventDefault(); openLink(a.href); } return; }
+    if (e.target.closest(".cam") && e.target.id !== "img-q") { e.preventDefault(); const f = $("#img-q"); if (f) f.click(); return; }
     const el = e.target.closest("button, [data-open], label.sw");
     if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
     const d = el.dataset;
@@ -1859,6 +1899,7 @@
         .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.kidBusy = false; if (S.view === "profile") render(); });
       return;
     }
+    if (d.imgX !== undefined) { S.isr = null; render(); return; }
     if (d.rvImgX !== undefined) { S.rv.text = ($("#rv-text") || {}).value || S.rv.text; S.rv.img = ""; openSheet(S.sheetId, true); return; }
     if (d.rvZoom) { e.stopPropagation(); try { tg.openLink(d.rvZoom); } catch (er) { window.open(d.rvZoom, "_blank"); } return; }
     if (d.rvSend !== undefined) { S.rv.text = ($("#rv-text") || {}).value || ""; sendReview(); return; }
@@ -1929,7 +1970,7 @@
   });
   document.addEventListener("input", (e) => {
     const x = e.target;
-    if (x.id === "q") { S.q = x.value; S.brand = ""; render._focus = true; render(); logSearch(); return; }
+    if (x.id === "q") { S.q = x.value; S.brand = ""; S.isr = null; render._focus = true; render(); logSearch(); return; }
     if (x.id === "aq") { S.aq = x.value; const pos = x.selectionStart; render(); const n = $("#aq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
     if (x.id === "promo-in") { S.promo.input = x.value.toUpperCase(); return; }
@@ -1998,6 +2039,13 @@
       for (const f of fs) { try { S.ed.uploads.push(await resizeImage(f, 1100)); } catch (er) {} }
       render(); return;
     }
+    if (x.dataset && x.dataset.ball !== undefined) { S.useBall = x.checked; render(); return; }
+    if (x.id === "img-q" && x.files[0]) {
+      S.isr = { busy: true }; S.q = ""; render();
+      try { const img = await resizeImage(x.files[0], 900); const r = await api({ action: "imgsearch", image: img }); S.isr = { ids: r.ids || [], what: r.what || "" }; haptic("medium"); }
+      catch (er) { S.isr = { err: er.message || t("send_fail") }; }
+      render(); return;
+    }
     if (x.id === "rv-file" && x.files[0] && S.rv) { try { S.rv.text = ($("#rv-text") || {}).value || S.rv.text; S.rv.img = await resizeImage(x.files[0], 1000); } catch (er) {} openSheet(S.sheetId, true); return; }
     if (x.id === "bfile" && S.be && x.files[0]) { try { S.be.upload = await resizeImage(x.files[0], 1400); } catch (er) {} render(); }
   });
@@ -2012,7 +2060,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 38;
+  const APP_V = 39;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
