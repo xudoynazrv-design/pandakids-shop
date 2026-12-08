@@ -465,3 +465,4 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .banner.has-img.ig .b-txt span, .banner.has-img.yt .b-txt span, .banner.has-img.tg .b-txt span { font-size: 12px; line-height: 1.3; }
 .banner.has-img.ig .b-txt::after, .banner.has-img.yt .b-txt::after, .banner.has-img.tg .b-txt::after { content: "Ochish ›"; align-self: flex-start; margin-top: 6px; padding: 4px 10px; border-radius: 99px; background: #fff; color: #111; font-size: 11.5px; font-weight: 800; text-shadow: none; }
 .banner.has-img.yt .b-txt { right: 56%; }
+.banner.has-img[data-link*="PandaKids02"] .b-txt { right: 58%; }
