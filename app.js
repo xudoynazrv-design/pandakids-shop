@@ -1466,7 +1466,14 @@
     $("#nav").innerHTML = showNav ? navHtml() : "";
     $("#nav").classList.toggle("hidden", !showNav);
     document.body.classList.toggle("has-nav", showNav);
-    document.querySelectorAll(".row, .cats, .banners").forEach((el, i) => { if (keep[i]) el.scrollLeft = keep[i]; });
+    document.querySelectorAll(".row, .cats, .banners").forEach((el, i) => {
+      if (!keep[i]) return;
+      if (el.classList.contains("banners") && el.children[0]) { // aylanish o'rtasida qayta chizilsa — butun bannerga to'g'rilash
+        const w = el.children[0].offsetWidth + 12, n = Math.round(keep[i] / w);
+        el.scrollLeft = n * w;
+        el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === n));
+      } else el.scrollLeft = keep[i];
+    });
     if (S.view === render._last) window.scrollTo(0, y);
     render._last = S.view;
     if (v === "home") {
@@ -1933,7 +1940,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 35;
+  const APP_V = 36;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});

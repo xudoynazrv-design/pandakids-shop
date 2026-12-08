@@ -476,3 +476,5 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .tg.vid { background: #1B2541; color: #fff; }
 .tg.left { background: #FDECEC; color: #D93636; }
 .sheet .pic { aspect-ratio: 1 / 1; }
+.banner { scroll-snap-stop: always; }
+.tags { flex-wrap: wrap; white-space: normal; }
