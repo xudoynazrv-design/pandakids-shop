@@ -117,7 +117,12 @@
     ask_t: ["🎁 Sizni yaxshiroq bilaylik", "🎁 Давайте познакомимся", "🎁 Let's get to know you"],
     ask_h: ["Tug‘ilgan kuningizda sovg‘a chegirma, farzandingiz yoshiga mos mahsulotlar haqida xabar beramiz.", "Подарим скидку на день рождения и подскажем товары по возрасту ребёнка.", "We'll gift you a birthday discount and suggest products for your child's age."],
     ask_bd: ["🎂 Tug‘ilgan kuningiz", "🎂 Ваш день рождения", "🎂 Your birthday"], ask_kid: ["👶 Farzandingiz tug‘ilgan oy va yil", "👶 Месяц и год рождения ребёнка", "👶 Child's birth month and year"],
-    ask_later: ["Keyinroq", "Позже", "Later"], ask_ok: ["Rahmat! Saqlandi 🎁", "Спасибо! Сохранено 🎁", "Thanks! Saved 🎁"],
+    ask_later: ["Keyinroq", "Позже", "Later"],
+    sub_v: ["📢 Kanalimizga obuna bo‘ling — yangi mahsulot va chegirmalarni birinchi bo‘lib ko‘rasiz|🎁 Aksiya va sovg‘alar avval kanalda e’lon qilinadi — obuna bo‘lib qo‘ying|👥 Guruhimizda ota-onalar maslahatlashadi — qo‘shiling, savolingizga tez javob olasiz|🔥 Eng arzon narxlar va yangi kelgan mahsulotlar — kanalimizda",
+      "📢 Подпишитесь на наш канал — новинки и скидки первыми|🎁 Акции и подарки сначала объявляются в канале|👥 В нашей группе родители советуются — присоединяйтесь|🔥 Лучшие цены и новинки — в нашем канале",
+      "📢 Follow our channel — see new items and discounts first|🎁 Sales and gifts are announced in the channel first|👥 Parents share tips in our group — join us|🔥 Best prices and new arrivals — in our channel"],
+    sub_h: ["Obuna bo‘lib qo‘ysangiz, hech narsani o‘tkazib yubormaysiz 🐼", "Подпишитесь, чтобы ничего не пропустить 🐼", "Subscribe so you never miss anything 🐼"],
+    sub_ch: ["📢 Kanalga obuna bo‘lish", "📢 Подписаться на канал", "📢 Join channel"], sub_gr: ["👥 Guruhga qo‘shilish", "👥 Вступить в группу", "👥 Join group"], ask_ok: ["Rahmat! Saqlandi 🎁", "Спасибо! Сохранено 🎁", "Thanks! Saved 🎁"],
     adm_people: ["📈 Foydalanuvchilar"], pp_h: ["Botga kirgan hamma odam: qachon qo‘shilgan, oxirgi marta qachon ilovani ochgan, necha marta kirgan, telefoni, tug‘ilgan kuni, farzand yoshi va xaridlari."],
     pp_all: ["Hammasi"], pp_today: ["Bugun kirgan"], pp_new: ["Yangi (7 kun)"], pp_buy: ["Xaridor"], pp_nobuy: ["Xarid qilmagan"],
     bg_fail: ["⚠️ Saqlanmadi", "⚠️ Не сохранено", "⚠️ Not saved"], bg_wait: ["⏳ Saqlanmoqda — ilovani 5 soniya yopmang", "⏳ Сохраняется — не закрывайте 5 секунд", "⏳ Saving — keep the app open 5 seconds"],
@@ -257,7 +262,7 @@
   const S = {
     products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
-    sending: false, orderNo: "", sheetId: null, me: null, meLoading: false, meError: "",
+    sending: false, orderNo: "", sheetId: null, me: load("pk_me", null), meFresh: false, meLoading: false, meError: "",
     lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false, waits: [], promo: { code: "", input: "" }, X: {}, pe: null, sort: "", fsale: false, fprice: "", recent: load("pk_recent", []), ask: null, rp: "day",
   };
   if (!LANGS.some((l) => l[0] === S.lang)) S.lang = "uz"; // yangi kirgan odamga doim o'zbekcha
@@ -691,12 +696,16 @@
   }
   // ---------- Admin: buyurtmalar va sozlamalar ----------
   async function loadAdm(kind, quiet) {
-    const k = kind === "orders" ? "ao" : "as";
-    if (!quiet) { S[k] = { loading: true }; render(); }
+    const k = kind === "orders" ? "ao" : "as", ck = "pk_c_" + k;
+    const mk = (res) => kind === "orders" ? { list: res.orders, statuses: res.statuses, ed: {} } : { list: res.settings, values: {} };
+    if (!quiet) { const c = load(ck, null); S[k] = c ? mk(c) : { loading: true }; render(); }
     try {
       const res = await api({ action: "admin", op: kind === "orders" ? "orders" : "settings_get" });
-      S[k] = kind === "orders" ? { list: res.orders, statuses: res.statuses, ed: {} } : { list: res.settings, values: {} };
-    } catch (e) { S[k] = { err: e.message || "Error" }; }
+      save(ck, res);
+      const old = S[k] || {}, n = mk(res);
+      if (old.ed) n.ed = old.ed; if (old.values) n.values = old.values; // tahrir qilinayotgani yo'qolmasin
+      S[k] = n;
+    } catch (e) { if (!S[k] || S[k].loading) S[k] = { err: e.message || "Error" }; }
     render();
   }
   function viewAdmOrders() {
@@ -719,7 +728,7 @@
         <div class="lbl" style="margin-top:10px">${t("status")}</div>
         <div class="st-pick">${a.statuses.map((x) => `<button class="${e.status === x ? "on" : ""}" data-ost="${esc(x)}" data-no="${esc(o.no)}">${esc(x)}</button>`).join("")}</div>
         <div class="f" style="margin-top:8px"><input data-otrek="${esc(o.no)}" value="${esc(e.trek)}" placeholder="${esc(t("trek"))}"></div>
-        ${changed ? `<button class="add" style="margin-top:8px" data-osave="${esc(o.no)}" ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>` : ""}
+        ${changed ? `<button class="add" style="margin-top:8px" data-osave="${esc(o.no)}" ${S.saving ? "disabled" : ""}>${t("save")}</button>` : ""}
       </div>`;
     }).join("");
   }
@@ -734,7 +743,7 @@
       const v = x.key in a.values ? a.values[x.key] : x.value;
       return `<div class="f"><label>${esc(x.label)}</label>${long(x.key) ? `<textarea data-as="${esc(x.key)}" rows="4">${esc(v)}</textarea>` : `<input data-as="${esc(x.key)}" value="${esc(v)}">`}</div>`;
     }).join("")}
-      <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
       <div class="muted" style="font-size:12px">${t("adm_hint")}</div></div>`;
   }
 
@@ -1028,6 +1037,38 @@
       document.body.appendChild(el);
     }, 1500);
   }
+  // Kanal/guruhga obuna eslatmasi: majburiy emas, vaqti-vaqti bilan (sozlamadagi kun ± tasodifiy), ketma-ket emas
+  function subLinks() {
+    const so = S.settings.socials || [];
+    return [so.find((x) => /^https:\/\/t\.me\//.test(x.url) && x.icon === "📢"), so.find((x) => /^https:\/\/t\.me\//.test(x.url) && x.icon === "👥")];
+  }
+  function maybeSub() {
+    const days = (S.settings.plus || {}).subRem || 0;
+    if (!days || !IN_TG || S.askShown || S.subShown || document.getElementById("ask")) return;
+    const [ch, gr] = subLinks(); if (!ch && !gr) return;
+    const st = load("pk_sub", null), now = Date.now();
+    if (!st) { save("pk_sub", { next: now + 864e5, n: 0, c: [] }); return; } // birinchi kuni bezovta qilinmaydi
+    const left = [ch && !st.c.includes("ch") ? "ch" : "", gr && !st.c.includes("gr") ? "gr" : ""].filter(Boolean);
+    if (!left.length || st.n >= 8 || now < st.next) return;
+    S.subShown = true;
+    setTimeout(() => {
+      if (S.view === "checkout" || S.view === "done" || S.sheetId || document.getElementById("ask")) { S.subShown = false; return; }
+      const V = t("sub_v").split("|"); let i = Math.floor(Math.random() * V.length); if (i === st.last) i = (i + 1) % V.length;
+      save("pk_sub", Object.assign(st, { n: st.n + 1, next: now + days * 864e5 * (0.8 + Math.random() * 0.7), last: i }));
+      const el = document.createElement("div"); el.id = "ask"; el.className = "sheet";
+      el.innerHTML = `<div class="sheet-in ask-in"><h3>${esc(V[i])}</h3><p class="muted">${t("sub_h")}</p>
+        ${left.includes("ch") ? `<button class="add big-btn" data-sub-go="ch">${t("sub_ch")}</button>` : ""}
+        ${left.includes("gr") ? `<button class="add big-btn" style="margin-top:8px" data-sub-go="gr">${t("sub_gr")}</button>` : ""}
+        <button class="link ask-later" data-sub-later>${t("ask_later")}</button></div>`;
+      document.body.appendChild(el);
+    }, 4000);
+  }
+  function subGo(kind) {
+    const [ch, gr] = subLinks(), l = kind === "ch" ? ch : gr;
+    const st = load("pk_sub", { next: 0, n: 0, c: [] }); if (!st.c.includes(kind)) st.c.push(kind); save("pk_sub", st);
+    const el = document.getElementById("ask"); if (el) el.remove();
+    if (l) openLink(l.url);
+  }
   function closeAsk(skip) {
     const el = document.getElementById("ask"); if (el) el.remove();
     if (skip) { const sk = load("pk_ask", { t: 0, n: 0 }); save("pk_ask", { t: Date.now(), n: (sk.n || 0) + 1 }); }
@@ -1035,28 +1076,30 @@
   async function saveAsk() {
     const dd = ($("#ask-d") || {}).value, mm = ($("#ask-m") || {}).value, kid = ($("#ask-kid") || {}).value;
     if (!(dd && mm) && !kid) return toast(t("ask_bd") + " / " + t("ask_kid"));
-    const btn = $("[data-ask-save]"); if (btn) { btn.disabled = true; btn.textContent = t("saving"); }
+    if (S.me) { if (dd && mm) S.me.bday = dd + "." + mm; if (kid) S.me.kid = kid; }
+    closeAsk(!(S.me && S.me.bday && S.me.kid)); toast(t("ask_ok")); haptic("medium");
+    if (S.view === "profile") render();
     try {
-      if (dd && mm) { const r = await api({ action: "bday", day: dd, month: mm }); S.bd = r.bday; if (S.me) S.me.bday = r.bday; }
-      if (kid) { const r = await api({ action: "kid", month: kid }); S.kid = r.month || ""; if (S.me) S.me.kid = S.kid; }
-      closeAsk(!(S.me && S.me.bday && S.me.kid)); toast(t("ask_ok")); haptic("medium");
-      if (S.view === "profile") render();
-    } catch (er) { if (btn) { btn.disabled = false; btn.textContent = t("save"); } toast(er.message || t("send_fail")); }
+      if (dd && mm) { const r = await api({ action: "bday", day: dd, month: mm }, true); S.bd = r.bday; if (S.me) S.me.bday = r.bday; }
+      if (kid) { const r = await api({ action: "kid", month: kid }, true); S.kid = r.month || ""; if (S.me) S.me.kid = S.kid; }
+      if (S.me) save("pk_me", S.me);
+    } catch (er) { toast(er.message || t("send_fail")); }
   }
   async function loadMe(force) {
-    if (DEMO || !IN_TG || S.meLoading || (S.me && !force)) return;
+    if (DEMO || !IN_TG || S.meLoading || (S.me && S.meFresh && !force)) return;
     S.meLoading = true; S.meError = "";
     try {
       const res = await api({ action: "me" });
       const wasAdmin = isAdmin();
-      S.me = res;
+      S.me = res; S.meFresh = true; save("pk_me", res);
       if (Array.isArray(res.waits)) S.waits = res.waits;
       if (res.phone && !S.form.phone) { S.form.phone = res.phone; saveForm(); }
       if (res.admin !== wasAdmin) { render(); S.meLoading = false; return; }
-    } catch (e) { S.meError = e.message || "Error"; }
+    } catch (e) { if (!S.me) S.meError = e.message || "Error"; }
     S.meLoading = false;
     if (["orders", "profile", "ref", "checkout"].includes(S.view)) render();
     maybeAsk();
+    maybeSub();
     tryReorder();
   }
   const ICON = {
@@ -1194,8 +1237,14 @@
   }
   // ---------- Admin: promokod, hisobot, BTS, referal ----------
   async function loadX(key, op, quiet, extra) {
-    if (!quiet) { S.X[key] = { loading: true }; render(); }
-    try { S.X[key] = await api(Object.assign({ action: "admin", op: op }, extra || {})); } catch (e) { S.X[key] = { err: e.message || "Error" }; }
+    const ck = "pk_x_" + key + (extra ? JSON.stringify(extra) : "");
+    if (!quiet) { const c = load(ck, null); S.X[key] = c || { loading: true }; if (c && key === "bts" && c.list) c.ed = c.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, c.list.find((x) => x.r === r) || {})); render(); }
+    try {
+      const r = await api(Object.assign({ action: "admin", op: op }, extra || {}));
+      if (JSON.stringify(r).length < 400000) save(ck, r);
+      if (S.X[key] && S.X[key]._dirty) return; // admin tahrirlayapti — ustidan yozilmaydi
+      S.X[key] = r;
+    } catch (e) { if (!S.X[key] || S.X[key].loading) S.X[key] = { err: e.message || "Error" }; }
     if (key === "bts" && S.X.bts.list) S.X.bts.ed = S.X.bts.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, S.X.bts.list.find((x) => x.r === r) || {}));
     render();
   }
@@ -1226,7 +1275,7 @@
       ${inp("muddat", t("p_muddat"), "date")}${inp("izoh", t("p_izoh"))}
       <label class="sw"><input type="checkbox" data-pe="yangi" ${e.yangi ? "checked" : ""}><span>${t("p_yangi")}</span></label>
       <label class="sw"><input type="checkbox" data-pe="faol" ${e.faol ? "checked" : ""}><span>${t("p_faol")}</span></label>
-      <button class="add big-btn" data-pe-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <button class="add big-btn" data-pe-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
       <div class="hint">${t("h_promo")}</div></div>`;
   }
   function viewAdmReport() {
@@ -1234,7 +1283,7 @@
       `<div class="seg3" style="margin:0 16px 10px">${["day", "week", "month"].map((k) => `<button class="${S.rp === k ? "on" : ""}" data-rp="${k}">${t("rep_" + k)}</button>`).join("")}</div>`;
     const w = xState("report", head); if (w) return w;
     return head + `<div class="sec" style="padding-top:4px"><div class="report">${S.X.report.text.replace(/\n/g, "<br>")}</div>
-      <button class="add" style="margin-top:12px" data-rep-send ${S.saving ? "disabled" : ""}>${S.saving ? t("sending") : t("rep_send")}</button>
+      <button class="add" style="margin-top:12px" data-rep-send ${S.saving ? "disabled" : ""}>${t("rep_send")}</button>
       <div class="hint">${t("rep_auto2")}</div></div>`;
   }
   function viewAdmPeople() {
@@ -1295,7 +1344,7 @@
     const b = S.X.bk;
     return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("bk_hint")}</div>
       <div class="stats" style="grid-template-columns:1fr"><div><b>${esc(b.last || t("bk_none"))}</b><span>${t("bk_last")}</span></div></div>
-      <button class="add big-btn" data-bk-now ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("bk_now")}</button>
+      <button class="add big-btn" data-bk-now ${S.saving ? "disabled" : ""}>${t("bk_now")}</button>
       ${b.folder ? `<a class="c-btn" style="display:flex;justify-content:center;margin-top:10px" href="${esc(b.folder)}" data-ext>${t("bk_folder")}</a>` : ""}</div>`;
   }
   function viewAdmTpl() {
@@ -1305,7 +1354,7 @@
       ${S.X.tpl.list.map((x, i) => `<div class="tpl"><div class="tpl-h"><input data-tpl="${i}" data-k="nomi" value="${esc(x.nomi)}" placeholder="${esc(t("tpl_name"))}" maxlength="30">
         <button class="c-btn red" data-tpl-del="${i}">🗑</button></div><textarea data-tpl="${i}" data-k="matn" rows="3" placeholder="${esc(t("tpl_text"))}">${esc(x.matn)}</textarea></div>`).join("")}
       ${S.X.tpl.list.length < 12 ? `<button class="c-btn" data-tpl-add style="margin-bottom:10px">${t("tpl_add")}</button>` : ""}
-      <button class="add big-btn" data-tpl-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button></div>`;
+      <button class="add big-btn" data-tpl-save ${S.saving ? "disabled" : ""}>${t("save")}</button></div>`;
   }
   function viewAdmBts() {
     const head = header(t("adm_bts"));
@@ -1313,7 +1362,7 @@
     return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("bts_hint")}</div>
       ${S.X.bts.ed.map((b, i) => `<div class="bts-row"><b>${esc(b.r)}</b><input data-bts="${i}" data-k="price" value="${esc(b.price || "")}" inputmode="numeric" placeholder="${t("bts_price")}">
         <input data-bts="${i}" data-k="days" value="${esc(b.days || "")}" placeholder="${t("bts_days_l")}"></div>`).join("")}
-      <button class="add big-btn" data-bts-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button></div>`;
+      <button class="add big-btn" data-bts-save ${S.saving ? "disabled" : ""}>${t("save")}</button></div>`;
   }
   function viewAdmRef() {
     const head = header(t("adm_ref"));
@@ -1342,7 +1391,7 @@
       <div class="f"><label>Eng ko‘p chegirma (so‘m, 0 = cheklovsiz)</label>${ival("bday.cfg.max", c.max, 'inputmode="numeric"')}</div>
       <div class="lbl">Tabrik shablonlari (10 ta). Belgilar: {ism} {foiz} {kod} {kun}</div>
       ${b.tpls.map((x, i) => `<div class="tpl"><textarea data-xf="bday.tpls.${i}" rows="4">${esc(x)}</textarea></div>`).join("")}
-      <button class="add big-btn" data-x-save="bday" ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <button class="add big-btn" data-x-save="bday" ${S.saving ? "disabled" : ""}>${t("save")}</button>
       <div class="lbl" style="margin-top:14px">Yaqin 14 kundagi tug‘ilgan kunlar</div>
       ${b.upcoming.length ? b.upcoming.map((x) => `<div class="ap-row"><div class="ap-pic">🎂</div><div class="ap-mid"><b>${esc(x.name || "—")} ${esc(x.u)}</b><small>${esc(x.date)} · ${x.d === 0 ? "bugun" : x.d === 1 ? "ertaga" : x.d + " kundan keyin"}</small></div></div>`).join("") : `<div class="muted">—</div>`}</div>`;
   }
@@ -1378,7 +1427,7 @@
       <div class="f"><label>Tugash</label>${ival("contest.cfg.to", g.to, 'type="date"')}</div>
       <div class="f"><label>Do‘st qachon hisoblanadi</label><select data-xf="contest.cfg.rule">${Object.keys(R).map((k) => `<option value="${k}" ${g.rule === k ? "selected" : ""}>${R[k]}</option>`).join("")}</select></div>
       <div class="f"><label>Sovg‘alar</label>${pr(0)}${pr(1)}${pr(2)}</div>
-      <button class="add big-btn" data-x-save="contest" ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <button class="add big-btn" data-x-save="contest" ${S.saving ? "disabled" : ""}>${t("save")}</button>
       <div class="stats" style="margin-top:12px"><div><b>${c.people}</b><span>ishtirokchi</span></div><div><b>${c.total}</b><span>kelgan do‘stlar</span></div><div><b>${g.on ? "✅" : "⏸"}</b><span>holat</span></div></div>
       <div class="lbl">Reyting (${esc(R[g.rule])})</div>
       ${c.list.length ? c.list.map((x, i) => `<div class="ap-row"><div class="ap-pic">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</div><div class="ap-mid"><b>${esc(x.name)} ${esc(x.u)}</b>
@@ -1401,7 +1450,7 @@
       ${f.btn ? `<div class="f">${ival("bcf.btnText", f.btnText, `placeholder="${f.btn === "shop" ? "🛍 Do‘konni ochish" : "Tugma matni"}"`)}</div>` : ""}
       ${f.btn === "url" ? `<div class="f">${ival("bcf.url", f.url, 'placeholder="https://..." inputmode="url"')}</div>` : ""}
       <div class="c-btns"><button class="c-btn" data-bc-test ${S.saving ? "disabled" : ""}>👀 O‘zimga sinab ko‘rish</button></div>
-      <button class="add big-btn" data-bc-send ${S.saving || run ? "disabled" : ""}>${S.saving ? t("sending") : "📣 " + b.counts[f.aud] + " kishiga yuborish"}</button>
+      <button class="add big-btn" data-bc-send ${S.saving || run ? "disabled" : ""}>${"📣 " + b.counts[f.aud] + " kishiga yuborish"}</button>
       ${(b.hist || []).length ? `<div class="lbl" style="margin-top:14px">Oxirgi xabarlar</div>${b.hist.map((x) => `<div class="ap-row"><div class="ap-pic">📣</div><div class="ap-mid"><b>${esc(x.text)}</b><small>${esc(String(x.at || "").slice(0, 10))} · ${A[x.aud] || ""} · ✅ ${x.sent}/${x.total}${x.blocked ? " · 🚫 " + x.blocked : ""}${x.cancelled ? " · to‘xtatilgan" : ""}</small></div></div>`).join("")}` : ""}</div>`;
   }
   // ---------- v28: kassa importi, rasmsiz mahsulotlar ----------
@@ -1485,6 +1534,12 @@
         <div class="ap-btns">${S.npBusy === x.id ? `<span class="c-btn">⏳</span>` : `<label class="c-btn" style="cursor:pointer">📷<input type="file" accept="image/*" capture="environment" data-np="${esc(x.id)}" hidden></label>`}</div></div>`).join("") : `<div class="empty"><div class="big">🎉</div>Hamma mahsulotda rasm bor</div>`}</div>`;
   }
   async function xAct(key, body, okMsg) {
+    if (!["earn_reset", "bc_send", "bc_cancel"].includes(body.op)) {
+      toast(okMsg || t("saved")); haptic("medium");
+      if (key && S.X[key]) delete S.X[key]._dirty;
+      bgSave(body, (r) => { if (r && r.ok && key && !(S.X[key] && S.X[key]._dirty)) { S.X[key] = r; render(); } });
+      return;
+    }
     if (S.saving) return;
     S.saving = true; render();
     try { const r = await api(Object.assign({ action: "admin" }, body)); if (r && r.ok && key) S.X[key] = r; toast(okMsg || t("saved")); haptic("medium"); }
@@ -1492,7 +1547,8 @@
     S.saving = false; render();
   }
   function setPath(path, v) {
-    const k = path.split("."); let o = k[0] === "bcf" ? S : S.X; const ks = k[0] === "bcf" ? k : k;
+    const k = path.split("."); let o = k[0] === "bcf" ? S : S.X;
+    if (k[0] !== "bcf" && S.X[k[0]]) S.X[k[0]]._dirty = true; const ks = k[0] === "bcf" ? k : k;
     for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; o = o[ks[i]]; }
     o[ks[ks.length - 1]] = v;
   }
@@ -1548,7 +1604,7 @@
       <label class="sw"><input type="checkbox" data-e="mashhur" ${e.mashhur ? "checked" : ""}> ${t("f_popular")}</label>
       <label class="sw"><input type="checkbox" data-e="yangi" ${e.yangi ? "checked" : ""}> ${t("f_new")}</label>
       <div class="f"><label>${t("f_ages")}</label><div class="ages">${AGES.map((a) => `<button class="age-b ${e.yosh.includes(a) ? "on" : ""}" data-age-tog="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>
-      <button class="add big-btn" data-ed-save ${S.saving || S.aiBusy ? "disabled" : ""}>${S.saving ? (e.ai ? t("ai_busy") : t("saving")) : t("save")}</button>
+      <button class="add big-btn" data-ed-save ${S.saving || S.aiBusy ? "disabled" : ""}>${t("save")}</button>
       ${e.id ? `<button class="add del-btn" data-del="${esc(e.id)}">${t("adm_del")}</button>` : ""}
     </div>`;
   }
@@ -1558,7 +1614,7 @@
       <div class="f" id="c-nomi"><label>${t("f_name")}</label><input data-c="nomi" value="${esc(c.nomi)}"></div>
       <div class="f"><label>${t("f_icon")}</label><input data-c="belgi" value="${esc(c.belgi)}" placeholder="🧸" maxlength="8"></div>
       <div class="f"><label>${t("f_parent")}</label><select data-c="ota">${catOptions(c.ota, true, true)}</select></div>
-      <button class="add big-btn" data-ce-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <button class="add big-btn" data-ce-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
       ${c.old ? `<button class="add del-btn" data-ce-del="${esc(c.old)}">${t("adm_del")}</button>` : ""}
     </div>`;
   }
@@ -1571,7 +1627,7 @@
       <div class="f"><label>${t("f_text")}</label><input data-b="matn" value="${esc(b.matn)}"></div>
       <div class="f"><label>${t("f_link")}</label><input data-b="havola" value="${esc(b.havola)}" placeholder="https://instagram.com/pandakids.n1"></div>
       <div class="f"><label>${t("f_cat")}</label><select data-b="kategoriya"><option value="">—</option>${catOptions(b.kategoriya)}</select></div>
-      <button class="add big-btn" data-be-save ${S.saving ? "disabled" : ""}>${S.saving ? t("saving") : t("save")}</button>
+      <button class="add big-btn" data-be-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
     </div>`;
   }
   function resizeImage(file, max) {
@@ -1594,12 +1650,12 @@
     });
   }
   // local berilsa: o'zgarish ekranda darrov, server fonda saqlaydi (xato bo'lsa — xabar va katalog qaytadan)
-  async function adminCall(body, okMsg, after, local) {
+  async function adminCall(body, okMsg, after, local, done) {
     if (local) {
       try { local(); } catch (e) { console.warn(e); }
       toast(okMsg || t("saved")); haptic("medium");
       if (after) after({});
-      bgSave(body);
+      bgSave(body, done);
       return;
     }
     if (S.saving) return;
@@ -1795,18 +1851,21 @@
     const p = byId(S.sheetId); if (!p) return;
     if (!IN_TG) return toast(t("review_tg"));
     if (!S.rv.stars) return toast(t("pick_stars"));
-    S.rv.busy = true; openSheet(p.id, true);
+    const sent = { stars: S.rv.stars, text: S.rv.text.trim(), img: S.rv.img || "" };
+    const u = tg.initDataUnsafe && tg.initDataUnsafe.user || {};
+    const rv = S.reviews[p.id] || { avg: 0, n: 0, list: [] }, mine = { n: u.first_name || "Siz", r: sent.stars, t: sent.text, d: "", img: sent.img };
+    rv.list.unshift(mine); rv.n = rv.list.length; rv.avg = rv.list.reduce((s, x) => s + x.r, 0) / rv.n; S.reviews[p.id] = rv;
+    S.rv = { stars: 0, text: "", busy: false };
+    toast(t("review_ok")); haptic("medium"); openSheet(p.id, true);
     try {
-      const res = await api({ action: "review", id: p.id, rating: S.rv.stars, text: S.rv.text.trim(), image: S.rv.img || "" });
-      const u = tg.initDataUnsafe && tg.initDataUnsafe.user || {};
-      const rv = S.reviews[p.id] || { avg: 0, n: 0, list: [] };
-      rv.list.unshift({ n: u.first_name || "Siz", r: S.rv.stars, t: S.rv.text.trim(), d: "", img: res.img || "" });
-      rv.n = rv.list.length; rv.avg = rv.list.reduce((s, x) => s + x.r, 0) / rv.n; S.reviews[p.id] = rv;
-      S.rv = { stars: 0, text: "", busy: false };
-      toast(res.bonus ? t("rv_bonus_ok") : t("review_ok")); haptic("medium");
-      openSheet(p.id, true);
+      const res = await api({ action: "review", id: p.id, rating: sent.stars, text: sent.text, image: sent.img }, sent.img.length < 60000);
+      if (res.img) mine.img = res.img;
+      if (res.bonus) toast(t("rv_bonus_ok"));
       setTimeout(() => fetchCatalog(true), 1500);
-    } catch (e) { S.rv.busy = false; openSheet(p.id, true); toast(e.message || t("send_fail")); }
+    } catch (e) {
+      rv.list = rv.list.filter((x) => x !== mine); rv.n = rv.list.length; rv.avg = rv.n ? rv.list.reduce((s, x) => s + x.r, 0) / rv.n : 0;
+      S.rv = { stars: sent.stars, text: sent.text, img: sent.img, busy: false }; if (S.sheetId === p.id) openSheet(p.id, true); toast(e.message || t("send_fail"));
+    }
   }
 
   // ---------- Buyurtma ----------
@@ -1838,7 +1897,9 @@
       if (DEMO) { await new Promise((r) => setTimeout(r, 700)); res = { ok: true, order: "DEMO" }; }
       else res = await api(payload, true);
       S.orderNo = res.order; S.lastBand = res.band ? { no: res.order, min: res.pay_min, card: res.card || "", total: res.total } : null;
-      S.sending = false; S.orderPending = false; S.me = null; loadMe(true);
+      S.sending = false; S.orderPending = false;
+      if (S.me) { S.me.orders = [{ no: String(res.order), status: "Yangi", date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", ""), delivery: payload.delivery === "olib" ? "Olib ketish" : "BTS", items: Object.keys(back.cart).map((id) => { const q = byId(id); return (q ? q.name : id) + " × " + back.cart[id]; }).join("\n"), total: res.total || 0 }].concat(S.me.orders || []); }
+      S.meFresh = false; setTimeout(() => loadMe(true), 1500);
       if (S.view === "done") render();
     } catch (e) {
       S.sending = false; S.orderPending = false;
@@ -1875,7 +1936,7 @@
     if (d.lang) { setLang(d.lang); return; }
     if (d.themeNext !== undefined) { setTheme(themeNow() === "night" ? "day" : "night"); toast(t(themeNow() === "night" ? "th_night" : "th_day")); return; }
     if (d.theme) { setTheme(d.theme); return; }
-    if (d.reload !== undefined) { S.me = null; S.meError = ""; render(); loadMe(true); return; }
+    if (d.reload !== undefined) { S.meError = ""; S.meFresh = false; toast("🔄"); loadMe(true); return; }
     if (d.invite !== undefined) { go("ref"); return; }
     if (d.refShare !== undefined) { const l = S.me && S.me.ref && S.me.ref.link; if (l) openLink("https://t.me/share/url?url=" + encodeURIComponent(l) + "&text=" + encodeURIComponent(t("ref_text"))); return; }
     if (d.refCopy !== undefined) { const l = S.me && S.me.ref && S.me.ref.link; if (l) { (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast(t("copied")), () => prompt("", l)); } return; }
@@ -1911,21 +1972,20 @@
       const a = S.ask; if (!a) return;
       a.text = ($("#ask-text") || {}).value || a.text;
       if (a.text.trim().length < 2) { toast(t("ask_ph")); return; }
-      a.busy = true; openSheet(a.id, true);
-      api({ action: "ask", id: a.id, text: a.text.trim() }).then(() => { S.ask = null; toast(t("ask_ok")); haptic("medium"); openSheet(a.id, true); })
-        .catch((er) => { a.busy = false; openSheet(a.id, true); toast(er.message || t("send_fail")); });
+      S.ask = null; toast(t("ask_ok")); haptic("medium"); openSheet(a.id, true);
+      api({ action: "ask", id: a.id, text: a.text.trim() }, true).catch((er) => { a.busy = false; S.ask = a; if (S.sheetId === a.id) openSheet(a.id, true); toast(er.message || t("send_fail")); });
       return;
     }
     if (d.tplAdd !== undefined) { S.X.tpl.list.push({ nomi: "", matn: "" }); render(); return; }
     if (d.tplDel !== undefined) { S.X.tpl.list.splice(Number(d.tplDel), 1); render(); return; }
-    if (d.tplSave !== undefined) { adminCall({ op: "tpl_save", list: S.X.tpl.list }, t("saved"), () => loadX("tpl", "tpl_get")); return; }
+    if (d.tplSave !== undefined) { adminCall({ op: "tpl_save", list: S.X.tpl.list }, t("saved"), null, () => { delete S.X.tpl._dirty; }, () => loadX("tpl", "tpl_get", true)); return; }
     if (d.peNew !== undefined) { S.pe = { k: 0, kod: "", turi: "foiz", qiymat: "", min: "", max: "", limit: "", muddat: "", izoh: "", yangi: false, faol: true }; go("promoedit"); return; }
     if (d.peEdit) { const p = S.X.promos.list.find((x) => String(x.k) === d.peEdit); if (p) { S.pe = Object.assign({}, p, { min: p.min || "", max: p.max || "", limit: p.limit || "" }); go("promoedit"); } return; }
     if (d.peTuri) { S.pe.turi = d.peTuri; haptic(); render(); return; }
-    if (d.peSave !== undefined) { adminCall({ op: "promo_save", p: S.pe }, t("saved"), () => { S.hist.pop(); S.view = "admpromos"; loadX("promos", "promo_list"); }); return; }
-    if (d.peDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "promo_delete", k: Number(d.peDel) }, t("deleted"), () => loadX("promos", "promo_list")); return; }
-    if (d.repSend !== undefined) { adminCall({ op: "report_send", period: S.rp }, "✅"); return; }
-    if (d.btsSave !== undefined) { adminCall({ op: "bts_save", list: S.X.bts.ed }, t("saved"), () => fetchCatalog(true)); return; }
+    if (d.peSave !== undefined) { adminCall({ op: "promo_save", p: S.pe }, t("saved"), () => { S.hist.pop(); S.view = "admpromos"; render(); }, () => {}, () => loadX("promos", "promo_list", true)); return; }
+    if (d.peDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "promo_delete", k: Number(d.peDel) }, t("deleted"), () => { if (S.view === "promoedit") { S.hist.pop(); S.view = "admpromos"; } render(); }, () => {}, () => loadX("promos", "promo_list", true)); return; }
+    if (d.repSend !== undefined) { adminCall({ op: "report_send", period: S.rp }, "✅", null, () => {}); return; }
+    if (d.btsSave !== undefined) { adminCall({ op: "bts_save", list: S.X.bts.ed }, t("saved"), null, () => { delete S.X.bts._dirty; }); return; }
     if (d.cat !== undefined) { haptic(); openCat(d.cat); return; }
     if (d.sub !== undefined) { S.sub = d.sub; S.age = ""; haptic(); render(); return; }
     if (d.ageGo) { S.age = d.ageGo; go("age"); return; }
@@ -1945,8 +2005,8 @@
     if (d.seg) { S.form[d.seg] = d.v; if (d.seg === "delivery" && d.v === "olib" && bandUse()) S.form.payment = "karta"; saveForm(); haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
-    if (d.admAdd !== undefined) { const u = (($("#adm-u") || {}).value || "").trim(); if (!u) return; adminCall({ op: "admin_add", u: u }, t("saved"), () => loadX("admins", "admins_get")); return; }
-    if (d.admDel) { if (!confirm("@" + d.admDel + " — " + t("adm_del_q"))) return; adminCall({ op: "admin_del", u: d.admDel }, t("deleted"), () => loadX("admins", "admins_get")); return; }
+    if (d.admAdd !== undefined) { const u = (($("#adm-u") || {}).value || "").trim(); if (!u) return; adminCall({ op: "admin_add", u: u }, t("saved"), () => render(), () => { const i = $("#adm-u"); if (i) i.value = ""; const A = S.X.admins; if (A && Array.isArray(A.list)) A.list.push({ u: u.replace(/^@/, "") }); }, () => loadX("admins", "admins_get", true)); return; }
+    if (d.admDel) { if (!confirm("@" + d.admDel + " — " + t("adm_del_q"))) return; adminCall({ op: "admin_del", u: d.admDel }, t("deleted"), () => render(), () => { const A = S.X.admins; if (A && Array.isArray(A.list)) A.list = A.list.filter((x) => String(x.u || x).replace(/^@/, "") !== String(d.admDel).replace(/^@/, "")); }, () => loadX("admins", "admins_get", true)); return; }
     if (d.zfCheck !== undefined || d.zfApply !== undefined) {
       const rows = zfRows();
       if (S.zf.cols.name == null || S.zf.cols.name === "" || S.zf.cols.price == null || S.zf.cols.price === "") return toast("Nomi va Narx ustunlarini tanlang");
@@ -1983,22 +2043,24 @@
     if (d.bdSave !== undefined) {
       const dd = ($("#bd-d") || {}).value, mm = ($("#bd-m") || {}).value;
       if (!dd || !mm) return toast(t("bd_day") + " / " + t("bd_mon"));
-      S.bdBusy = true; render();
-      api({ action: "bday", day: dd, month: mm }).then((r) => { S.bd = r.bday; if (S.me) S.me.bday = r.bday; toast(t("bd_saved")); haptic("medium"); })
-        .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.bdBusy = false; render(); });
+      const prevBd = S.me && S.me.bday; S.bd = dd + "." + mm; if (S.me) S.me.bday = S.bd; toast(t("bd_saved")); haptic("medium"); render();
+      api({ action: "bday", day: dd, month: mm }, true).then((r) => { S.bd = r.bday; if (S.me) { S.me.bday = r.bday; save("pk_me", S.me); } if (S.view === "profile") render(); })
+        .catch((er) => { if (S.me) S.me.bday = prevBd; render(); toast(er.message || t("send_fail")); });
       return;
     }
-    if (d.bkNow !== undefined) { adminCall({ op: "backup_now" }, t("bk_done"), () => loadX("bk", "backup_info")); return; }
+    if (d.bkNow !== undefined) { adminCall({ op: "backup_now" }, t("bk_done"), null, () => {}, () => loadX("bk", "backup_info", true)); return; }
     if (d.copy) { const v = d.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(t("copied")), () => prompt("", v)); return; }
     if (d.kidSave !== undefined) {
       const v = ($("#kid-m") || {}).value || "";
-      S.kidBusy = true; render();
-      api({ action: "kid", month: v }).then((r) => { S.kid = r.month || ""; if (S.me) S.me.kid = S.kid; toast(t("kid_saved")); })
-        .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.kidBusy = false; if (S.view === "profile") render(); });
+      const prevKid = S.me && S.me.kid; S.kid = v; if (S.me) S.me.kid = v; toast(t("kid_saved")); haptic("medium"); if (S.view === "profile") render();
+      api({ action: "kid", month: v }, true).then((r) => { S.kid = r.month || ""; if (S.me) { S.me.kid = S.kid; save("pk_me", S.me); } })
+        .catch((er) => { if (S.me) S.me.kid = prevKid; if (S.view === "profile") render(); toast(er.message || t("send_fail")); });
       return;
     }
     if (d.askSave !== undefined) { saveAsk(); return; }
     if (d.askLater !== undefined) { closeAsk(true); return; }
+    if (d.subGo) { subGo(d.subGo); return; }
+    if (d.subLater !== undefined) { const el = document.getElementById("ask"); if (el) el.remove(); return; }
     if (d.imgX !== undefined) { S.isr = null; render(); return; }
     if (d.rvImgX !== undefined) { S.rv.text = ($("#rv-text") || {}).value || S.rv.text; S.rv.img = ""; openSheet(S.sheetId, true); return; }
     if (d.rvZoom) { e.stopPropagation(); try { tg.openLink(d.rvZoom); } catch (er) { window.open(d.rvZoom, "_blank"); } return; }
@@ -2059,11 +2121,11 @@
       adminCall({ op: "cat_save", c: S.ce }, t("saved"), () => { S.hist.pop(); openCat(name); });
       return;
     }
-    if (d.ceDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "cat_delete", name: d.ceDel }, t("deleted"), () => { S.hist = []; go("cats"); }); return; }
+    if (d.ceDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "cat_delete", name: d.ceDel }, t("deleted"), () => { S.hist = []; go("cats"); }, () => {}); return; }
     if (d.beNew !== undefined) { S.be = { k: 0, rasm: "", upload: "", sarlavha: "", matn: "", havola: "", kategoriya: "" }; go("banner"); return; }
     if (d.beEdit) { const b = S.banners.find((x) => String(x.k) === d.beEdit); if (b) { S.be = { k: b.k, rasm: b.image, upload: "", sarlavha: b.title, matn: b.text, havola: b.link, kategoriya: b.category }; go("banner"); } return; }
-    if (d.beSave !== undefined) { adminCall({ op: "banner_save", bn: S.be }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); }); return; }
-    if (d.beDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "banner_delete", k: Number(d.beDel) }, t("deleted")); return; }
+    if (d.beSave !== undefined) { adminCall({ op: "banner_save", bn: S.be }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); }, () => {}); return; }
+    if (d.beDel) { if (!confirm(t("confirm_del"))) return; adminCall({ op: "banner_delete", k: Number(d.beDel) }, t("deleted"), () => { if (S.view === "banner") S.view = S.hist.pop() || "home"; render(); }, () => { S.banners = (S.banners || []).filter((x) => String(x.k) !== String(d.beDel)); }); return; }
     if (d.var) { haptic(); openSheet(d.var, true); return; }
     if (d.brand !== undefined) { S.brand = d.brand; haptic(); render(); return; }
     if (d.dup) { adminCall({ op: "dup", id: d.dup }, t("saved"), (res) => { const np = byId(res.id); if (np) { closeSheet(); S.ed = edFrom(np); go("edit"); } }); return; }
@@ -2141,12 +2203,13 @@
       openSheet(f ? f.id : p.id, true); return;
     }
     if (x.dataset && x.dataset.rcpt && x.files && x.files[0]) {
-      const no = x.dataset.rcpt; S.rcptBusy = no; render();
+      const no = x.dataset.rcpt; toast(t("rcpt_ok")); haptic("medium");
+      const mo = S.me && (S.me.orders || []).find((o) => String(o.no) === String(no)); if (mo) mo.chek = true; render();
       try {
         const img = await resizeImage(x.files[0], 1400);
         await api({ action: "receipt", no: no, image: img });
-        toast(t("rcpt_ok")); haptic("medium"); S.rcptBusy = ""; loadMe(true);
-      } catch (er) { S.rcptBusy = ""; render(); toast(er.message || t("send_fail")); }
+        S.meFresh = false; loadMe(true);
+      } catch (er) { if (mo) mo.chek = false; render(); toast(er.message || t("send_fail")); }
       return;
     }
     if (x.dataset && x.dataset.f === "region") { S.form.region = x.value; saveForm(); const b = x.closest(".f"); if (b) b.classList.remove("err"); render(); return; }
@@ -2176,7 +2239,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 41;
+  const APP_V = 42;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
