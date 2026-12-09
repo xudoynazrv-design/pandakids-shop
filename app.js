@@ -241,6 +241,19 @@
     pk_kg_none: ["Bu vaznga mos o‘lcham topilmadi", "Нет размера для этого веса", "No size for this weight"],
     pk_only: ["📍 Oldindan to‘lab band qilish faqat shu bo‘limlar uchun: {c}. Ulardan boshqa mahsulot savatda bo‘lsa, band qilinmaydi.", "📍 Бронь с предоплатой доступна только для разделов: {c}. Если в корзине есть другие товары, бронь недоступна.", "📍 Prepay & reserve is only for: {c}. With other items in the cart it is unavailable."],
     pk_band_btn: ["📍 Band qilish", "📍 Забронировать", "📍 Reserve"],
+    adm_pack: ["🧾 Qadoqlash varag‘i"], adm_scan: ["🔫 Skaner: kirim"], adm_profit: ["💵 Foyda"], adm_staff: ["🧑‍🔧 Hodimlar"],
+    f_cost: ["💵 Tannarx (faqat adminlar ko‘radi)"], h_cost: ["Mahsulotni necha so‘mga olgansiz. Hisobotda sof foyda shundan hisoblanadi; mijozlar va hodimlar ko‘rmaydi."],
+    cost_m: ["Foyda: {p} ({m}%)"],
+    staff_h: ["Hodim faqat buyurtmalar, qadoqlash varag‘i, QR bilan berish va skaner bilan kirimni ko‘radi. Narxlar, tannarx, sozlamalar, hisobot va mijozlar bazasi unga ko‘rinmaydi. Hodim username’i bo‘lishi va botga /start bosishi kerak."],
+    staff_ph: ["@sotuvchi_username"], staff_mode: ["🧑‍🔧 Hodim rejimi: faqat buyurtmalar, qadoqlash va ombor kirimi"],
+    pack_h: ["Qadoqlanadigan buyurtmalarni belgilang — bot PDF varaq yuboradi: kimga, manzil, mahsulotlar (☐ belgilash uchun), tabrik yozuvi. Uni kompyuterdan yoki telefondan chop etasiz."],
+    pack_btn: ["📄 PDF qilib yuborish ({n} ta)"], pack_sent: ["📄 PDF botga yuborildi"], pack_none: ["Qadoqlanadigan buyurtma yo‘q"], pack_all: ["Hammasini belgilash"],
+    sc_h: ["Shtrix-kodni kamera bilan skanerlang, qo‘l skaneri bilan o‘qiting yoki raqamini yozing. Mahsulot topilsa — kelgan sonini yozib, omborga qo‘shasiz."],
+    sc_cam: ["📷 Kamera bilan skanerlash"], sc_ph: ["Shtrix-kod: 4600000000000"], sc_find: ["Topish"], sc_add: ["📥 Omborga qo‘shish (+{n})"], sc_sub: ["➖ Ayirish (−{n})"],
+    sc_done: ["✅ Omborga qo‘shildi"], sc_nf: ["Bu kod hech qaysi mahsulotga bog‘lanmagan. Qaysi mahsulot ekanini tanlang — keyingi safar darrov taniydi:"],
+    sc_link: ["🔗 Bog‘lash"], sc_linked: ["✅ Kod bog‘landi"], sc_now: ["Hozir omborda: {n}"], sc_nocam: ["Kamerani ochib bo‘lmadi. Kodni qo‘lda yozing yoki qo‘l skaneridan foydalaning."],
+    pf_h: ["To‘langan buyurtmalar bo‘yicha. Tannarxni mahsulot tahrirlashda yozasiz."], pf_rev: ["Tushum"], pf_cost: ["Tannarx"], pf_profit: ["Sof foyda"], pf_orders: ["To‘langan buyurtma"],
+    pf_nocost: ["⚠️ {n} ta buyurtmada tannarxi yozilmagan mahsulot bor ({s}) — foydaga qo‘shilmadi"], pf_noprods: ["📝 {n} ta mahsulotga tannarx yozilmagan"], pf_top: ["🏆 Eng foydali mahsulotlar"],
     adm_qr: ["📷 QR: mahsulot berish"], adm_qr_scan: ["📷 QR-kodni skanerlash"], adm_qr_ph: ["Raqam va kod: 1023 482913"], adm_qr_find: ["Topish"],
     adm_qr_give: ["✅ Mijozga berildi"], adm_qr_h: ["Mijoz ko‘rsatgan QR-kodni skanerlang (yoki buyurtma raqami va kodni yozing). To‘langan bo‘lsa — mahsulotni berib, tugmani bosing."],
     adm_dup: ["📋 Nusxa (boshqa o‘lcham)"], f_group: ["O‘lchamlar guruhi"], h_group: ["Bir mahsulotning o‘lchamlari (masalan Huggies Elite Soft 1, 2, 3…) bir xil guruh nomida bo‘lsa, do‘konda bitta kartochka bo‘lib chiqadi."],
@@ -281,6 +294,8 @@
   const tx = (s) => { s = String(s || ""); if (S.lang === "uz" || !s) return s; const m = S.tr[S.lang] || {}; return m[s.trim()] || s; };
   const BOT = CFG.BOT_USERNAME || "pandakidsuzbot";
   const isAdmin = () => !!(S.me && S.me.admin);
+  const isStaff = () => !!(S.me && S.me.staff && !S.me.admin);
+  const isTeam = () => isAdmin() || isStaff();
   const AGES = ["0–6 oy", "6–12 oy", "1–3 yosh", "3–6 yosh", "6+ yosh"];
   const AGE_L = { "0–6 oy": ["0–6 oy", "0–6 мес", "0–6 mo"], "6–12 oy": ["6–12 oy", "6–12 мес", "6–12 mo"], "1–3 yosh": ["1–3 yosh", "1–3 года", "1–3 yrs"], "3–6 yosh": ["3–6 yosh", "3–6 лет", "3–6 yrs"], "6+ yosh": ["6+ yosh", "6+ лет", "6+ yrs"] };
   const ageL = (a) => (AGE_L[a] || [a])[LI()] || a;
@@ -458,7 +473,7 @@
         else if (qs.get("reorder")) { S.pendingReorder = String(qs.get("reorder")); tryReorder(); }
         else if (qs.get("go") === "bday") { go("profile"); setTimeout(() => { const x = $("#bd-box"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 600); }
         else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); }
-        else if (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.start_param === "admorders") { let n = 0; const w = setInterval(() => { if (isAdmin()) { clearInterval(w); go("admorders"); } else if (++n > 60) clearInterval(w); }, 250); } }
+        else if (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.start_param === "admorders") { let n = 0; const w = setInterval(() => { if (isTeam()) { clearInterval(w); go("admorders"); } else if (++n > 60) clearInterval(w); }, 250); } }
     } catch (e) {
       if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = () => fetchCatalog(true); }
     }
@@ -785,10 +800,18 @@
     const nNew = a ? a.filter((o) => o.status === "Yangi").length : "…";
     const out = S.products.filter((p) => !p.available).length;
     const tile = (attr, ico, label, sub) => `<button class="a-tile" ${attr}><span class="ai">${ico}</span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+    if (isStaff()) return header(t("adm")) + `<div class="sec" style="padding-top:4px"><div class="infobox" style="margin-bottom:12px">${t("staff_mode")}</div><div class="a-grid">
+        ${tile('data-go="admorders"', "📦", t("adm_orders").replace(/^\S+\s/, ""), a ? nNew + " " + t("adm_new_orders") : "")}
+        ${tile('data-go="admpack"', "🧾", t("adm_pack").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admscan"', "🔫", t("adm_scan").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admqr"', "📷", t("adm_qr").replace(/^\S+\s/, ""))}</div></div>`;
     return header(t("adm")) + `<div class="sec" style="padding-top:4px">
       <div class="stats"><div><b>${nNew}</b><span>${t("adm_new_orders")}</span></div><div><b>${S.products.length}</b><span>${t("adm_total")}</span></div><div><b>${out}</b><span>${t("adm_out")}</span></div></div>
       <div class="a-grid">
         ${tile('data-go="admorders"', "📦", t("adm_orders").replace(/^\S+\s/, ""), a ? nNew + " " + t("adm_new_orders") : "")}
+        ${tile('data-go="admpack"', "🧾", t("adm_pack").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admscan"', "🔫", t("adm_scan").replace(/^\S+\s/, ""))}
+        ${tile('data-go="admprofit"', "💵", t("adm_profit").replace(/^\S+\s/, ""))}
         ${tile('data-go="admqr"', "📷", t("adm_qr").replace(/^\S+\s/, ""))}
         ${tile('data-ed-new=""', "➕", t("adm_add").replace(/^\S+\s/, ""))}
         ${tile('data-go="admprods"', "🗂", t("adm_prods").replace(/^\S+\s/, ""), S.products.length + " " + t("pcs"))}
@@ -1114,11 +1137,12 @@
     S.meLoading = true; S.meError = "";
     try {
       const res = await api({ action: "me" });
-      const wasAdmin = isAdmin();
+      const wasAdmin = isTeam();
       S.me = res; S.meFresh = true; save("pk_me", res);
       if (Array.isArray(res.waits)) S.waits = res.waits;
       if (res.phone && !S.form.phone) { S.form.phone = res.phone; saveForm(); }
-      if (res.admin !== wasAdmin) { render(); S.meLoading = false; return; }
+      if (res.admin && !S.costs) loadCosts();
+      if ((!!res.admin || !!res.staff) !== wasAdmin) { render(); S.meLoading = false; return; }
     } catch (e) { if (!S.me) S.meError = e.message || "Error"; }
     S.meLoading = false;
     if (["orders", "profile", "ref", "checkout"].includes(S.view)) render();
@@ -1142,7 +1166,7 @@
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
     return tab("home", t("n_home")) + tab("cats", t("n_cats")) + tab("cart", t("n_cart")) + tab("orders", t("n_orders")) + tab("profile", t("n_profile")) +
-      (isAdmin() ? `<button class="nav-b adm ${on("admin") ? "on" : ""}" data-nav="admin">${svg("admin")}${na ? `<i>${na}</i>` : ""}<span>${t("n_admin")}</span></button>` : "");
+      (isTeam() ? `<button class="nav-b adm ${on("admin") ? "on" : ""}" data-nav="admin">${svg("admin")}${na ? `<i>${na}</i>` : ""}<span>${t("n_admin")}</span></button>` : "");
   }
   const statusCls = (st) => /qabul|tasdiq|yetkaz|bajar|tayyor|berildi|to.landi/i.test(st) ? "ok" : /bekor/i.test(st) ? "no" : "new";
   function bandBox(o) {
@@ -1205,7 +1229,7 @@
         <div class="av">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(ini)}</div>
         <div><div class="p-name">${esc(name)}</div><div class="p-ph">${ph ? esc(ph) : t("no_phone")}${S.me && S.me.phone ? " ✅" : ""}</div>${u.username ? `<div class="p-ph">@${esc(u.username)}</div>` : ""}</div>
       </div>
-      ${isAdmin() ? `<div class="sec"><div class="menu"><button class="mi" data-nav="admin"><span>${t("adm")}</span><span class="mv">›</span></button></div></div>` : ""}
+      ${isTeam() ? `<div class="sec"><div class="menu"><button class="mi" data-nav="admin"><span>${t("adm")}</span><span class="mv">›</span></button></div></div>` : ""}
       <button class="invite" data-invite><span class="gi">🎁</span><span><b>${t("invite")}</b><small>${t("invite_sub")}</small></span><span class="chev">›</span></button>
       ${settingsHtml()}
       ${bdayHtml()}
@@ -1360,7 +1384,84 @@
         <small>${a.bound ? t("adm_bound") : t("adm_unbound")}</small></div>
         <div class="ap-btns">${a.me ? "" : `<button class="c-btn red" data-adm-del="${esc(a.u)}" ${S.saving ? "disabled" : ""}>🗑</button>`}</div></div>`).join("")}
       <div class="kid-row" style="margin-top:12px"><input id="adm-u" placeholder="${t("adm_u_ph")}" autocomplete="off" autocapitalize="off">
-        <button class="c-btn" data-adm-add ${S.saving ? "disabled" : ""}>${t("adm_add_b")}</button></div></div>`;
+        <button class="c-btn" data-adm-add ${S.saving ? "disabled" : ""}>${t("adm_add_b")}</button></div></div>` + staffHtml();
+  }
+  function staffHtml() {
+    const st = S.X.staff;
+    const list = st && st.list ? st.list : null;
+    return `<div class="sec"><div class="sec-h"><h2 style="font-size:18px">${t("adm_staff")}</h2></div><div class="hint" style="margin-bottom:10px">${t("staff_h")}</div>
+      ${list ? list.map((a) => `<div class="ap-row"><div class="ap-pic">🧑‍🔧</div><div class="ap-mid"><b>@${esc(a.u)}</b><small>${a.bound ? t("adm_bound") : t("adm_unbound")}</small></div>
+        <div class="ap-btns"><button class="c-btn red" data-staff-del="${esc(a.u)}" ${S.saving ? "disabled" : ""}>🗑</button></div></div>`).join("") : `<div class="muted">⏳</div>`}
+      <div class="kid-row" style="margin-top:12px"><input id="staff-u" placeholder="${t("staff_ph")}" autocomplete="off" autocapitalize="off">
+        <button class="c-btn" data-staff-add ${S.saving ? "disabled" : ""}>${t("adm_add_b")}</button></div></div>`;
+  }
+  // ---------- Foyda ----------
+  async function loadCosts() {
+    if (!isAdmin() || loadCosts._b) return; loadCosts._b = 1;
+    S.costs = load("pk_costs", null);
+    try { const r = await api({ action: "admin", op: "costs" }); S.costs = r.costs || {}; save("pk_costs", S.costs); if (S.view === "edit" && S.ed && S.ed.tannarx === undefined) { S.ed.tannarx = S.ed.id && S.costs[S.ed.id] ? S.costs[S.ed.id] : ""; render(); } } catch (e) {}
+    loadCosts._b = 0;
+  }
+  function viewAdmProfit() {
+    const head = header(t("adm_profit"), `<button class="link" data-xreload="profit">${t("refresh")}</button>`);
+    const ds = [1, 7, 30, 90], cur = S.pfd || 30;
+    const chips = `<div class="cats" style="padding:0 16px 8px">${ds.map((d, i) => `<button class="chip ${d === cur ? "on" : ""}" data-pfd="${d}">${["Bugun", "7 kun", "30 kun", "90 kun"][i]}</button>`).join("")}</div>`;
+    const w = xState("profit", head + chips); if (w) return w;
+    const r = S.X.profit, p = r.s || {};
+    const m = p.revenue - p.noCostSum > 0 ? Math.round(p.profit / (p.revenue - p.noCostSum) * 100) : 0;
+    return head + chips + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("pf_h")}</div>
+      <div class="stats"><div><b>${p.orders || 0}</b><span>${t("pf_orders")}</span></div><div><b>${money(p.revenue || 0)}</b><span>${t("pf_rev")}</span></div></div>
+      <div class="stats" style="margin-top:8px"><div><b>${money(p.cost || 0)}</b><span>${t("pf_cost")}</span></div><div><b style="color:var(--green)">${money(p.profit || 0)}</b><span>${t("pf_profit")} · ${m}%</span></div></div>
+      ${p.noCost ? `<div class="infobox" style="margin-top:10px">${esc(t("pf_nocost").replace("{n}", p.noCost).replace("{s}", money(p.noCostSum)))}</div>` : ""}
+      ${r.noCostProds ? `<div class="infobox" style="margin-top:10px">${esc(t("pf_noprods").replace("{n}", r.noCostProds))}</div>` : ""}
+      ${p.top && p.top.length ? `<div class="sec-h" style="margin-top:14px"><h2 style="font-size:17px">${t("pf_top")}</h2></div>${p.top.map((x, i) => `<div class="ap-row"><div class="ap-pic">${["🥇", "🥈", "🥉", "4", "5"][i]}</div><div class="ap-mid"><b>${esc(x[0])}</b></div><div class="ap-btns"><b style="color:var(--green)">${money(x[1])}</b></div></div>`).join("")}` : ""}</div>`;
+  }
+  // ---------- Qadoqlash varag'i ----------
+  function viewAdmPack() {
+    const a = S.ao || {};
+    const head = header(t("adm_pack"), `<button class="link" data-adm-reload="orders">${t("refresh")}</button>`);
+    if (a.loading || !a.list) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
+    const list = a.list.filter((o) => ["To'landi", "Qabul qilindi", "Yangi"].includes(o.status));
+    S.pack = S.pack || { sel: null };
+    if (!S.pack.sel) { S.pack.sel = {}; list.filter((o) => o.status === "To'landi").forEach((o) => (S.pack.sel[o.no] = 1)); }
+    const n = list.filter((o) => S.pack.sel[o.no]).length;
+    if (!list.length) return head + `<div class="empty"><div class="big">🧾</div>${t("pack_none")}</div>`;
+    return head + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("pack_h")}</div>
+      <button class="link" data-pack-all style="margin-bottom:8px">${t("pack_all")}</button>
+      ${list.map((o) => `<button class="pack-o ${S.pack.sel[o.no] ? "on" : ""}" data-pack="${esc(o.no)}"><span class="wt-chk">${S.pack.sel[o.no] ? "✓" : ""}</span>
+        <span class="pk-mid"><b>№${esc(o.no)} · ${esc(o.name)}</b><small>${esc(o.delivery)} · ${esc(o.items.split("\n").length + " xil")} · ${money(o.total)}${/🎁 SOVG'A/.test(o.comment) ? " · 🎁" : ""}</small></span><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></button>`).join("")}
+      <button class="add big-btn" data-pack-send ${!n || (S.pack.busy) ? "disabled" : ""}>${S.pack.busy ? "…" : esc(t("pack_btn").replace("{n}", n))}</button></div>`;
+  }
+  // ---------- Skaner: kirim ----------
+  function scFind(code) {
+    code = String(code || "").replace(/\s/g, "");
+    S.sc = Object.assign(S.sc || {}, { code: code, n: 1, linkId: "" });
+    S.sc.p = code ? S.products.find((p) => p.barcode === code) || null : null;
+    if (S.sc.p) haptic("medium"); else try { IN_TG && tg.HapticFeedback.notificationOccurred("warning"); } catch (e) {}
+    render();
+  }
+  async function scCam() {
+    try {
+      if (!window.Html5Qrcode) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("net")); document.head.appendChild(sc); });
+      const ov = document.createElement("div"); ov.id = "sc-ov"; ov.innerHTML = `<div id="sc-cam"></div><button class="add big-btn" id="sc-x">✕</button>`; document.body.appendChild(ov);
+      const qr = new window.Html5Qrcode("sc-cam", { verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+      const stop = () => { qr.stop().catch(() => {}).finally(() => { const o = $("#sc-ov"); if (o) o.remove(); }); };
+      $("#sc-x").onclick = stop;
+      await qr.start({ facingMode: "environment" }, { fps: 12, qrbox: { width: 280, height: 140 } }, (txt) => { stop(); scFind(txt); }, () => {});
+    } catch (e) { const o = $("#sc-ov"); if (o) o.remove(); toast(t("sc_nocam")); }
+  }
+  function viewAdmScan() {
+    const c = S.sc || {}, p = c.p;
+    const opts = !p && c.code ? S.products.filter((x) => !x.barcode).sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${esc(x.id)}" ${c.linkId === x.id ? "selected" : ""}>${esc(x.name.slice(0, 50))}</option>`).join("") : "";
+    return header(t("adm_scan")) + `<div class="sec" style="padding-top:4px"><div class="hint" style="margin-bottom:10px">${t("sc_h")}</div>
+      <button class="add big-btn" data-sc-cam>${t("sc_cam")}</button>
+      <div class="promo-row" style="margin-top:10px"><input id="sc-in" value="${esc(c.code || "")}" placeholder="${esc(t("sc_ph"))}" inputmode="numeric" autocomplete="off"><button class="c-btn" data-sc-find>${t("sc_find")}</button></div>
+      ${p ? `<div class="li" style="margin-top:12px">${pic(p)}<div class="mid"><div class="name">${esc(p.name)}</div><div class="muted">${esc(t("sc_now").replace("{n}", p.stock == null ? "—" : p.stock))}</div></div></div>
+        <div class="kg-row" style="margin-top:10px"><div class="step" style="width:140px"><button data-sc-n="-1">−</button><b>${c.n}</b><button data-sc-n="1">+</button></div><input id="sc-n" inputmode="numeric" value="${c.n}" style="width:90px"></div>
+        <button class="add big-btn" data-sc-add="1" ${c.busy ? "disabled" : ""}>${esc(t("sc_add").replace("{n}", c.n))}</button>
+        <button class="c-btn" style="margin-top:8px" data-sc-add="-1" ${c.busy ? "disabled" : ""}>${esc(t("sc_sub").replace("{n}", c.n))}</button>`
+      : c.code ? `<div class="infobox" style="margin-top:12px">${t("sc_nf")}</div><select id="sc-link" style="margin-top:8px"><option value="">—</option>${opts}</select>
+        <button class="add big-btn" data-sc-link ${c.linkId && !c.busy ? "" : "disabled"}>${t("sc_link")}</button>` : ""}</div>`;
   }
   function viewAdmBackup() {
     const head = header(t("adm_bk"));
@@ -1598,8 +1699,8 @@
   }
 
   // ---------- Admin: mahsulot formasi ----------
-  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ai: true, toplam: [] }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim(), toplam: (p.bundle || []).map((x) => ({ id: x.id, q: x.q })) }; }
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ai: true, toplam: [], tannarx: S.costs ? "" : undefined }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim(), toplam: (p.bundle || []).map((x) => ({ id: x.id, q: x.q })), tannarx: S.costs ? (S.costs[p.id] || "") : undefined }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
@@ -1628,6 +1729,7 @@
       <div class="f"><label>${t("f_variant")}</label><input data-e="variant" value="${esc(e.variant || "")}" placeholder="3 (6–10 kg)"><div class="hint">${t("h_variant")}</div></div>
       <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"><div class="hint">${t("h_price")}</div></div>
       <div class="f"><label>${t("f_stock")}</label><input data-e="soni" value="${esc(e.soni == null ? "" : e.soni)}" inputmode="numeric" placeholder="—"><div class="hint">${t("h_stock")}</div></div>
+      ${isAdmin() && e.tannarx !== undefined ? `<div class="f"><label>${t("f_cost")}</label><input data-e="tannarx" value="${esc(e.tannarx)}" inputmode="numeric" placeholder="—"><div class="hint">${Number(e.tannarx) > 0 && Number(e.narx) > 0 ? "<b>" + esc(t("cost_m").replace("{p}", money(Number(e.narx) - Number(e.tannarx))).replace("{m}", Math.round((Number(e.narx) - Number(e.tannarx)) / Number(e.narx) * 100))) + "</b> · " : ""}${t("h_cost")}</div></div>` : ""}
       ${setEdHtml(e)}
       <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"><div class="hint">${t("h_old")}</div></div>
       <div class="f"><label>${t("f_sale")}</label><input type="datetime-local" data-e="aksiya" value="${esc(e.aksiya || "")}"><div class="hint">${t("h_sale")}</div></div>
@@ -1724,7 +1826,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -1791,7 +1893,11 @@
     if (S.hist.length > 20) S.hist.shift();
     S.view = v; closeSheet(); render(); window.scrollTo(0, 0);
     if (v === "orders" || v === "profile") loadMe(v === "orders");
-    if (v === "admorders" && !(S.ao && S.ao.list)) loadAdm("orders");
+    if ((v === "admorders" || v === "admpack") && !(S.ao && S.ao.list)) loadAdm("orders");
+    if (v === "admpack") S.pack = null;
+    if (v === "admprofit") loadX("profit", "profit", false, { days: S.pfd || 30 });
+    if (v === "admusers") loadX("staff", "staff_get", true);
+    if (v === "edit" && isAdmin() && !S.costs) loadCosts();
     if (v === "ref") loadMe(true);
     if (v === "checkout" && S.promo.ok && S.promo.sub !== total()) { S.promo.input = S.promo.code; S.promo.ok = false; applyPromo(); }
     const XL = { admpromos: ["promos", "promo_list"], admbts: ["bts", "bts_get"], admref: ["ref", "ref_stats"], admclients: ["clients", "clients"], admtpl: ["tpl", "tpl_get"], admusers: ["admins", "admins_get"], admbackup: ["bk", "backup_info"] };
@@ -1998,6 +2104,7 @@
     if (d.repeat) { repeatOrder(d.repeat); return; }
     if (d.sd) { S.sd = Number(d.sd); loadX("search", "search_report", false, { days: S.sd }); return; }
     if (d.ppf) { S.ppf = d.ppf; render(); return; }
+    if (d.xreload === "profit") { loadX("profit", "profit", false, { days: S.pfd || 30 }); return; }
     if (d.xreload === "people") { loadX("people", "users_list"); return; }
     if (d.xreload === "search") { loadX("search", "search_report", false, { days: S.sd || 7 }); return; }
     if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info", np: "nophoto" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
@@ -2046,6 +2153,35 @@
     }
     if (d.asSave !== undefined) { const vals = Object.assign({}, S.as.values); adminCall({ op: "settings_save", values: vals }, t("saved"), () => render(), () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; }); return; }
     if (d.go) { go(d.go); return; }
+    if (d.pfd) { S.pfd = Number(d.pfd); loadX("profit", "profit", false, { days: S.pfd }); return; }
+    if (d.pack) { S.pack.sel[d.pack] = S.pack.sel[d.pack] ? 0 : 1; haptic(); render(); return; }
+    if (d.packAll !== undefined) { (S.ao.list || []).filter((o) => ["To'landi", "Qabul qilindi", "Yangi"].includes(o.status)).forEach((o) => (S.pack.sel[o.no] = 1)); render(); return; }
+    if (d.packSend !== undefined) {
+      const nos = Object.keys(S.pack.sel).filter((k) => S.pack.sel[k]); if (!nos.length) return;
+      S.pack.busy = true; render();
+      api({ action: "admin", op: "pack_pdf", nos: nos }).then(() => { toast(t("pack_sent")); haptic("medium"); }).catch((er) => toast(er.message || "Error")).finally(() => { S.pack.busy = false; render(); });
+      return;
+    }
+    if (d.scCam !== undefined) { scCam(); return; }
+    if (d.scFind !== undefined) { scFind(($("#sc-in") || {}).value); return; }
+    if (d.scN) { S.sc.n = Math.max(1, Math.min(9999, S.sc.n + Number(d.scN))); render(); return; }
+    if (d.scAdd) {
+      const c = S.sc, p = c.p, n = c.n * Number(d.scAdd); if (!p) return;
+      const prev = { stock: p.stock, available: p.available };
+      p.stock = Math.max(0, (p.stock || 0) + n); p.available = p.stock > 0;
+      toast(n > 0 ? t("sc_done") + " +" + n : "−" + -n); haptic("medium");
+      c.n = 1; render();
+      bgSave({ action: "admin", op: "stock_add", id: p.id, n: n }, null, () => { p.stock = prev.stock; p.available = prev.available; render(); });
+      return;
+    }
+    if (d.scLink !== undefined) {
+      const c = S.sc, p = byId(c.linkId); if (!p) return;
+      p.barcode = c.code; c.p = p; toast(t("sc_linked")); haptic("medium"); render();
+      bgSave({ action: "admin", op: "barcode_set", id: p.id, code: c.code }, null, () => { p.barcode = ""; c.p = null; render(); });
+      return;
+    }
+    if (d.staffAdd !== undefined) { const u = (($("#staff-u") || {}).value || "").trim(); if (!u) return; adminCall({ op: "staff_add", u: u }, t("saved"), () => render(), () => { const i = $("#staff-u"); if (i) i.value = ""; const A = S.X.staff; if (A && Array.isArray(A.list)) A.list.push({ u: u.replace(/^@/, "") }); }, () => loadX("staff", "staff_get", true)); return; }
+    if (d.staffDel) { if (!confirm("@" + d.staffDel + " — " + t("adm_del_q"))) return; adminCall({ op: "staff_del", u: d.staffDel }, t("deleted"), () => render(), () => { const A = S.X.staff; if (A && Array.isArray(A.list)) A.list = A.list.filter((x) => x.u !== d.staffDel); }, () => loadX("staff", "staff_get", true)); return; }
     if (d.wrapTog !== undefined) { S.form.wrap = !S.form.wrap; haptic(); render(); return; }
     if (d.bRm !== undefined && S.ed) { S.ed.toplam.splice(Number(d.bRm), 1); haptic(); render(); return; }
     if (d.bQ && S.ed) { const [i, dd] = d.bQ.split(":"), it = S.ed.toplam[Number(i)]; if (it) { it.q = Math.max(1, Math.min(20, it.q + Number(dd))); render(); } return; }
@@ -2142,6 +2278,7 @@
           Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya, price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
             available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: e2.images.slice(), image: imgUrl(e2.images[0], 600),
             stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "", bundle: (e2.toplam || []).map((x) => ({ id: x.id, q: x.q })) });
+          if (S.costs && e2.tannarx !== undefined) { S.costs[p0.id] = Number(e2.tannarx) || 0; save("pk_costs", S.costs); }
           delete p0._h;
         });
         return;
@@ -2200,6 +2337,7 @@
     if (x.id === "rv-text") { S.rv.text = x.value; return; }
     if (x.id === "promo-in") { S.promo.input = x.value.toUpperCase(); return; }
     if (x.id === "qr-in") { (S.qr || (S.qr = {})).input = x.value; return; }
+    if (x.id === "sc-n" && S.sc) { S.sc.n = Math.max(1, Math.min(9999, Math.floor(Number(x.value) || 1))); const b2 = document.querySelectorAll("[data-sc-add]"); if (b2[0]) b2[0].textContent = t("sc_add").replace("{n}", S.sc.n); if (b2[1]) b2[1].textContent = t("sc_sub").replace("{n}", S.sc.n); return; }
     if (x.dataset && x.dataset.xf) { setPath(x.dataset.xf, x.type === "checkbox" ? x.checked : x.value); return; }
     if (x.id === "bc-text" && S.bcf) { S.bcf.text = x.value; return; }
     if (x.id === "ask-text") { if (S.ask) S.ask.text = x.value; return; }
@@ -2228,6 +2366,7 @@
     if (x.dataset && x.dataset.e && x.type === "checkbox") { S.ed[x.dataset.e] = x.checked; return; }
     if (x.dataset && x.dataset.pe && x.type === "checkbox" && S.pe) { S.pe[x.dataset.pe] = x.checked; return; }
     if (x.id === "sort-sel") { S.sort = x.value; render(); return; }
+    if (x.id === "sc-link" && S.sc) { S.sc.linkId = x.value; render(); return; }
     if (x.id === "b-add" && S.ed && x.value) { const ex = S.ed.toplam.find((y) => y.id === x.value); if (ex) ex.q = Math.min(20, ex.q + 1); else S.ed.toplam.push({ id: x.value, q: 1 }); haptic(); render(); return; }
     if (x.dataset && x.dataset.xf) { setPath(x.dataset.xf, x.type === "checkbox" ? x.checked : x.value); return; }
     if (x.dataset && x.dataset.zfCol && S.zf) { S.zf.cols[x.dataset.zfCol] = x.value; S.zf.rep = null; render(); return; }
@@ -2287,7 +2426,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 43;
+  const APP_V = 44;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
@@ -2296,3 +2435,5 @@
   fetchCatalog();
   loadMe();
 })();
+
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target && e.target.id === "sc-in") { e.preventDefault(); const b = document.querySelector("[data-sc-find]"); if (b) b.click(); } });
