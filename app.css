@@ -539,3 +539,7 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 #sc-ov { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; flex-direction: column; justify-content: center; padding: 16px; gap: 14px; }
 #sc-cam { width: 100%; border-radius: 14px; overflow: hidden; }
 #sc-ov #sc-x { background: #fff; color: #111; }
+
+.vars.need { animation: needc 1s ease 2; border-radius: 12px; }
+@keyframes needc { 50% { box-shadow: 0 0 0 3px #FCBA12; } }
+.li .vn { font-size: 12.5px; display: flex; align-items: center; gap: 5px; color: var(--muted); }

@@ -239,6 +239,8 @@
     pk_color: ["🎨 Rangni tanlang", "🎨 Выберите цвет", "🎨 Choose color"],
     pk_colors: ["🎨 {n} rang", "🎨 {n} цвета", "🎨 {n} colors"],
     pk_out: ["tugagan", "нет в наличии", "out of stock"],
+    pk_pick: ["Avval rangni tanlang 👇", "Сначала выберите цвет 👇", "Choose a color first 👇"],
+    f_colors: ["Ranglar", "Цвета", "Colors"], h_colors: ["Vergul bilan: «Yashil, Kulrang, Sariq». Tugagan rangni pastda bosing — mijozga «tugagan» bo‘lib ko‘rinadi.", "Через запятую. Нажмите на цвет ниже, чтобы отметить «нет в наличии».", "Comma separated. Tap a color below to mark it out of stock."],
     pk_kg: ["Bola vazni (kg)", "Вес ребёнка (кг)", "Baby weight (kg)"],
     pk_kg_fit: ["Mos o‘lcham belgilandi ✅", "Подходящий размер отмечен ✅", "Matching size marked ✅"],
     pk_kg_none: ["Bu vaznga mos o‘lcham topilmadi", "Нет размера для этого веса", "No size for this weight"],
@@ -288,7 +290,7 @@
   ];
 
   const S = {
-    products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), view: "home", hist: [], cat: "", sub: "", q: "",
+    products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), pick: load("pk_pick", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
     sending: false, orderNo: "", sheetId: null, me: load("pk_me", null), meFresh: false, meLoading: false, meError: "",
     lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false, waits: [], promo: { code: "", input: "" }, X: {}, pe: null, sort: "", fsale: false, fprice: "", recent: load("pk_recent", []), ask: null, rp: "day",
@@ -347,6 +349,15 @@
   // Rang variantlari: guruhdagi hamma variant rang nomi bo'lsa — "Rang" tanlovi + rang nuqtasi
   const COLS = [[/to.?q\s*sariq|orange|apelsin|оранж/i, "#f08a2b"], [/to.?q\s*yashil|тёмно.?зел/i, "#2f5d3f"], [/to.?q\s*ko.?k|navy|тёмно.?син/i, "#1f3a6b"], [/havo\s*rang|голуб/i, "#8ec5f0"], [/kulrang|серый|grey|gray/i, "#9aa0a6"], [/qora|чёрн|черн|black/i, "#26262a"], [/\boq\b|бел|white/i, "#f4f4f2"], [/bej|беж|beige|krem/i, "#d9c7a7"], [/jigarrang|коричн|brown|coffee|kofe/i, "#7b5135"], [/xaki|khaki|хаки/i, "#8f8a5c"], [/yashil|зел|green/i, "#3f8f5a"], [/ko.?k|син|blue/i, "#3b6fd1"], [/pushti|розов|pink/i, "#f2a7c3"], [/qizil|красн|red/i, "#d23b3b"], [/sariq|жёлт|желт|yellow/i, "#f2c230"], [/binafsha|фиолет|purple/i, "#8a5cc7"], [/kumush|серебр|silver/i, "#c0c4c8"], [/oltin|золот|gold/i, "#c9a54a"]];
   const colorOf = (v) => { const c = COLS.find((x) => x[0].test(String(v || ""))); return c ? c[1] : ""; };
+  const parseCols = (v) => String(v || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).slice(0, 12).map((x) => ({ n: x.replace(/^[-–—]\s*/, ""), on: !/^[-–—]/.test(x) })).filter((c) => c.n);
+  const colOn = (p) => (p && p.colors ? p.colors.filter((c) => c.on) : []);
+  const needColor = (p) => colOn(p).length > 1 && !colOn(p).some((c) => c.n === S.pick[p.id]);
+  const pickedColor = (p) => { const on = colOn(p); return on.some((c) => c.n === S.pick[p.id]) ? S.pick[p.id] : on.length === 1 ? on[0].n : ""; };
+  function colorsHtml(p) {
+    if (!p.colors || !p.colors.length) return "";
+    const cur = pickedColor(p);
+    return `<div class="vars" id="pk-cols"><div class="lbl">${t("pk_color")}${cur ? ": " + esc(tx(cur)) : ""}</div><div class="v-chips">${p.colors.map((c) => `<button class="v-chip ${c.n === cur ? "on" : ""} ${c.on ? "" : "off"}" ${c.on ? `data-col="${esc(c.n)}"` : "disabled"}><b><i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>${esc(tx(c.n))}</b>${c.on ? "" : `<small>${t("pk_out")}</small>`}</button>`).join("")}</div></div>`;
+  }
   const isColorGrp = (g) => g.length > 1 && g.every((x) => x.variant && colorOf(x.variant) && !kgRange(x.variant));
   function kgRange(v) {
     const s0 = String(v || ""), f = (x) => parseFloat(String(x).replace(",", "."));
@@ -439,6 +450,7 @@
         id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa"),
         price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, images: images, image: imgUrl(images[0], 600),
         description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
+        colors: (Array.isArray(p.colors) ? p.colors : []).map((c) => ({ n: String(c.n || ""), on: c.on !== false })).filter((c) => c.n),
         video: /^https?:\/\//.test(String(p.video || "")) ? String(p.video) : "",
         isNew: !!p.isNew, ages: Array.isArray(p.ages) ? p.ages.map(String) : [],
         stock: p.stock == null || p.stock === "" ? null : Number(p.stock) || 0,
@@ -507,6 +519,7 @@
   // ---------- Kichik bloklar ----------
   function buyBlock(p, big) {
     if (!big && grpOf(p).length > 1 && grpOf(p).some(canBuy)) return `<button class="add" data-open="${esc(p.id)}">${t(isColorGrp(grpOf(p)) ? "pk_color" : "pk_size")}</button>`;
+    if (!big && p.available && canBuy(p) && needColor(p) && !S.cart[p.id]) return `<button class="add" data-open="${esc(p.id)}">${t("pk_color")}</button>`;
     if (!p.available) { const on = S.waits.includes(p.id); return `<button class="add notify ${on ? "on" : ""}" data-wait="${esc(p.id)}">${on ? (big ? t("notify_on") : "✅") : t(big ? "notify_me" : "notify_short")}</button>${big ? `<div class="hint" style="text-align:center">${t("notify_sub")}</div>` : ""}`; }
     if (!canBuy(p)) return `<button class="add" disabled>${t("ask_price")}</button>`;
     const q = S.cart[p.id] || 0;
@@ -945,7 +958,7 @@
     const head = header(t("cart"), ids.length ? `<button class="link" id="clear">${t("clear")}</button>` : "");
     if (!ids.length) return head + `<div class="empty"><div class="big">🛒</div>${t("cart_empty")}<br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
-      <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div><div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
+      <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div>${pickedColor(p) ? `<div class="vn" data-open="${esc(id)}"><i class="v-dot" style="background:${colorOf(pickedColor(p)) || "#ccc"}"></i> ${esc(tx(pickedColor(p)))}</div>` : ""}<div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
       <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
       ${giftHtml()}
       <div class="sum"><div><span>${t("goods")} (${count()} ${t("pcs")})</span><span>${money(total())}</span></div><div><span>${t("delivery")}</span><span>${t("bts")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(total())}</span></div></div>
@@ -1716,8 +1729,8 @@
   }
 
   // ---------- Admin: mahsulot formasi ----------
-  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ai: true, toplam: [], tannarx: S.costs ? "" : undefined }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim(), toplam: (p.bundle || []).map((x) => ({ id: x.id, q: x.q })), tannarx: S.costs ? (S.costs[p.id] || "") : undefined }; }
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ranglar: "", ai: true, toplam: [], tannarx: S.costs ? "" : undefined }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ranglar: (p.colors || []).map((c) => (c.on ? "" : "-") + c.n).join(", "), ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim(), toplam: (p.bundle || []).map((x) => ({ id: x.id, q: x.q })), tannarx: S.costs ? (S.costs[p.id] || "") : undefined }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
@@ -1744,6 +1757,7 @@
       <div class="f"><label>${t("f_cat")}</label><select data-e="kategoriya">${catOptions(e.kategoriya)}</select></div>
       <div class="f"><label>${t("f_group")}</label><input data-e="guruh" list="grps" value="${esc(e.guruh || "")}" placeholder="Huggies Elite Soft"><datalist id="grps">${Array.from(new Set(S.products.map((x) => x.group).filter(Boolean))).map((g) => `<option value="${esc(g)}">`).join("")}</datalist><div class="hint">${t("h_group")}</div></div>
       <div class="f"><label>${t("f_variant")}</label><input data-e="variant" value="${esc(e.variant || "")}" placeholder="3 (6–10 kg)"><div class="hint">${t("h_variant")}</div></div>
+      <div class="f"><label>${t("f_colors")}</label><input data-e="ranglar" value="${esc(e.ranglar || "")}" placeholder="Yashil, Kulrang, Sariq"><div class="v-chips" style="margin-top:6px">${parseCols(e.ranglar).map((c, i) => `<button class="v-chip ${c.on ? "" : "off"}" data-ecol="${i}"><b><i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>${esc(c.n)}</b><small>${c.on ? "✅ bor" : t("pk_out")}</small></button>`).join("")}</div><div class="hint">${t("h_colors")}</div></div>
       <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"><div class="hint">${t("h_price")}</div></div>
       <div class="f"><label>${t("f_stock")}</label><input data-e="soni" value="${esc(e.soni == null ? "" : e.soni)}" inputmode="numeric" placeholder="—"><div class="hint">${t("h_stock")}</div></div>
       ${isAdmin() && e.tannarx !== undefined ? `<div class="f"><label>${t("f_cost")}</label><input data-e="tannarx" value="${esc(e.tannarx)}" inputmode="numeric" placeholder="—"><div class="hint">${Number(e.tannarx) > 0 && Number(e.narx) > 0 ? "<b>" + esc(t("cost_m").replace("{p}", money(Number(e.narx) - Number(e.tannarx))).replace("{m}", Math.round((Number(e.narx) - Number(e.tannarx)) / Number(e.narx) * 100))) + "</b> · " : ""}${t("h_cost")}</div></div>` : ""}
@@ -1993,7 +2007,7 @@
     const sy = keepScroll && inner ? inner.scrollTop : 0;
     const desc = tx(p.description) || tx(p.category);
     el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${gallery(p)}<div class="body">
-      <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}${variantsHtml(p)}${bundleHtml(p)}${p.available ? `<div class="stock-l">${p.stock != null && p.stock > 0 ? t("pk_stock").replace("{n}", p.stock) : t("pk_avail")}</div>` : ""}<div class="desc">${esc(desc)}</div>
+      <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}${variantsHtml(p)}${colorsHtml(p)}${bundleHtml(p)}${p.available ? `<div class="stock-l">${p.stock != null && p.stock > 0 ? t("pk_stock").replace("{n}", p.stock) : t("pk_avail")}</div>` : ""}<div class="desc">${esc(desc)}</div>
       ${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>${t("video_btn")}</b><small>${t("video_sub")}</small></span></a>` : ""}
       ${buyBlock(p, true)}
       <div class="c-btns sh-btns"><button class="c-btn" data-share="${esc(p.id)}">${t("share")}</button><button class="c-btn" data-ask="${esc(p.id)}">${t("ask")}</button></div>
@@ -2047,8 +2061,10 @@
   async function submit() {
     if (!validate()) { toast(t("fill_red")); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {} return; }
     saveForm();
+    const nc = Object.keys(S.cart).find((id) => byId(id) && needColor(byId(id)));
+    if (nc) { toast(t("pk_pick")); openSheet(nc); return; }
     const payload = {
-      action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })),
+      action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty, color: pickedColor(byId(id)) })),
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
       region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "", useBall: !!ballD(),
@@ -2094,7 +2110,8 @@
     if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
     const d = el.dataset;
     if (d.fav) { e.stopPropagation(); toggleFav(d.fav); return; }
-    if (d.add) { e.stopPropagation(); setQty(d.add, 1); haptic("medium"); return; }
+    if (d.add) { e.stopPropagation(); const ap = byId(d.add); if (ap && needColor(ap)) { toast(t("pk_pick")); if (S.sheetId === d.add) { const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } } else openSheet(d.add); return; } setQty(d.add, 1); haptic("medium"); return; }
+    if (d.col && S.sheetId) { haptic(); S.pick[S.sheetId] = d.col; save("pk_pick", S.pick); openSheet(S.sheetId, true); return; }
     if (d.inc) { e.stopPropagation(); setQty(d.inc, (S.cart[d.inc] || 0) + 1); return; }
     if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
     if (d.nav) { haptic(); go(d.nav); if (d.nav === "admin" && !(S.ao && S.ao.list)) loadAdm("orders", true); return; }
@@ -2287,6 +2304,7 @@
         .catch((er) => toast(er.message || "Error")).finally(() => { S.aiBusy = false; if (S.view === "edit") render(); });
       return;
     }
+    if (d.ecol !== undefined && S.ed) { const cs = parseCols(S.ed.ranglar); const c = cs[Number(d.ecol)]; if (c) { c.on = !c.on; S.ed.ranglar = cs.map((x) => (x.on ? "" : "-") + x.n).join(", "); haptic(); render(); } return; }
     if (d.edSave !== undefined) {
       const e2 = S.ed;
       if (e2.nomi.trim().length < 2) { const b = $("#e-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
@@ -2296,7 +2314,7 @@
         adminCall({ op: "save", p: e2 }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); openSheet(p0.id); }, () => {
           Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya, price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
             available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: e2.images.slice(), image: imgUrl(e2.images[0], 600),
-            stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "", bundle: (e2.toplam || []).map((x) => ({ id: x.id, q: x.q })) });
+            stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "", colors: parseCols(e2.ranglar), bundle: (e2.toplam || []).map((x) => ({ id: x.id, q: x.q })) });
           if (S.costs && e2.tannarx !== undefined) { S.costs[p0.id] = Number(e2.tannarx) || 0; save("pk_costs", S.costs); }
           delete p0._h;
         });
@@ -2381,6 +2399,7 @@
   });
   document.addEventListener("change", async (e) => {
     const x = e.target;
+    if (x.dataset && x.dataset.e === "ranglar" && S.ed) { S.ed.ranglar = x.value; render(); return; }
     if (x.dataset && (x.dataset.e || x.dataset.c || x.dataset.b) && x.tagName === "SELECT") { x.dispatchEvent(new Event("input", { bubbles: true })); return; }
     if (x.dataset && x.dataset.e && x.type === "checkbox") { S.ed[x.dataset.e] = x.checked; return; }
     if (x.dataset && x.dataset.pe && x.type === "checkbox" && S.pe) { S.pe[x.dataset.pe] = x.checked; return; }
@@ -2445,7 +2464,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 47;
+  const APP_V = 48;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
