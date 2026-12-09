@@ -320,6 +320,7 @@
     if (!u) return "";
     const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/);
     if (!m) return u;
+    if (CFG.CATALOG_URL) return CFG.CATALOG_URL.replace(/\/catalog$/, "") + "/img?id=" + m[1] + "&w=" + (w || 800); // Cloudflare keshi (KV)
     const d = "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w" + (w || 800);
     // CDN (wsrv.nl): kichik webp, keshda turadi; ishlamasa Drive'ning o'ziga qaytadi (default=)
     return "https://wsrv.nl/?url=" + encodeURIComponent(d) + "&w=" + (w || 800) + "&we&output=webp&q=80&default=" + encodeURIComponent(d);
@@ -2109,10 +2110,10 @@
     if (d.repeat) { repeatOrder(d.repeat); return; }
     if (d.sd) { S.sd = Number(d.sd); loadX("search", "search_report", false, { days: S.sd }); return; }
     if (d.ppf) { S.ppf = d.ppf; render(); return; }
-    if (d.xreload === "profit") { loadX("profit", "profit", false, { days: S.pfd || 30 }); return; }
+    if (d.xreload === "profit") { loadX("profit", "profit", false, { days: S.pfd || 30, fresh: 1 }); return; }
     if (d.xreload === "people") { loadX("people", "users_list"); return; }
     if (d.xreload === "search") { loadX("search", "search_report", false, { days: S.sd || 7 }); return; }
-    if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info", np: "nophoto" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : null); return; }
+    if (d.xreload) { const m = { promos: "promo_list", report: "report", clients: "clients", bday: "bday_get", earn: "earn", contest: "contest_get", bc: "bc_info", np: "nophoto" }; loadX(d.xreload, m[d.xreload], false, d.xreload === "report" ? { period: S.rp } : { fresh: 1 }); return; }
     if (d.rp) { S.rp = d.rp; loadX("report", "report", false, { period: S.rp }); return; }
     if (d.fsale !== undefined) { S.fsale = !S.fsale; haptic(); render(); return; }
     if (d.share) {
@@ -2432,7 +2433,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 45;
+  const APP_V = 46;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
