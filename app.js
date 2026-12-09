@@ -236,6 +236,9 @@
     pk_avail: ["✅ Do‘konda bor", "✅ Есть в магазине", "✅ In stock"],
     pk_size: ["📏 O‘lchamni tanlang", "📏 Выберите размер", "📏 Choose size"],
     pk_sizes: ["📏 {n} o‘lcham", "📏 {n} размера", "📏 {n} sizes"],
+    pk_color: ["🎨 Rangni tanlang", "🎨 Выберите цвет", "🎨 Choose color"],
+    pk_colors: ["🎨 {n} rang", "🎨 {n} цвета", "🎨 {n} colors"],
+    pk_out: ["tugagan", "нет в наличии", "out of stock"],
     pk_kg: ["Bola vazni (kg)", "Вес ребёнка (кг)", "Baby weight (kg)"],
     pk_kg_fit: ["Mos o‘lcham belgilandi ✅", "Подходящий размер отмечен ✅", "Matching size marked ✅"],
     pk_kg_none: ["Bu vaznga mos o‘lcham topilmadi", "Нет размера для этого веса", "No size for this weight"],
@@ -336,7 +339,15 @@
   const canBuy = (p) => p && p.available && p.price > 0;
   // ---- O'lchamlar (variant) guruhi ----
   const grpOf = (p) => (p && p.group ? S.products.filter((x) => x.group === p.group) : [p]);
-  function uniq(list) { const seen = {}; return list.filter((p) => { if (!p.group) return true; if (seen[p.group]) return false; seen[p.group] = 1; return true; }); }
+  function uniq(list) {
+    const rep = {};
+    list.forEach((p) => { if (p.group && (!rep[p.group] || (!rep[p.group].available && p.available))) rep[p.group] = p; });
+    return list.filter((p) => !p.group || rep[p.group] === p);
+  }
+  // Rang variantlari: guruhdagi hamma variant rang nomi bo'lsa — "Rang" tanlovi + rang nuqtasi
+  const COLS = [[/to.?q\s*sariq|orange|apelsin|оранж/i, "#f08a2b"], [/to.?q\s*yashil|тёмно.?зел/i, "#2f5d3f"], [/to.?q\s*ko.?k|navy|тёмно.?син/i, "#1f3a6b"], [/havo\s*rang|голуб/i, "#8ec5f0"], [/kulrang|серый|grey|gray/i, "#9aa0a6"], [/qora|чёрн|черн|black/i, "#26262a"], [/\boq\b|бел|white/i, "#f4f4f2"], [/bej|беж|beige|krem/i, "#d9c7a7"], [/jigarrang|коричн|brown|coffee|kofe/i, "#7b5135"], [/xaki|khaki|хаки/i, "#8f8a5c"], [/yashil|зел|green/i, "#3f8f5a"], [/ko.?k|син|blue/i, "#3b6fd1"], [/pushti|розов|pink/i, "#f2a7c3"], [/qizil|красн|red/i, "#d23b3b"], [/sariq|жёлт|желт|yellow/i, "#f2c230"], [/binafsha|фиолет|purple/i, "#8a5cc7"], [/kumush|серебр|silver/i, "#c0c4c8"], [/oltin|золот|gold/i, "#c9a54a"]];
+  const colorOf = (v) => { const c = COLS.find((x) => x[0].test(String(v || ""))); return c ? c[1] : ""; };
+  const isColorGrp = (g) => g.length > 1 && g.every((x) => x.variant && colorOf(x.variant) && !kgRange(x.variant));
   function kgRange(v) {
     const s0 = String(v || ""), f = (x) => parseFloat(String(x).replace(",", "."));
     let m = s0.match(/(\d+(?:[.,]\d+)?)\s*[-–—]\s*(\d+(?:[.,]\d+)?)\s*(?:kg|кг)/i); if (m) return [f(m[1]), f(m[2])];
@@ -495,7 +506,7 @@
 
   // ---------- Kichik bloklar ----------
   function buyBlock(p, big) {
-    if (!big && grpOf(p).length > 1 && grpOf(p).some(canBuy)) return `<button class="add" data-open="${esc(p.id)}">${t("pk_size")}</button>`;
+    if (!big && grpOf(p).length > 1 && grpOf(p).some(canBuy)) return `<button class="add" data-open="${esc(p.id)}">${t(isColorGrp(grpOf(p)) ? "pk_color" : "pk_size")}</button>`;
     if (!p.available) { const on = S.waits.includes(p.id); return `<button class="add notify ${on ? "on" : ""}" data-wait="${esc(p.id)}">${on ? (big ? t("notify_on") : "✅") : t(big ? "notify_me" : "notify_short")}</button>${big ? `<div class="hint" style="text-align:center">${t("notify_sub")}</div>` : ""}`; }
     if (!canBuy(p)) return `<button class="add" disabled>${t("ask_price")}</button>`;
     const q = S.cart[p.id] || 0;
@@ -550,7 +561,7 @@
     if (ended && !setInterval._f) { setInterval._f = 1; setTimeout(() => { setInterval._f = 0; S.products.forEach((p) => { if (p.sale_end && p.sale_end <= Date.now()) p.sale_end = 0; }); fetchCatalog(true); }, 4000); }
   }, 1000);
   function card(p) {
-    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${t("pk_sizes").replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${isColorGrp(grpOf(p)) ? `<span class="v-dots">${grpOf(p).map((x) => `<i class="v-dot${x.available ? "" : " off"}" style="background:${colorOf(x.variant)}"></i>`).join("")}</span>` + t("pk_colors").replace("{n}", grpOf(p).length) : t("pk_sizes").replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
   }
   function catTile(c) {
     const n = S.products.filter((p) => inCat(p, c.name)).length;
@@ -1969,7 +1980,8 @@
     const hasKg = g.some((x) => kgRange(lab(x)));
     const kg = Number(String(S.kg || "").replace(",", "."));
     const fit = (x) => { const r = kgRange(lab(x)); return kg > 0 && r && kg >= r[0] && kg <= r[1]; };
-    return `<div class="vars"><div class="lbl">${t("pk_size")}</div><div class="v-chips">${g.map((x) => `<button class="v-chip ${x.id === p.id ? "on" : ""} ${fit(x) ? "fit" : ""} ${x.available ? "" : "off"}" data-var="${esc(x.id)}"><b>${esc(tx(lab(x)))}</b><small>${x.price > 0 ? money(x.price) : "—"}${x.available ? "" : " · " + t("soon")}</small></button>`).join("")}</div>
+    const col = isColorGrp(g);
+    return `<div class="vars"><div class="lbl">${t(col ? "pk_color" : "pk_size")}</div><div class="v-chips">${g.map((x) => `<button class="v-chip ${x.id === p.id ? "on" : ""} ${fit(x) ? "fit" : ""} ${x.available ? "" : "off"}" data-var="${esc(x.id)}"><b>${col ? `<i class="v-dot" style="background:${colorOf(x.variant)}"></i>` : ""}${esc(tx(lab(x)))}</b><small>${x.available ? (x.price > 0 ? money(x.price) : "—") : t(col ? "pk_out" : "soon")}</small></button>`).join("")}</div>
       ${hasKg ? `<div class="kg-row"><span>⚖️ ${t("pk_kg")}</span><input id="kg" inputmode="decimal" value="${esc(S.kg || "")}" placeholder="8"></div>${kg > 0 ? `<div class="hint">${g.some(fit) ? t("pk_kg_fit") : t("pk_kg_none")}</div>` : ""}` : ""}</div>`;
   }
   function openSheet(id, keepScroll) {
@@ -2433,7 +2445,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 46;
+  const APP_V = 47;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});

@@ -449,6 +449,11 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .v-chip.on { border-color: #FCBA12; background: rgba(252,186,18,.14); }
 .v-chip.fit { box-shadow: 0 0 0 2px #2fb26a inset; }
 .v-chip.off { opacity: .55; }
+.v-chip.off b { text-decoration: line-through; }
+.v-chip b { display: inline-flex; align-items: center; gap: 6px; }
+.v-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); flex: none; }
+.v-dot.off { opacity: .35; }
+.v-dots { display: inline-flex; gap: 3px; margin-right: 5px; vertical-align: -1px; }
 .kg-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; font-weight: 700; }
 .kg-row input { width: 80px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid rgba(127,127,127,.3); font: inherit; background: transparent; color: inherit; }
 .stock-l { font-size: 13.5px; font-weight: 800; color: #2fb26a; margin: 6px 0 2px; }
