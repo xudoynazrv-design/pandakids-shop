@@ -102,6 +102,16 @@
     hide: ["🙈 Yashirish", "🙈 Скрыть", "🙈 Hide"], new_product: ["Yangi mahsulot", "Новый товар", "New product"], edit_product: ["Mahsulotni tahrirlash", "Изменить товар", "Edit product"],
     cat_form: ["Bo‘lim", "Раздел", "Category"], banner_form: ["Banner", "Баннер", "Banner"], adm_hint: ["O‘zgarishlar do‘konda darhol ko‘rinadi.", "Изменения сразу видны в магазине.", "Changes appear in the store right away."],
     up_h: ["🧺 Buni ham olasizmi?", "🧺 Возьмёте ещё?", "🧺 Add this too?"], also_h: ["🤝 Birga olishadi", "🤝 Покупают вместе", "🤝 Bought together"],
+    wrap_t: ["🎁 Sovg‘a qilib o‘rash", "🎁 Подарочная упаковка", "🎁 Gift wrap"], wrap_free: ["bepul", "бесплатно", "free"], wrap_line: ["🎁 Sovg‘a o‘rash", "🎁 Упаковка", "🎁 Gift wrap"],
+    wrap_sub: ["Chiroyli qadoqlab, ichiga tabrik yozuvini qo‘yamiz", "Красиво упакуем и вложим открытку", "We wrap it nicely and add a greeting card"],
+    wrap_note: ["✍️ Tabrik yozuvi (ixtiyoriy)", "✍️ Текст открытки (необязательно)", "✍️ Greeting card text (optional)"], wrap_ph: ["Masalan: Tug‘ilgan kuning muborak, Ali! 🎉", "Например: С днём рождения, Али! 🎉", "e.g. Happy birthday, Ali! 🎉"],
+    b_set: ["📦 To‘plam", "📦 Набор", "📦 Set"], set_in: ["📦 To‘plam ichida", "📦 В наборе", "📦 In this set"], sets_h: ["📦 Tayyor to‘plamlar", "📦 Готовые наборы", "📦 Ready sets"],
+    set_save: ["Alohida olsangiz {a} — to‘plamda {s} tejaysiz 🔥", "По отдельности {a} — в наборе экономия {s} 🔥", "Separately {a} — you save {s} with the set 🔥"],
+    f_set: ["📦 To‘plam tarkibi (ixtiyoriy)", "📦 Состав набора (необязательно)", "📦 Set contents (optional)"], set_pick: ["+ Mahsulot qo‘shish…", "+ Добавить товар…", "+ Add product…"],
+    h_set: ["Bir nechta mahsulotni bitta to‘plam qilib, arzonroq narxda soting. Narxni yuqorida o‘zingiz yozasiz. Tarkibdagi biror mahsulot tugasa, to‘plam ham o‘zi «tugagan» bo‘ladi; buyurtmada tarkibdagilar ombordan ayiriladi.",
+      "Продавайте несколько товаров одним набором дешевле. Цену укажите выше. Если товар из набора закончится, набор тоже станет «нет в наличии»; при заказе остатки списываются.",
+      "Sell several products as one cheaper set. Set the price above. If an item runs out, the set becomes unavailable; ordered items are deducted from stock."],
+    set_sum: ["Alohida narxi jami: {a}", "Отдельно в сумме: {a}", "Separately in total: {a}"],
     gift_left: ["Yana {s} qo‘shsangiz — {g} 🎁", "Добавьте ещё {s} — {g} 🎁", "Add {s} more — {g} 🎁"], gift_ok: ["🎉 Tabriklaymiz! Sizga {g}", "🎉 Поздравляем! Вам {g}", "🎉 Congrats! You get {g}"],
     rv_photo: ["📷 Rasm qo‘shish", "📷 Добавить фото", "📷 Add photo"], rv_photo_x: ["Rasmni olib tashlash", "Убрать фото", "Remove photo"],
     rv_bonus: ["🎁 Mahsulot rasmi bilan izoh qoldirsangiz — {b}lik promokod sovg‘a!", "🎁 Оставьте отзыв с фото товара — промокод на {b} в подарок!", "🎁 Leave a review with a photo — get a {b} promo code!"],
@@ -447,7 +457,8 @@
         else if (qs.get("go") === "orders") go("orders");
         else if (qs.get("reorder")) { S.pendingReorder = String(qs.get("reorder")); tryReorder(); }
         else if (qs.get("go") === "bday") { go("profile"); setTimeout(() => { const x = $("#bd-box"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 600); }
-        else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); } }
+        else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); }
+        else if (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.start_param === "admorders") { let n = 0; const w = setInterval(() => { if (isAdmin()) { clearInterval(w); go("admorders"); } else if (++n > 60) clearInterval(w); }, 250); } }
     } catch (e) {
       if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = () => fetchCatalog(true); }
     }
@@ -477,6 +488,7 @@
     let b = "";
     if (!p.available) b = `<span class="badge soon">${t("soon")}</span>`;
     else if (p.old_price > p.price && p.price > 0) b = `<span class="badge">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`;
+    else if (p.bundle && p.bundle.length) b = `<span class="badge new">${t("b_set")}</span>`;
     else if (p.isNew) b = `<span class="badge new">🆕 ${t("b_new")}</span>`;
     return b; // rasm ustida faqat bitta kichik belgi; video va "N ta qoldi" — rasm ostida (tags)
   }
@@ -610,6 +622,7 @@
     }
     const sale = uniq(S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0));
     const pop = uniq(S.products.filter((p) => p.available && p.popular));
+    const sets = S.products.filter((p) => p.available && p.bundle && p.bundle.length);
     const fresh = uniq(S.products.filter((p) => p.isNew));
     const ages = AGES.filter((a) => S.products.some((p) => p.ages.includes(a)));
     return heroHtml() + bannerHtml() + dealHtml() +
@@ -617,6 +630,7 @@
       `<div class="cats">${tops().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
       (recentList().length ? `<div class="sec"><div class="sec-h"><h2>${t("recent")}</h2></div><div class="row">${recentList().map(card).join("")}</div></div>` : "") +
       (sale.length ? `<div class="sec"><div class="sec-h"><h2>${t("sale")}</h2><span>${sale.length} ${t("pcs")}</span></div><div class="row">${sale.map(card).join("")}</div></div>` : "") +
+      (sets.length ? `<div class="sec"><div class="sec-h"><h2>${t("sets_h")}</h2><span>${sets.length} ${t("pcs")}</span></div><div class="row">${sets.map(card).join("")}</div></div>` : "") +
       (fresh.length ? `<div class="sec"><div class="sec-h"><h2>${t("new_arr")}</h2><span>${fresh.length} ${t("pcs")}</span></div><div class="row">${fresh.map(card).join("")}</div></div>` : "") +
       (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
       (ages.length ? `<div class="sec"><div class="sec-h"><h2>${t("by_age")}</h2></div><div class="ages">${ages.map((a) => `<button class="age-b" data-age-go="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>` : "") +
@@ -938,13 +952,15 @@
         ${f.delivery === "yetkazish" ? `<div class="f"><label>${t("payment")}</label><div class="infobox">${t("pre_card")}<br><small>${t("bts_note")}</small></div></div>`
           : bandUse() ? `<div class="f"><label>${t("payment")}</label>${seg("payment", [["karta", t("pk_band")], ["naqd", t("pk_shop")]])}<div class="hint">${f.payment === "karta" ? esc(t("pk_band_h").replace("{m}", minsTxt(S.settings.band.min || 120))) : t("pk_shop_h")}</div></div>`
           : `<div class="f"><label>${t("payment")}</label>${seg("payment", [["naqd", t("cash")], ["karta", t("card")]])}${bandOn() && !bandOk() ? `<div class="hint">${esc(t("pk_only").replace("{c}", bandCats().map(tx).join(", ")))}</div>` : ""}</div>`}
+        ${wrapHtml()}
         <div class="f"><label>${t("comment")}</label><textarea data-f="comment" placeholder="${t("comment_ph")}">${esc(f.comment)}</textarea></div>
         ${promoHtml()}
         ${ballHtml()}
       </div>
       <div class="sum">${disc().d ? `<div><span>${t("goods")}</span><span>${money(total())}</span></div><div class="disc"><span>${esc(disc().label)}</span><span>−${money(disc().d)}</span></div>` : ""}
         ${ballD() ? `${disc().d ? "" : `<div><span>${t("goods")}</span><span>${money(total())}</span></div>`}<div class="disc"><span>${t("ball_line")}</span><span>−${money(ballD())}</span></div>` : ""}
-        <div class="tot" style="${disc().d || ballD() ? "" : "border:0;margin:0;padding:0"}"><span>${disc().d || ballD() ? t("to_pay") : t("total")}</span><span>${money(payable())}</span></div>
+        ${wrapOn() ? `${disc().d || ballD() ? "" : `<div><span>${t("goods")}</span><span>${money(total())}</span></div>`}<div><span>${t("wrap_line")}</span><span>${wrapFee() ? "+" + money(wrapFee()) : t("wrap_free")}</span></div>` : ""}
+        <div class="tot" style="${disc().d || ballD() || wrapOn() ? "" : "border:0;margin:0;padding:0"}"><span>${disc().d || ballD() || wrapOn() ? t("to_pay") : t("total")}</span><span>${money(payable())}</span></div>
         ${f.delivery === "yetkazish" ? btsLine() : ""}<div style="font-size:12px"><span>${esc(note())}</span></div></div>`;
   }
   // BTS, promokod va do'st taklifi
@@ -965,7 +981,15 @@
     const b = (S.me && S.me.ball) || 0, mx = ((S.settings.ball || {}).max) || 30;
     return S.useBall && b > 0 ? Math.max(0, Math.min(b, Math.floor((total() - disc().d) * mx / 100))) : 0;
   }
-  const payable = () => total() - disc().d - ballD();
+  const wrapCfg = () => (S.settings.plus || {}).wrap || null;
+  const wrapOn = () => !!(S.form.wrap && wrapCfg());
+  const wrapFee = () => (wrapOn() ? Number(wrapCfg().price) || 0 : 0);
+  function wrapHtml() {
+    const w = wrapCfg(); if (!w) return "";
+    return `<div class="f"><button class="wrap-tog ${S.form.wrap ? "on" : ""}" data-wrap-tog><span class="wt-chk">${S.form.wrap ? "✓" : ""}</span><span><b>${t("wrap_t")} · ${w.price ? "+" + money(w.price) : t("wrap_free")}</b><small>${t("wrap_sub")}</small></span></button>
+      ${S.form.wrap ? `<textarea data-f="wrapNote" maxlength="150" rows="2" style="margin-top:8px" placeholder="${esc(t("wrap_ph"))}">${esc(S.form.wrapNote || "")}</textarea><div class="hint">${t("wrap_note")}</div>` : ""}</div>`;
+  }
+  const payable = () => total() - disc().d - ballD() + wrapFee();
   function ballHtml() {
     const b = (S.me && S.me.ball) || 0;
     if (b <= 0) return "";
@@ -1574,12 +1598,22 @@
   }
 
   // ---------- Admin: mahsulot formasi ----------
-  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ai: true }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim() }; }
+  function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ai: true, toplam: [] }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim(), toplam: (p.bundle || []).map((x) => ({ id: x.id, q: x.q })) }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
       list.map((c) => `<option value="${esc(c.name)}" ${norm(sel) === norm(c.name) ? "selected" : ""}>${c.parent ? "   › " : ""}${esc(c.name)}</option>`).join("");
+  }
+  function setEdHtml(e) {
+    const items = (e.toplam || []).map((x, i) => ({ p: byId(x.id), q: x.q, i })).filter((x) => x.p);
+    const sum = items.reduce((s2, x) => s2 + x.p.price * x.q, 0);
+    const opts = S.products.filter((x) => x.id !== e.id && !(x.bundle && x.bundle.length) && !(e.toplam || []).some((y) => y.id === x.id))
+      .sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${esc(x.id)}">${esc(x.name.slice(0, 50))}${x.price ? " — " + money(x.price) : ""}</option>`).join("");
+    return `<div class="f"><label>${t("f_set")}</label>${items.map((x) => `<div class="set-ed"><span>${esc(x.p.name)}<small>${money(x.p.price)}</small></span>
+      <div class="step"><button data-b-q="${x.i}:-1">−</button><b>${x.q}</b><button data-b-q="${x.i}:1">+</button></div><button class="set-x" data-b-rm="${x.i}">✕</button></div>`).join("")}
+      <select id="b-add"><option value="">${t("set_pick")}</option>${opts}</select>
+      ${items.length ? `<div class="hint"><b>${esc(t("set_sum").replace("{a}", money(sum)))}</b>${Number(e.narx) > 0 && sum > Number(e.narx) ? " · −" + money(sum - Number(e.narx)) : ""}</div>` : ""}<div class="hint">${t("h_set")}</div></div>`;
   }
   function viewEdit() {
     const e = S.ed;
@@ -1594,6 +1628,7 @@
       <div class="f"><label>${t("f_variant")}</label><input data-e="variant" value="${esc(e.variant || "")}" placeholder="3 (6–10 kg)"><div class="hint">${t("h_variant")}</div></div>
       <div class="f"><label>${t("f_price")}</label><input data-e="narx" value="${esc(e.narx)}" inputmode="numeric" placeholder="250000"><div class="hint">${t("h_price")}</div></div>
       <div class="f"><label>${t("f_stock")}</label><input data-e="soni" value="${esc(e.soni == null ? "" : e.soni)}" inputmode="numeric" placeholder="—"><div class="hint">${t("h_stock")}</div></div>
+      ${setEdHtml(e)}
       <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"><div class="hint">${t("h_old")}</div></div>
       <div class="f"><label>${t("f_sale")}</label><input type="datetime-local" data-e="aksiya" value="${esc(e.aksiya || "")}"><div class="hint">${t("h_sale")}</div></div>
       <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="${e.tavsif && e.tavsif.length > 200 ? 9 : 4}">${esc(e.tavsif)}</textarea><div class="hint">${t("h_desc")}</div>
@@ -1808,6 +1843,14 @@
     if (!list.length) return "";
     return `<div class="sim"><div class="sec-h"><h2 style="font-size:18px">${t("similar")}</h2></div><div class="row">${list.map(card).join("")}</div></div>`;
   }
+  function setItems(p) { return (p.bundle || []).map((x) => ({ p: byId(x.id), q: x.q })).filter((x) => x.p); }
+  function setSum(p) { return setItems(p).reduce((s2, x) => s2 + x.p.price * x.q, 0); }
+  function bundleHtml(p) {
+    const it = setItems(p); if (!it.length) return "";
+    const sum = setSum(p), sv = sum - p.price;
+    return `<div class="set-box"><div class="lbl">${t("set_in")}</div>${it.map((x) => `<div class="set-li" data-open="${esc(x.p.id)}"><img src="${esc(x.p.image || "")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(tx(x.p.name))}${x.q > 1 ? ` <b>× ${x.q}</b>` : ""}</span><small>${money(x.p.price * x.q)}</small></div>`).join("")}
+      ${sv > 0 ? `<div class="set-save">${esc(t("set_save").replace("{a}", money(sum)).replace("{s}", money(sv)))}</div>` : ""}</div>`;
+  }
   function variantsHtml(p) {
     const g = grpOf(p); if (g.length < 2) return "";
     const lab = (x) => x.variant || x.name;
@@ -1826,7 +1869,7 @@
     const sy = keepScroll && inner ? inner.scrollTop : 0;
     const desc = tx(p.description) || tx(p.category);
     el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${gallery(p)}<div class="body">
-      <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}${variantsHtml(p)}${p.available ? `<div class="stock-l">${p.stock != null && p.stock > 0 ? t("pk_stock").replace("{n}", p.stock) : t("pk_avail")}</div>` : ""}<div class="desc">${esc(desc)}</div>
+      <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}${variantsHtml(p)}${bundleHtml(p)}${p.available ? `<div class="stock-l">${p.stock != null && p.stock > 0 ? t("pk_stock").replace("{n}", p.stock) : t("pk_avail")}</div>` : ""}<div class="desc">${esc(desc)}</div>
       ${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>${t("video_btn")}</b><small>${t("video_sub")}</small></span></a>` : ""}
       ${buyBlock(p, true)}
       <div class="c-btns sh-btns"><button class="c-btn" data-share="${esc(p.id)}">${t("share")}</button><button class="c-btn" data-ask="${esc(p.id)}">${t("ask")}</button></div>
@@ -1885,11 +1928,12 @@
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
       region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "", useBall: !!ballD(),
+      wrap: wrapOn(), wrapNote: wrapOn() ? String(S.form.wrapNote || "").trim() : "",
     };
     // Darrov «Rahmat» ekrani; so'rov fonda (keepalive — ilova yopilsa ham yetib boradi). Xato bo'lsa savat qaytadi.
-    const back = { cart: Object.assign({}, S.cart), comment: S.form.comment, promo: Object.assign({}, S.promo), ball: S.useBall };
+    const back = { cart: Object.assign({}, S.cart), comment: S.form.comment, promo: Object.assign({}, S.promo), ball: S.useBall, wrap: S.form.wrap, wrapNote: S.form.wrapNote };
     S.sending = true; S.orderNo = ""; S.lastBand = null; S.orderPending = true;
-    S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.promo = { code: "", input: "" }; S.useBall = false;
+    S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.promo = { code: "", input: "" }; S.useBall = false; S.form.wrap = false; S.form.wrapNote = "";
     try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
     S.hist = []; go("done", true);
     try {
@@ -1903,7 +1947,7 @@
       if (S.view === "done") render();
     } catch (e) {
       S.sending = false; S.orderPending = false;
-      S.cart = back.cart; save("pk_cart", S.cart); S.form.comment = back.comment; S.promo = back.promo; S.useBall = back.ball;
+      S.cart = back.cart; save("pk_cart", S.cart); S.form.comment = back.comment; S.promo = back.promo; S.useBall = back.ball; S.form.wrap = back.wrap; S.form.wrapNote = back.wrapNote;
       try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (er) {}
       S.hist = ["cart"]; go("checkout", true);
       toast(e.message && e.message.length < 120 ? e.message : t("send_fail"));
@@ -2002,6 +2046,9 @@
     }
     if (d.asSave !== undefined) { const vals = Object.assign({}, S.as.values); adminCall({ op: "settings_save", values: vals }, t("saved"), () => render(), () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; }); return; }
     if (d.go) { go(d.go); return; }
+    if (d.wrapTog !== undefined) { S.form.wrap = !S.form.wrap; haptic(); render(); return; }
+    if (d.bRm !== undefined && S.ed) { S.ed.toplam.splice(Number(d.bRm), 1); haptic(); render(); return; }
+    if (d.bQ && S.ed) { const [i, dd] = d.bQ.split(":"), it = S.ed.toplam[Number(i)]; if (it) { it.q = Math.max(1, Math.min(20, it.q + Number(dd))); render(); } return; }
     if (d.seg) { S.form[d.seg] = d.v; if (d.seg === "delivery" && d.v === "olib" && bandUse()) S.form.payment = "karta"; saveForm(); haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
@@ -2094,7 +2141,7 @@
         adminCall({ op: "save", p: e2 }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); openSheet(p0.id); }, () => {
           Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya, price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
             available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: e2.images.slice(), image: imgUrl(e2.images[0], 600),
-            stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "" });
+            stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "", bundle: (e2.toplam || []).map((x) => ({ id: x.id, q: x.q })) });
           delete p0._h;
         });
         return;
@@ -2173,7 +2220,7 @@
       if (had !== has) { const pos = x.selectionStart; render(); const nx = document.querySelector(`[data-otrek="${o.no}"]`); if (nx) { nx.focus(); nx.setSelectionRange(pos, pos); } }
       return;
     }
-    if (x.dataset.f) { S.form[x.dataset.f] = x.value; const box = x.closest(".f"); if (box) box.classList.remove("err"); if (x.dataset.f !== "comment") saveForm(); }
+    if (x.dataset.f) { S.form[x.dataset.f] = x.value; const box = x.closest(".f"); if (box) box.classList.remove("err"); if (x.dataset.f !== "comment" && x.dataset.f !== "wrapNote") saveForm(); }
   });
   document.addEventListener("change", async (e) => {
     const x = e.target;
@@ -2181,6 +2228,7 @@
     if (x.dataset && x.dataset.e && x.type === "checkbox") { S.ed[x.dataset.e] = x.checked; return; }
     if (x.dataset && x.dataset.pe && x.type === "checkbox" && S.pe) { S.pe[x.dataset.pe] = x.checked; return; }
     if (x.id === "sort-sel") { S.sort = x.value; render(); return; }
+    if (x.id === "b-add" && S.ed && x.value) { const ex = S.ed.toplam.find((y) => y.id === x.value); if (ex) ex.q = Math.min(20, ex.q + 1); else S.ed.toplam.push({ id: x.value, q: 1 }); haptic(); render(); return; }
     if (x.dataset && x.dataset.xf) { setPath(x.dataset.xf, x.type === "checkbox" ? x.checked : x.value); return; }
     if (x.dataset && x.dataset.zfCol && S.zf) { S.zf.cols[x.dataset.zfCol] = x.value; S.zf.rep = null; render(); return; }
     if (x.id === "zf-file" && x.files[0]) { S.zfBusy = true; S.zf = null; render(); try { await zfRead(x.files[0]); } catch (er) { toast(er.message || "Faylni o‘qib bo‘lmadi"); } S.zfBusy = false; render(); return; }
@@ -2239,7 +2287,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 42;
+  const APP_V = 43;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
