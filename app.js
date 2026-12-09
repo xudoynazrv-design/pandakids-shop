@@ -250,8 +250,10 @@
     pack_btn: ["📄 PDF qilib yuborish ({n} ta)"], pack_sent: ["📄 PDF botga yuborildi"], pack_none: ["Qadoqlanadigan buyurtma yo‘q"], pack_all: ["Hammasini belgilash"],
     sc_h: ["Shtrix-kodni kamera bilan skanerlang, qo‘l skaneri bilan o‘qiting yoki raqamini yozing. Mahsulot topilsa — kelgan sonini yozib, omborga qo‘shasiz."],
     sc_cam: ["📷 Kamera bilan skanerlash"], sc_ph: ["Shtrix-kod: 4600000000000"], sc_find: ["Topish"], sc_add: ["📥 Omborga qo‘shish (+{n})"], sc_sub: ["➖ Ayirish (−{n})"],
-    sc_done: ["✅ Omborga qo‘shildi"], sc_nf: ["Bu kod hech qaysi mahsulotga bog‘lanmagan. Qaysi mahsulot ekanini tanlang — keyingi safar darrov taniydi:"],
-    sc_link: ["🔗 Bog‘lash"], sc_linked: ["✅ Kod bog‘landi"], sc_now: ["Hozir omborda: {n}"], sc_nocam: ["Kamerani ochib bo‘lmadi. Kodni qo‘lda yozing yoki qo‘l skaneridan foydalaning."],
+    sc_done: ["✅ Omborga qo‘shildi"], sc_nf: ["Yoki do‘konda bor mahsulotga bog‘lang — keyingi safar darrov taniydi:"],
+    sc_link: ["🔗 Bog‘lash"], sc_look: ["Internetdagi shtrix-kod bazalaridan qidirilmoqda…"], sc_web: ["🌐 Internet bazasida topildi:"],
+    sc_noweb: ["🌐 Internet bazalarida topilmadi (ko‘p o‘yinchoqlarda shunday). Yangi mahsulot qiling: rasmga oling — AI nom va tavsif yozadi."],
+    sc_new: ["➕ Yangi mahsulot (shu kod bilan)"], sc_linked: ["✅ Kod bog‘landi"], sc_now: ["Hozir omborda: {n}"], sc_nocam: ["Kamerani ochib bo‘lmadi. Kodni qo‘lda yozing yoki qo‘l skaneridan foydalaning."],
     pf_h: ["To‘langan buyurtmalar bo‘yicha. Tannarxni mahsulot tahrirlashda yozasiz."], pf_rev: ["Tushum"], pf_cost: ["Tannarx"], pf_profit: ["Sof foyda"], pf_orders: ["To‘langan buyurtma"],
     pf_nocost: ["⚠️ {n} ta buyurtmada tannarxi yozilmagan mahsulot bor ({s}) — foydaga qo‘shilmadi"], pf_noprods: ["📝 {n} ta mahsulotga tannarx yozilmagan"], pf_top: ["🏆 Eng foydali mahsulotlar"],
     adm_qr: ["📷 QR: mahsulot berish"], adm_qr_scan: ["📷 QR-kodni skanerlash"], adm_qr_ph: ["Raqam va kod: 1023 482913"], adm_qr_find: ["Topish"],
@@ -1435,8 +1437,9 @@
   // ---------- Skaner: kirim ----------
   function scFind(code) {
     code = String(code || "").replace(/\s/g, "");
-    S.sc = Object.assign(S.sc || {}, { code: code, n: 1, linkId: "" });
+    S.sc = Object.assign(S.sc || {}, { code: code, n: 1, linkId: "", look: null });
     S.sc.p = code ? S.products.find((p) => p.barcode === code) || null : null;
+    if (code && !S.sc.p) { S.sc.look = { busy: true }; api({ action: "admin", op: "barcode_lookup", code: code }).then((r) => { if (S.sc.code === code) { S.sc.look = r; render(); } }).catch(() => { if (S.sc.code === code) { S.sc.look = { found: false }; render(); } }); }
     if (S.sc.p) haptic("medium"); else try { IN_TG && tg.HapticFeedback.notificationOccurred("warning"); } catch (e) {}
     render();
   }
@@ -1460,7 +1463,9 @@
         <div class="kg-row" style="margin-top:10px"><div class="step" style="width:140px"><button data-sc-n="-1">−</button><b>${c.n}</b><button data-sc-n="1">+</button></div><input id="sc-n" inputmode="numeric" value="${c.n}" style="width:90px"></div>
         <button class="add big-btn" data-sc-add="1" ${c.busy ? "disabled" : ""}>${esc(t("sc_add").replace("{n}", c.n))}</button>
         <button class="c-btn" style="margin-top:8px" data-sc-add="-1" ${c.busy ? "disabled" : ""}>${esc(t("sc_sub").replace("{n}", c.n))}</button>`
-      : c.code ? `<div class="infobox" style="margin-top:12px">${t("sc_nf")}</div><select id="sc-link" style="margin-top:8px"><option value="">—</option>${opts}</select>
+      : c.code ? `${c.look && c.look.busy ? `<div class="infobox" style="margin-top:12px">🔎 ${t("sc_look")}</div>` : c.look && c.look.found ? `<div class="li" style="margin-top:12px">${c.look.image ? `<div class="pic"><img src="${esc(c.look.image)}" alt=""></div>` : ""}<div class="mid"><div class="muted">${t("sc_web")}</div><div class="name">${esc(c.look.name)}</div></div></div>` : c.look ? `<div class="infobox" style="margin-top:12px">${t("sc_noweb")}</div>` : ""}
+        ${isAdmin() ? `<button class="add big-btn" data-sc-new style="margin-top:10px">${t("sc_new")}</button>` : ""}
+        <div class="infobox" style="margin-top:12px">${t("sc_nf")}</div><select id="sc-link" style="margin-top:8px"><option value="">—</option>${opts}</select>
         <button class="add big-btn" data-sc-link ${c.linkId && !c.busy ? "" : "disabled"}>${t("sc_link")}</button>` : ""}</div>`;
   }
   function viewAdmBackup() {
@@ -2163,6 +2168,7 @@
       return;
     }
     if (d.scCam !== undefined) { scCam(); return; }
+    if (d.scNew !== undefined) { const c = S.sc, e = newEd(); e.shtrix = c.code; e.soni = ""; if (c.look && c.look.found) { e.nomi = c.look.name || ""; if (c.look.image) e.images = [c.look.image]; } S.ed = e; go("edit"); return; }
     if (d.scFind !== undefined) { scFind(($("#sc-in") || {}).value); return; }
     if (d.scN) { S.sc.n = Math.max(1, Math.min(9999, S.sc.n + Number(d.scN))); render(); return; }
     if (d.scAdd) {
@@ -2426,7 +2432,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 44;
+  const APP_V = 45;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
