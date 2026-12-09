@@ -2309,11 +2309,11 @@
       const e2 = S.ed;
       if (e2.nomi.trim().length < 2) { const b = $("#e-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
       const p0 = e2.id && byId(e2.id);
-      if (p0 && !e2.uploads.length && !e2.ai) {
+      if (p0 && !e2.ai) {
         // Mavjud mahsulot, yangi rasm/AI yo'q: darrov ko'rinadi
         adminCall({ op: "save", p: e2 }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); openSheet(p0.id); }, () => {
           Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya, price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
-            available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: e2.images.slice(), image: imgUrl(e2.images[0], 600),
+            available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: (e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads)).slice(0, 10), image: imgUrl((e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads))[0], 600),
             stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "", colors: parseCols(e2.ranglar), bundle: (e2.toplam || []).map((x) => ({ id: x.id, q: x.q })) });
           if (S.costs && e2.tannarx !== undefined) { S.costs[p0.id] = Number(e2.tannarx) || 0; save("pk_costs", S.costs); }
           delete p0._h;
@@ -2464,7 +2464,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 48;
+  const APP_V = 49;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
