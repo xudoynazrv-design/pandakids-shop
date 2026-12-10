@@ -834,7 +834,7 @@
     ["💬 Mijoz fikrlari", "4–5 yulduzli izoh admin guruhiga «📢 Kanalga chiqarish» tugmasi bilan keladi. Chiqsa, mijozga ham xabar boradi.", ["fikr_kanal"]],
     ["📣 Guruhni o'stirish", "Har kuni 10 xil shablondan biri chiqadi, «Do'stlarga yuborish» tugmasi bilan. Kechagisi o'chiriladi.", ["guruh_eslatma", "guruh_eslatma_soat"]],
     ["🙋 Savol-javob kuni", "Haftada bir kun e'lon chiqadi va pin qilinadi; shu kuni yangi a'zolar ham do'st qo'shmasdan yoza oladi.", ["savol_kuni", "savol_soat"]],
-    ["📢 Kanal postlari", "Post ustaxonasi: «Yangi postlar» guruhida /postlar deb yozing.", ["izoh_narx", "post_soat", "post_hisobot", "top5_post", "top5_kun"]],
+    ["📢 Kanal postlari", "Post ustaxonasi: «Yangi postlar» guruhida /postlar deb yozing.", ["post_narx", "izoh_narx", "post_soat", "post_hisobot", "top5_post", "top5_kun"]],
   ];
   function viewAdmGrp() {
     const a = S.as || {};
@@ -845,7 +845,7 @@
     const by = {}; a.list.forEach((x) => { by[x.key] = x; });
     const val = (k) => (k in a.values ? a.values[k] : (by[k] || {}).value) || "";
     const on = (v) => /^(ha|yes|true|1|да)$/i.test(String(v).trim());
-    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "yo'q", guruh_eslatma: "ha", guruh_eslatma_soat: "12", savol_kuni: "3", kun_savoli: "ha", kun_savoli_soat: "16", bayram_post: "ha", bayram_oldin: "2", bayramlar: "2027-03-10 Ramazon hayiti; 2027-05-17 Qurbon hayiti", fikr_kanal: "ha", top5_post: "ha", top5_kun: "5", savol_soat: "10", post_hisobot: "ha", post_soat: "10, 19" };
+    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "yo'q", guruh_eslatma: "ha", guruh_eslatma_soat: "12", savol_kuni: "3", kun_savoli: "ha", kun_savoli_soat: "16", bayram_post: "ha", bayram_oldin: "2", bayramlar: "2027-03-10 Ramazon hayiti; 2027-05-17 Qurbon hayiti", fikr_kanal: "ha", top5_post: "ha", post_narx: "yo'q", top5_kun: "5", savol_soat: "10", post_hisobot: "ha", post_soat: "10, 19" };
     const field = (k) => {
       const x = by[k]; if (!x) return "";
       const v = val(k) || DEF[k] || "";
@@ -2523,7 +2523,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 56;
+  const APP_V = 57;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
