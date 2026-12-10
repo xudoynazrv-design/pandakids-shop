@@ -492,7 +492,10 @@
       if (!data.ok) throw new Error(data.error || "katalog");
       save("pk_catalog", data); setCatalog(data); render();
       if (S.sheetId) openSheet(S.sheetId);
-      else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const pid = new URLSearchParams(location.search).get("p"); const qs = new URLSearchParams(location.search);
+      else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const qs = new URLSearchParams(location.search);
+        // t.me/<bot>/shop?startapp=p_<id> — kanal izohidagi «Narxini ko'rish» (/start bosmagan odam ham to'g'ri mahsulotga tushadi)
+        const sp = String((IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "");
+        const pid = qs.get("p") || (/^p_/.test(sp) ? sp.slice(2) : "");
         if (pid && byId(pid)) { openSheet(pid); if (qs.get("rev")) setTimeout(() => { const x = $("#rv-text"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 500); }
         else if (qs.get("promo")) { S.promo.input = String(qs.get("promo")).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30); go("cart"); toast("🎁 " + S.promo.input); }
         else if (qs.get("go") === "cart") go("cart");
@@ -833,7 +836,7 @@
     const by = {}; a.list.forEach((x) => { by[x.key] = x; });
     const val = (k) => (k in a.values ? a.values[k] : (by[k] || {}).value) || "";
     const on = (v) => /^(ha|yes|true|1|да)$/i.test(String(v).trim());
-    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "ha", post_soat: "10, 19" };
+    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "yo'q", post_soat: "10, 19" };
     const field = (k) => {
       const x = by[k]; if (!x) return "";
       const v = val(k) || DEF[k] || "";
@@ -2509,7 +2512,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 51;
+  const APP_V = 52;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
