@@ -115,6 +115,7 @@
     gift_left: ["Yana {s} qo‘shsangiz — {g} 🎁", "Добавьте ещё {s} — {g} 🎁", "Add {s} more — {g} 🎁"], gift_ok: ["🎉 Tabriklaymiz! Sizga {g}", "🎉 Поздравляем! Вам {g}", "🎉 Congrats! You get {g}"],
     rv_photo: ["📷 Rasm qo‘shish", "📷 Добавить фото", "📷 Add photo"], rv_photo_x: ["Rasmni olib tashlash", "Убрать фото", "Remove photo"],
     rv_bonus: ["🎁 Mahsulot rasmi bilan izoh qoldirsangiz — {b}lik promokod sovg‘a!", "🎁 Оставьте отзыв с фото товара — промокод на {b} в подарок!", "🎁 Leave a review with a photo — get a {b} promo code!"],
+    sold_w: ["Bu hafta {n} ta sotildi", "{n} шт. продано за неделю", "{n} sold this week"],
     rv_chan: ["📢 Eng yaxshi fikrlar Panda Kids kanalida chiqadi!", "📢 Лучшие отзывы публикуем в канале Panda Kids!", "📢 The best reviews are featured on the Panda Kids channel!"],
     rv_bonus2: ["🎁 Izoh qoldirsangiz — {b}lik promokod sovg‘a!", "🎁 Оставьте отзыв — промокод на {b} в подарок!", "🎁 Leave a review — get a {b} promo code!"],
     rv_bonus_ok: ["🎁 Bonus promokod botga yuborildi!", "🎁 Бонусный промокод отправлен в бот!", "🎁 Bonus promo code sent to the bot!"],
@@ -466,6 +467,7 @@
     S.cats = cats;
     S.banners = (data.banners || []).map((b) => ({ k: b.k, image: imgUrl(b.image, 1200), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || ""), link: String(b.link || "") }));
     S.reviews = data.reviews || {};
+    S.sold = data.sold || {};
     if (S.favs.length && Date.now() - (load("pk_favsync", 0) || 0) > 864e5) favSync();
     S.also = data.also || {};
     S.tr = data.tr || { ru: {}, en: {} };
@@ -578,8 +580,9 @@
     document.querySelectorAll("[data-cd]").forEach((el) => { const ms = Number(el.dataset.cd) - Date.now(); const b = el.querySelector("b"); if (b) b.textContent = cdText(ms); if (ms <= 0) ended = true; });
     if (ended && !setInterval._f) { setInterval._f = 1; setTimeout(() => { setInterval._f = 0; S.products.forEach((p) => { if (p.sale_end && p.sale_end <= Date.now()) p.sale_end = 0; }); fetchCatalog(true); }, 4000); }
   }, 1000);
+  const soldLine = (p) => S.sold && S.sold[p.id] >= 2 ? `<div class="sold">🔥 ${t("sold_w").replace("{n}", S.sold[p.id])}</div>` : "";
   function card(p) {
-    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${isColorGrp(grpOf(p)) ? `<span class="v-dots">${grpOf(p).map((x) => `<i class="v-dot${x.available ? "" : " off"}" style="background:${colorOf(x.variant)}"></i>`).join("")}</span>` + t("pk_colors").replace("{n}", grpOf(p).length) : t("pk_sizes").replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${isColorGrp(grpOf(p)) ? `<span class="v-dots">${grpOf(p).map((x) => `<i class="v-dot${x.available ? "" : " off"}" style="background:${colorOf(x.variant)}"></i>`).join("")}</span>` + t("pk_colors").replace("{n}", grpOf(p).length) : t("pk_sizes").replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${soldLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
   }
   function catTile(c) {
     const n = S.products.filter((p) => inCat(p, c.name)).length;
@@ -831,7 +834,7 @@
     ["💬 Mijoz fikrlari", "4–5 yulduzli izoh admin guruhiga «📢 Kanalga chiqarish» tugmasi bilan keladi. Chiqsa, mijozga ham xabar boradi.", ["fikr_kanal"]],
     ["📣 Guruhni o'stirish", "Har kuni 10 xil shablondan biri chiqadi, «Do'stlarga yuborish» tugmasi bilan. Kechagisi o'chiriladi.", ["guruh_eslatma", "guruh_eslatma_soat"]],
     ["🙋 Savol-javob kuni", "Haftada bir kun e'lon chiqadi va pin qilinadi; shu kuni yangi a'zolar ham do'st qo'shmasdan yoza oladi.", ["savol_kuni", "savol_soat"]],
-    ["📢 Kanal postlari", "Post ustaxonasi: «Yangi postlar» guruhida /postlar deb yozing.", ["izoh_narx", "post_soat", "post_hisobot"]],
+    ["📢 Kanal postlari", "Post ustaxonasi: «Yangi postlar» guruhida /postlar deb yozing.", ["izoh_narx", "post_soat", "post_hisobot", "top5_post", "top5_kun"]],
   ];
   function viewAdmGrp() {
     const a = S.as || {};
@@ -842,7 +845,7 @@
     const by = {}; a.list.forEach((x) => { by[x.key] = x; });
     const val = (k) => (k in a.values ? a.values[k] : (by[k] || {}).value) || "";
     const on = (v) => /^(ha|yes|true|1|да)$/i.test(String(v).trim());
-    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "yo'q", guruh_eslatma: "ha", guruh_eslatma_soat: "12", savol_kuni: "3", kun_savoli: "ha", kun_savoli_soat: "16", bayram_post: "ha", bayram_oldin: "2", bayramlar: "2027-03-10 Ramazon hayiti; 2027-05-17 Qurbon hayiti", fikr_kanal: "ha", savol_soat: "10", post_hisobot: "ha", post_soat: "10, 19" };
+    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "yo'q", guruh_eslatma: "ha", guruh_eslatma_soat: "12", savol_kuni: "3", kun_savoli: "ha", kun_savoli_soat: "16", bayram_post: "ha", bayram_oldin: "2", bayramlar: "2027-03-10 Ramazon hayiti; 2027-05-17 Qurbon hayiti", fikr_kanal: "ha", top5_post: "ha", top5_kun: "5", savol_soat: "10", post_hisobot: "ha", post_soat: "10, 19" };
     const field = (k) => {
       const x = by[k]; if (!x) return "";
       const v = val(k) || DEF[k] || "";
@@ -2202,6 +2205,8 @@
     if (d.share) {
       const p = byId(d.share); if (!p) return;
       const uid = IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : "";
+      // Telegram ichida: chiroyli karta (rasm, narx, «Buyurtma berish» tugmasi) — do'st yoki guruhni tanlab yuboriladi
+      if (IN_TG && tg.switchInlineQuery) { try { tg.switchInlineQuery("#" + p.id + (uid ? " r" + uid : ""), ["users", "groups", "channels"]); return; } catch (e) {} }
       const link = "https://t.me/" + BOT + "?start=p_" + p.id + (uid ? "_r" + uid : "");
       openLink("https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(t("share_p") + "\n🛍 " + tx(p.name) + (p.price ? " — " + money(p.price) : "")));
       return;
@@ -2518,7 +2523,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 55;
+  const APP_V = 56;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
