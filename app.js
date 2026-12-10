@@ -817,6 +817,35 @@
       <div class="muted" style="font-size:12px">${t("adm_hint")}</div></div>`;
   }
 
+  // ---------- Guruh va kanal sozlamalari (qo'riqchi, tun rejimi, reyting, postlar) ----------
+  const GRP_SET = [
+    ["🛡 Guruh qo'riqchisi", "Havola, reklama, so'kinish va arabcha yozuv o'chiriladi; kirdi-chiqdi tozalanadi; begona botlar chiqariladi.", ["telegram_guruh", "guruh_himoya", "guruh_taklif", "havola_mute", "media_limit"]],
+    ["🌙 Tungi sekin rejim", "Tunda har kim belgilangan vaqtda faqat 1 ta xabar yozadi.", ["tun_rejim", "tun_soat", "tun_sekin"]],
+    ["🏆 Haftalik reyting", "Guruhga eng ko'p do'st qo'shganlar ro'yxati soat 10:00 da chiqadi.", ["haftalik_reyting", "haftalik_kun", "haftalik_sovga"]],
+    ["📢 Kanal postlari", "Post ustaxonasi: «Yangi postlar» guruhida /postlar deb yozing.", ["izoh_narx", "post_soat"]],
+  ];
+  function viewAdmGrp() {
+    const a = S.as || {};
+    const head = header("🛡 Guruh va kanal");
+    if (a.loading) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
+    if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
+    if (!a.list) return head;
+    const by = {}; a.list.forEach((x) => { by[x.key] = x; });
+    const val = (k) => (k in a.values ? a.values[k] : (by[k] || {}).value) || "";
+    const on = (v) => /^(ha|yes|true|1|да)$/i.test(String(v).trim());
+    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "ha", post_soat: "10, 19" };
+    const field = (k) => {
+      const x = by[k]; if (!x) return "";
+      const v = val(k) || DEF[k] || "";
+      const label = String(x.label || k).replace(/:\s*ha \/ yo'q.*$/i, "");
+      if (/ha \/ yo'q/i.test(x.label)) return `<label class="sw"><input type="checkbox" data-as="${esc(k)}" ${on(v) ? "checked" : ""}><span>${esc(label)}</span></label>`;
+      return `<div class="f"><label>${esc(label)}</label><input data-as="${esc(k)}" value="${esc(v)}" ${/^\d+$/.test(DEF[k] || "") ? 'inputmode="numeric"' : ""}></div>`;
+    };
+    return head + `<div class="form">${GRP_SET.map(([title, hint, keys]) => `<div class="lbl" style="margin-top:14px">${esc(title)}</div><div class="hint">${esc(hint)}</div>${keys.map(field).join("")}`).join("")}
+      <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
+      <div class="muted" style="font-size:12px">Saqlangandan keyin guruhda darrov ishlaydi.</div></div>`;
+  }
+
   // ---------- Admin bo'limi ----------
   function viewAdmQr() {
     const q = S.qr || (S.qr = {});
@@ -859,6 +888,7 @@
         ${tile('data-go="admcats"', "📂", t("adm_cats").replace(/^\S+\s/, ""), S.cats.length + " " + t("pcs"))}
         ${tile('data-go="admbanners"', "🖼", t("adm_banners").replace(/^\S+\s/, ""), S.banners.length + " " + t("pcs"))}
         ${tile('data-adm="settings"', "⚙️", t("adm_settings").replace(/^\S+\s/, ""))}
+        ${tile('data-adm="grp"', "🛡", "Guruh va kanal")}
         ${tile('data-go="admreport"', "📊", t("adm_report").replace(/^\S+\s/, ""))}
         ${tile('data-go="admpeople"', "📈", t("adm_people").replace(/^\S+\s/, ""))}
         ${tile('data-go="admsearch"', "🔍", t("adm_srch").replace(/^\S+\s/, ""))}
@@ -1202,7 +1232,7 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const ADM = ["admin", "admorders", "admsettings", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup", "admbday", "admearn", "admcontest", "admbc", "admzf", "admnp", "admqr"];
+    const ADM = ["admin", "admorders", "admsettings", "admgrp", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup", "admbday", "admearn", "admcontest", "admbc", "admzf", "admnp", "admqr"];
     const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && (S.view === "help" || S.view === "ref")) || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
@@ -1871,14 +1901,14 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admgrp: viewAdmGrp, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
     const keep = [...document.querySelectorAll(".row, .cats, .banners")].map((el) => el.scrollLeft);
     const y = window.scrollY;
     app.innerHTML = (VIEWS[v] || viewHome)();
-    const showNav = !["checkout", "edit", "catedit", "banner", "admsettings", "promoedit"].includes(v);
+    const showNav = !["checkout", "edit", "catedit", "banner", "admsettings", "admgrp", "promoedit"].includes(v);
     $("#nav").innerHTML = showNav ? navHtml() : "";
     $("#nav").classList.toggle("hidden", !showNav);
     document.body.classList.toggle("has-nav", showNav);
@@ -2192,7 +2222,7 @@
     if (d.ageGo) { S.age = d.ageGo; go("age"); return; }
     if (d.age !== undefined) { S.age = d.age; haptic(); render(); return; }
     if (d.ageTog) { const y = S.ed.yosh; const i = y.indexOf(d.ageTog); i >= 0 ? y.splice(i, 1) : y.push(d.ageTog); haptic(); render(); return; }
-    if (d.adm) { go(d.adm === "orders" ? "admorders" : "admsettings"); loadAdm(d.adm); return; }
+    if (d.adm) { go(d.adm === "orders" ? "admorders" : d.adm === "grp" ? "admgrp" : "admsettings"); loadAdm(d.adm === "grp" ? "settings" : d.adm); return; }
     if (d.admReload) { loadAdm(d.admReload); return; }
     if (d.ost) { const a = S.ao; const o = a.list.find((x) => x.no === d.no); const cur = a.ed[d.no] || { status: o.status, trek: o.trek }; a.ed[d.no] = Object.assign({}, cur, { status: d.ost }); haptic(); render(); return; }
     if (d.osave) {
@@ -2401,7 +2431,7 @@
     if (x.dataset.e && S.ed) { S.ed[x.dataset.e] = val; const b = x.closest(".f"); if (b) b.classList.remove("err"); return; }
     if (x.dataset.c && S.ce) { S.ce[x.dataset.c] = val; return; }
     if (x.dataset.b && S.be) { S.be[x.dataset.b] = val; return; }
-    if (x.dataset.as && S.as) { S.as.values[x.dataset.as] = x.value; return; }
+    if (x.dataset.as && S.as) { S.as.values[x.dataset.as] = x.type === "checkbox" ? (x.checked ? "ha" : "yo'q") : x.value; if (x.type === "checkbox") render(); return; }
     if (x.dataset.otrek && S.ao) {
       const o = S.ao.list.find((y) => y.no === x.dataset.otrek); const cur = S.ao.ed[o.no] || { status: o.status, trek: o.trek };
       const had = cur.status !== o.status || cur.trek !== o.trek;
@@ -2479,7 +2509,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 50;
+  const APP_V = 51;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
