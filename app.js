@@ -170,6 +170,7 @@
     rcpt_ok: ["Chek yuborildi ✅ Tekshirib tasdiqlaymiz", "Чек отправлен ✅ Проверим и подтвердим", "Receipt sent ✅ We'll confirm it soon"], rcpt_busy: ["Chek yuborilmoqda...", "Отправка чека...", "Sending receipt..."],
     f_stock: ["Omborda nechta bor (ixtiyoriy)"], h_stock: ["Son yozsangiz: har sotuvda o‘zi kamayadi, 0 bo‘lsa «Tugadi» bo‘ladi, 2 tadan kam qolsa guruhga eslatma keladi, mijozga «Faqat N ta qoldi» ko‘rinadi. Buyurtma bekor qilinsa, soni qaytadi. Bo‘sh qoldirsangiz — son hisoblanmaydi."],
     adm_clients: ["👥 Mijozlar bazasi"], adm_tpl: ["⚡ Tez javoblar"], rep_day: ["Bugun"], rep_week: ["7 kun"], rep_month: ["Shu oy"],
+    dm_btn: ["Bot orqali", "Через бота", "Via bot"], dm_sent: ["Admin guruhiga yuborildi — o‘sha xabarga «Reply» qilib yozing, bot mijozga yetkazadi", "Отправлено в группу админов — ответьте (Reply) на то сообщение, бот передаст клиенту", "Sent to the admin group — reply to that message, the bot will deliver it"],
     cl_orders: ["ta buyurtma"], cl_paid: ["to‘langan"], cl_total: ["mijoz xarid qilgan"], cl_repeat: ["qayta xarid qilgan"], cl_users: ["botdagi foydalanuvchi"], cl_search: ["Ism, telefon yoki @username..."],
     tpl_hint: ["Mijoz botga yozganda yoki mahsulot haqida savol berganda, admin guruhida shu tugmalar chiqadi — bosilsa javob mijozga darhol boradi. {karta} o‘rniga karta raqami, {telefon} o‘rniga telefon qo‘yiladi."],
     tpl_name: ["Tugma nomi (qisqa)"], tpl_text: ["Javob matni"], tpl_add: ["➕ Shablon qo‘shish"],
@@ -584,23 +585,31 @@
     return `<div class="top">${IN_TG ? "" : `<button class="back" data-back>←</button>`}<h1>${title}</h1>${extra || ""}</div>`;
   }
 
-  // ---------- Banner karuseli (har 5 soniyada aylanadi) ----------
+  // ---------- Banner karuseli (har 5 soniyada aylanadi, cheksiz: oxiridan keyin yana 1-banner) ----------
+  // Tartib: [oxirgisining nusxasi, 1..n, birinchisining nusxasi]. Nusxaga yetganda sezdirmasdan asl bannerga sakraydi.
   function bannerHtml() {
     if (!S.banners.length) return "";
     const kind = (b) => /instagram\.com/.test(b.link) ? "ig" : /youtu\.?be/.test(b.link) ? "yt" : /t\.me\//.test(b.link) ? "tg" : "";
     const deco = (b, i) => ({ ig: "📸", yt: "▶️", tg: /guruh|chat|01$/i.test(b.title + b.link) ? "👥" : "📢" })[kind(b)] || (b.category ? emo(b.category) : ["🐼", "🎁", "🧸"][i % 3]);
-    return `<div class="carousel"><div class="banners">${S.banners.map((b, i) => `
+    const one = (b, i) => `
       <button class="banner g${i % 4} ${kind(b)} ${b.image ? "has-img" : ""}" ${b.link ? `data-link="${esc(b.link)}"` : b.category ? `data-cat="${esc(b.category)}"` : ""}>
         ${b.image ? `<img src="${esc(b.image)}" alt="" loading="lazy">` : `<span class="b-deco">${deco(b, i)}</span>`}
-        <div class="b-txt">${b.title ? `<b>${esc(tx(b.title))}</b>` : ""}${b.text ? `<span>${esc(tx(b.text))}</span>` : ""}</div></button>`).join("")}</div>
-      ${S.banners.length > 1 ? `<div class="dots">${S.banners.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>`;
+        <div class="b-txt">${b.title ? `<b>${esc(tx(b.title))}</b>` : ""}${b.text ? `<span>${esc(tx(b.text))}</span>` : ""}</div></button>`;
+    const n = S.banners.length, loop = n > 1;
+    const list = S.banners.map((b, i) => one(b, i)).join("");
+    return `<div class="carousel"><div class="banners${loop ? " loop" : ""}">${loop ? one(S.banners[n - 1], n - 1) : ""}${list}${loop ? one(S.banners[0], 0) : ""}</div>
+      ${loop ? `<div class="dots">${S.banners.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}</div>`;
   }
-  let lastTouch = 0;
+  const bW = (el) => el.children[0].offsetWidth + 12;
+  const bJump = (el, i) => { el.style.scrollSnapType = "none"; el.scrollLeft = i * bW(el); requestAnimationFrame(() => { el.style.scrollSnapType = ""; }); };
+  let lastTouch = 0, bEnd = 0;
+  // Yangi chizilgan karusel — 1-bannerga (nusxadan keyingisiga) qo'yiladi
+  setInterval(() => { const el = $(".banners.loop:not([data-i])"); if (el && el.children[0] && el.children[0].offsetWidth) { el.dataset.i = "1"; bJump(el, 1); } }, 250);
   setInterval(() => {
     const el = $(".banners");
     if (!el || el.children.length < 2 || Date.now() - lastTouch < 6000 || document.hidden) return;
-    const w = el.children[0].offsetWidth + 12;
-    const i = Math.round(el.scrollLeft / w);
+    const w = bW(el), i = Math.round(el.scrollLeft / w);
+    if (el.classList.contains("loop")) return el.scrollTo({ left: (i + 1) * w, behavior: "smooth" });
     el.scrollTo({ left: i + 1 >= el.children.length ? 0 : (i + 1) * w, behavior: "smooth" });
   }, 5000);
   document.addEventListener("scroll", (e) => {
@@ -608,7 +617,12 @@
     if (!el.classList || !(el.classList.contains("banners") || el.classList.contains("gal"))) return;
     const w = el.children[0] ? el.children[0].offsetWidth + (el.classList.contains("banners") ? 12 : 0) : 1;
     const i = Math.round(el.scrollLeft / w);
-    el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+    if (!el.classList.contains("loop")) return el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+    const n = el.children.length - 2;
+    el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === (i - 1 + n) % n));
+    // Aylanish to'xtagach: nusxada turgan bo'lsa — asl bannerga sezdirmasdan o'tadi
+    clearTimeout(bEnd);
+    bEnd = setTimeout(() => { const k = Math.round(el.scrollLeft / bW(el)); if (k <= 0) bJump(el, n); else if (k >= n + 1) bJump(el, 1); }, 140);
   }, true);
   ["touchstart", "pointerdown"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest(".banners")) lastTouch = Date.now(); }, { passive: true }));
 
@@ -780,7 +794,7 @@
         <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
         ${o.comment ? `<div class="muted">💬 ${esc(o.comment)}</div>` : ""}
         <div class="o-tot">${money(o.total)}</div>
-        <div class="c-btns">${o.phone ? `<a class="c-btn" href="tel:${esc(o.phone.replace(/[^+\d]/g, ""))}">📞 ${esc(o.phone)}</a>` : ""}${/^@\w+/.test(o.username) ? `<a class="c-btn" href="https://t.me/${esc(o.username.slice(1))}" data-tg>✍️ ${esc(o.username)}</a>` : ""}</div>
+        <div class="c-btns">${o.phone ? `<a class="c-btn" href="tel:${esc(o.phone.replace(/[^+\d]/g, ""))}">📞 ${esc(o.phone)}</a>` : ""}${/^@\w+/.test(o.username) ? `<a class="c-btn" href="https://t.me/${esc(o.username.slice(1))}" data-tg>✍️ ${esc(o.username)}</a>` : o.tid ? `<button class="c-btn" data-dm="${esc(o.tid)}" data-dmn="${esc(o.name)}" data-dmno="${esc(o.no)}">✉️ ${t("dm_btn")}</button>` : ""}</div>
         <div class="lbl" style="margin-top:10px">${t("status")}</div>
         <div class="st-pick">${a.statuses.map((x) => `<button class="${e.status === x ? "on" : ""}" data-ost="${esc(x)}" data-no="${esc(o.no)}">${esc(x)}</button>`).join("")}</div>
         <div class="f" style="margin-top:8px"><input data-otrek="${esc(o.no)}" value="${esc(e.trek)}" placeholder="${esc(t("trek"))}"></div>
@@ -1383,7 +1397,7 @@
         <small>📞 ${esc(x.phone || "—")}${x.bday ? " · 🎂 " + esc(bd(x.bday)) : ""}${x.kid ? " · 👶 " + esc(x.kid) : ""}</small>
         <small>➕ ${esc(x.joined || "—")} · 👁 ${esc(x.last || "—")}${x.visits ? " · " + x.visits + " marta" : ""}${x.src ? " · " + esc(x.src) : ""}</small>
         ${x.n ? `<small>🧾 ${x.n} ta buyurtma · ${money(x.paid)}</small>` : ""}</div>
-        <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : `<a class="c-btn" href="tg://user?id=${esc(x.id)}">✍️</a>`}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
+        <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : `<button class="c-btn" data-dm="${esc(x.id)}" data-dmn="${esc(x.name)}" data-dmno="${esc("")}">✉️ ${t("dm_btn")}</button>`}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
   }
   function viewAdmSearch() {
     const head = header(t("adm_srch"), `<button class="link" data-xreload="search">${t("refresh")}</button>`) +
@@ -1401,7 +1415,7 @@
       <div class="f"><input id="cq" value="${esc(S.cq || "")}" placeholder="${esc(t("cl_search"))}" autocomplete="off"></div>
       ${list.map((x, i) => `<div class="ap-row"><div class="ap-pic">${i < 3 && !q ? ["🥇", "🥈", "🥉"][i] : "👤"}</div><div class="ap-mid"><b>${esc(x.name || "—")}</b>
         <small>${x.n} ${t("cl_orders")} · ${t("cl_paid")} ${money(x.paid)}${x.last ? " · " + esc(x.last) : ""}</small></div>
-        <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : ""}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
+        <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : x.id ? `<button class="c-btn" data-dm="${esc(x.id)}" data-dmn="${esc(x.name)}" data-dmno="${esc("")}">✉️ ${t("dm_btn")}</button>` : ""}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
   }
   function viewAdmUsers() {
     const head = header(t("adm_admins"));
@@ -2109,6 +2123,7 @@
     const el = e.target.closest("button, [data-open], label.sw");
     if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
     const d = el.dataset;
+    if (d.dm) { haptic(); el.disabled = true; api({ action: "admin", op: "dm_open", id: d.dm, name: d.dmn || "", no: d.dmno || "" }).then(() => toast(t("dm_sent"))).catch((er) => toast(er.message)).finally(() => { el.disabled = false; }); return; }
     if (d.fav) { e.stopPropagation(); toggleFav(d.fav); return; }
     if (d.add) { e.stopPropagation(); const ap = byId(d.add); if (ap && needColor(ap)) { toast(t("pk_pick")); if (S.sheetId === d.add) { const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } } else openSheet(d.add); return; } setQty(d.add, 1); haptic("medium"); return; }
     if (d.col && S.sheetId) { haptic(); S.pick[S.sheetId] = d.col; save("pk_pick", S.pick); openSheet(S.sheetId, true); return; }
@@ -2464,7 +2479,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 49;
+  const APP_V = 50;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
