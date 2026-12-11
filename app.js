@@ -1323,7 +1323,19 @@
     return tab("home", t("n_home")) + tab("cats", t("n_cats")) + tab("cart", t("n_cart")) + tab("orders", t("n_orders")) + tab("profile", t("n_profile")) +
       (isTeam() ? `<button class="nav-b adm ${on("admin") ? "on" : ""}" data-nav="admin">${svg("admin")}${na ? `<i>${na}</i>` : ""}<span>${t("n_admin")}</span></button>` : "");
   }
-  const statusCls = (st) => /qabul|tasdiq|yetkaz|bajar|tayyor|berildi|to.landi/i.test(st) ? "ok" : /bekor/i.test(st) ? "no" : "new";
+  const statusCls = (st) => /qabul|tasdiq|yetkaz|bajar|tayyor|berildi|to.landi|yig.ilmoqda|jo.natildi/i.test(st) ? "ok" : /bekor/i.test(st) ? "no" : "new";
+  // Uzumdagidek holat chizig'i: buyurtma qaysi bosqichda
+  function trackHtml(o) {
+    const st = String(o.status || "Yangi");
+    if (/bekor/i.test(st)) return "";
+    const pick = /olib/i.test(o.delivery || "") || st === "Tayyor" || st === "Berildi";
+    const S1 = pick
+      ? [["📝", "Rasmiylashtirildi", ["Yangi"]], ["✅", "Qabul qilindi", ["Qabul qilindi", "To'landi"]], ["📦", "Yig'ilmoqda", ["Yig'ilmoqda"]], ["🏪", "Olib ketishga tayyor", ["Tayyor"]], ["🎉", "Berildi", ["Berildi", "Yetkazildi"]]]
+      : [["📝", "Rasmiylashtirildi", ["Yangi"]], ["✅", "Qabul qilindi", ["Qabul qilindi", "To'landi"]], ["📦", "Yig'ilmoqda", ["Yig'ilmoqda", "Tayyor"]], ["🚚", "Yo'lda", ["Jo'natildi"]], ["🎉", "Yetkazildi", ["Yetkazildi", "Berildi"]]];
+    let cur = S1.findIndex((x) => x[2].includes(st)); if (cur < 0) cur = 0;
+    const last = cur === S1.length - 1;
+    return `<div class="trk${last ? " fin" : ""}" style="--p:${(cur / (S1.length - 1)) * 100}%"><div class="trk-line"><i></i></div>${S1.map(([ic, n], i) => `<div class="trk-s${i < cur ? " done" : i === cur ? " cur" : ""}"><b>${i <= cur ? ic : "•"}</b><small>${n}</small></div>`).join("")}</div>`;
+  }
   function bandBox(o) {
     const steps = t("pk_steps").split(","), idx = { "Yangi": 0, "Qabul qilindi": 0, "To'landi": 1, "Tayyor": 2, "Berildi": 3 }[o.status];
     if (idx == null) return "";
@@ -1342,6 +1354,7 @@
     return head + list.map((o) => `<div class="order">
       <div class="o-top"><b>№${esc(o.no)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
       <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
+      ${trackHtml(o)}
       <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
       ${o.band ? bandBox(o) : ""}
       ${o.trek ? `<div class="trek">${t("trek_l")}: <b>${esc(o.trek)}</b></div><div class="c-btns" style="margin-top:6px">
@@ -2661,7 +2674,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 68;
+  const APP_V = 69;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
