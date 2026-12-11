@@ -883,7 +883,7 @@
 
   // ---------- Guruh va kanal sozlamalari (qo'riqchi, tun rejimi, reyting, postlar) ----------
   const GRP_SET = [
-    ["🛡 Guruh qo'riqchisi", "Havola, reklama, so'kinish va arabcha yozuv o'chiriladi; kirdi-chiqdi tozalanadi; begona botlar chiqariladi.", ["telegram_guruh", "guruh_himoya", "guruh_taklif", "havola_mute", "media_limit"]],
+    ["🛡 Guruh qo'riqchisi", "Havola, reklama, so'kinish va arabcha yozuv o'chiriladi; kirdi-chiqdi tozalanadi; begona botlar chiqariladi.", ["telegram_guruh", "guruh_himoya", "guruh_taklif", "ogoh_soniya", "havola_mute", "media_limit"]],
     ["🌙 Tungi sekin rejim", "Tunda har kim belgilangan vaqtda faqat 1 ta xabar yozadi.", ["tun_rejim", "tun_soat", "tun_sekin"]],
     ["🏆 Haftalik reyting", "Guruhga eng ko'p do'st qo'shganlar ro'yxati soat 10:00 da chiqadi.", ["haftalik_reyting", "haftalik_kun", "haftalik_sovga"]],
     ["📊 Kun savoli", "Har kuni guruhga so'rovnoma (10 xil, navbat bilan). Natijalar har dushanba 9:00 da hisobot guruhiga keladi.", ["kun_savoli", "kun_savoli_soat"]],
@@ -902,7 +902,7 @@
     const by = {}; a.list.forEach((x) => { by[x.key] = x; });
     const val = (k) => (k in a.values ? a.values[k] : (by[k] || {}).value) || "";
     const on = (v) => /^(ha|yes|true|1|да)$/i.test(String(v).trim());
-    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "yo'q", guruh_eslatma: "ha", guruh_eslatma_soat: "12", savol_kuni: "3", kun_savoli: "ha", kun_savoli_soat: "16", bayram_post: "ha", bayram_oldin: "2", bayramlar: "2027-03-10 Ramazon hayiti; 2027-05-17 Qurbon hayiti", fikr_kanal: "ha", top5_post: "ha", post_narx: "yo'q", top5_kun: "5", savol_soat: "10", post_hisobot: "ha", post_soat: "10, 19" };
+    const DEF = { guruh_himoya: "ha", guruh_taklif: "3", havola_mute: "3", media_limit: "3", tun_rejim: "ha", tun_soat: "23-7", tun_sekin: "60", haftalik_reyting: "ha", haftalik_kun: "1", izoh_narx: "yo'q", guruh_eslatma: "ha", guruh_eslatma_soat: "12", savol_kuni: "3", kun_savoli: "ha", kun_savoli_soat: "16", bayram_post: "ha", bayram_oldin: "2", bayramlar: "2027-03-10 Ramazon hayiti; 2027-05-17 Qurbon hayiti", fikr_kanal: "ha", top5_post: "ha", ogoh_soniya: "40", post_narx: "yo'q", top5_kun: "5", savol_soat: "10", post_hisobot: "ha", post_soat: "10, 19" };
     const field = (k) => {
       const x = by[k]; if (!x) return "";
       const v = val(k) || DEF[k] || "";
@@ -2622,7 +2622,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 64;
+  const APP_V = 65;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
