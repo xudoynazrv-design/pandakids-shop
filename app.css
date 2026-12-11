@@ -560,12 +560,13 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .chip { border: 1px solid var(--line, rgba(0,0,0,.12)); background: var(--card, #fff); color: inherit; border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .chip.on { background: #FCBA12; border-color: #FCBA12; color: #1a1a1a; }
 .tun-row { display: flex; align-items: center; gap: 8px; }
-.tun-row select { flex: 1; }
+.tun-row select { flex: 1; min-width: 0; }
+.tun-row span { flex: none; }
 .tun-row span { color: var(--muted); font-size: 13px; }
 
 .qh { margin-left: 6px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line, rgba(0,0,0,.15)); background: none; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; vertical-align: middle; padding: 0; }
 .stp { display: flex; align-items: center; gap: 14px; }
-.stp .c-btn { width: 44px; height: 40px; font-size: 20px; padding: 0; }
+.stp .c-btn { width: 48px; height: 40px; font-size: 22px; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 12px; flex: none; }
 .stp b { min-width: 34px; text-align: center; font-size: 17px; }
 .st-box div { padding: 2px 0; font-size: 13.5px; }
 .logbox { margin-top: 14px; }

@@ -2316,7 +2316,7 @@
     if (d.stp !== undefined && S.as) {
       const k = d.stp, by = (S.as.list || []).find((x) => x.key === k) || {};
       const cur = Number(k in S.as.values ? S.as.values[k] : by.value) || 0;
-      S.as.values[k] = String(Math.max(0, cur + Number(d.d))); haptic("light"); render(); asAuto(); return;
+      S.as.values[k] = String(Math.max(0, cur + Number(d.d) * (cur >= 30 ? 10 : 1))); haptic("light"); render(); asAuto(); return;
     }
     if (d.help !== undefined && S.as) {
       const x = (S.as.list || []).find((y) => y.key === d.help) || {};
@@ -2610,7 +2610,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 61;
+  const APP_V = 62;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
