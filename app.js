@@ -1293,7 +1293,7 @@
     try {
       const res = await api({ action: "me" });
       const wasAdmin = isTeam();
-      S.me = res; S.meFresh = true; save("pk_me", res);
+      S.me = res; S.meFresh = true; save("pk_me", res); fxPtr();
       if (Array.isArray(res.waits)) S.waits = res.waits;
       if (res.phone && !S.form.phone) { S.form.phone = res.phone; saveForm(); }
       if (res.admin && !S.costs) loadCosts();
@@ -1371,7 +1371,7 @@
       <div class="lbl">${t("theme")}</div><div class="seg3 two">
         <button class="${th === "day" ? "on" : ""}" data-theme="day">${t("th_day")}</button>
         <button class="${th === "night" ? "on" : ""}" data-theme="night">${t("th_night")}</button></div>
-      ${[["snow", "❄️ Qor effekti"], ["ptr", "🔄 Tepadan tortib yangilash"]].map(([k, n]) => { const on = load("pk_fx_" + k, "1") === "1"; return `<div class="sw2"><span class="sw2-l">${n}</span><button class="tgl${on ? " on" : ""}" data-fxt="${k}"><i></i><b>${on ? "Yoqilgan" : "O'chirilgan"}</b></button></div>`; }).join("")}
+      ${[["snow", "❄️ Qor effekti"]].concat(isAdmin() ? [["ptr", "🔄 Tepadan tortib yangilash (faqat admin)"]] : []).map(([k, n]) => { const on = load("pk_fx_" + k, "1") === "1"; return `<div class="sw2"><span class="sw2-l">${n}</span><button class="tgl${on ? " on" : ""}" data-fxt="${k}"><i></i><b>${on ? "Yoqilgan" : "O'chirilgan"}</b></button></div>`; }).join("")}
     </div></div>`;
   }
   function badgesHtml() {
@@ -2661,7 +2661,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 67;
+  const APP_V = 68;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
@@ -2670,7 +2670,7 @@
   fetchCatalog();
   // Tepadan tortib yangilash — profilda o'chirib-yoqiladi. O'chiq bo'lsa Telegram'ning pastga surib yopishi qaytadi
   function fxPtr() {
-    const on = load("pk_fx_ptr", "1") === "1";
+    const on = isAdmin() && load("pk_fx_ptr", "1") === "1"; // faqat adminlarga
     if (window.FX) { FX.ptrOn = on; if (on) FX.ptr(async () => { haptic("light"); await fetchCatalog(true); toast("✓"); }); }
     try { if (IN_TG) on ? tg.disableVerticalSwipes && tg.disableVerticalSwipes() : tg.enableVerticalSwipes && tg.enableVerticalSwipes(); } catch (e) {}
   }
