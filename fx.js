@@ -133,7 +133,7 @@
     const ind = document.createElement("div"); ind.id = "fx-ptr"; ind.innerHTML = "<span>🐼</span>";
     document.body.appendChild(ind);
     let y0 = null, d = 0, busy = false;
-    addEventListener("touchstart", (e) => { if (busy || scrollY > 0 || e.touches.length > 1 || document.querySelector("#sheet:not(.hidden), .fx-zoom, #ask")) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; }, { passive: true });
+    addEventListener("touchstart", (e) => { if (!FX.ptrOn || busy || scrollY > 0 || e.touches.length > 1 || document.querySelector("#sheet:not(.hidden), .fx-zoom, #ask")) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; }, { passive: true });
     addEventListener("touchmove", (e) => {
       if (y0 == null) return;
       d = Math.max(0, e.touches[0].clientY - y0);

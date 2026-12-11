@@ -1371,6 +1371,7 @@
       <div class="lbl">${t("theme")}</div><div class="seg3 two">
         <button class="${th === "day" ? "on" : ""}" data-theme="day">${t("th_day")}</button>
         <button class="${th === "night" ? "on" : ""}" data-theme="night">${t("th_night")}</button></div>
+      ${[["snow", "❄️ Qor effekti"], ["ptr", "🔄 Tepadan tortib yangilash"]].map(([k, n]) => { const on = load("pk_fx_" + k, "1") === "1"; return `<div class="sw2"><span class="sw2-l">${n}</span><button class="tgl${on ? " on" : ""}" data-fxt="${k}"><i></i><b>${on ? "Yoqilgan" : "O'chirilgan"}</b></button></div>`; }).join("")}
     </div></div>`;
   }
   function badgesHtml() {
@@ -2015,7 +2016,7 @@
     render._last = S.view;
     if (window.FX) {
       if (v === "done" && S.orderNo && FX._conf !== S.orderNo) { FX._conf = S.orderNo; setTimeout(FX.confetti, 150); }
-      FX.season(!!(S.settings.plus || {}).season);
+      FX.season(!!(S.settings.plus || {}).season && load("pk_fx_snow", "1") === "1");
     }
     if (v === "home") {
       const q = $("#q");
@@ -2269,6 +2270,7 @@
     if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
     const d = el.dataset;
     if (d.dm) { haptic(); el.disabled = true; api({ action: "admin", op: "dm_open", id: d.dm, name: d.dmn || "", no: d.dmno || "" }).then(() => toast(t("dm_sent"))).catch((er) => toast(er.message)).finally(() => { el.disabled = false; }); return; }
+    if (d.fxt !== undefined) { const k = "pk_fx_" + d.fxt, on = load(k, "1") !== "1"; save(k, on ? "1" : "0"); haptic("light"); if (d.fxt === "ptr") fxPtr(); render(); return; }
     if (d.fav) { e.stopPropagation(); if (window.FX && !isFav(d.fav)) FX.hearts(el); toggleFav(d.fav); return; }
     if (d.add) { e.stopPropagation(); const ap = byId(d.add); if (ap && needColor(ap)) { toast(t("pk_pick")); if (S.sheetId === d.add) { const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } } else openSheet(d.add); return; } if (window.FX && !S.cart[d.add]) FX.fly((el.closest(".card") || $("#sheet")).querySelector(".pic img, .gal img, .pic")); setQty(d.add, 1); haptic("medium"); return; }
     if (d.col && S.sheetId) {
@@ -2659,14 +2661,20 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 66;
+  const APP_V = 67;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
   applyTheme();
   app.innerHTML = `<div class="empty"><div class="big">🐼</div>${t("loading")}</div>`;
   fetchCatalog();
-  if (window.FX) { FX.ptr(async () => { haptic("light"); await fetchCatalog(true); toast("✓"); }); try { IN_TG && tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
+  // Tepadan tortib yangilash — profilda o'chirib-yoqiladi. O'chiq bo'lsa Telegram'ning pastga surib yopishi qaytadi
+  function fxPtr() {
+    const on = load("pk_fx_ptr", "1") === "1";
+    if (window.FX) { FX.ptrOn = on; if (on) FX.ptr(async () => { haptic("light"); await fetchCatalog(true); toast("✓"); }); }
+    try { if (IN_TG) on ? tg.disableVerticalSwipes && tg.disableVerticalSwipes() : tg.enableVerticalSwipes && tg.enableVerticalSwipes(); } catch (e) {}
+  }
+  fxPtr();
   loadMe();
 })();
 
