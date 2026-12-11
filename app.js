@@ -1330,8 +1330,8 @@
     if (/bekor/i.test(st)) return "";
     const pick = /olib/i.test(o.delivery || "") || st === "Tayyor" || st === "Berildi";
     const S1 = pick
-      ? [["📝", "Rasmiylashtirildi", ["Yangi"]], ["✅", "Qabul qilindi", ["Qabul qilindi", "To'landi"]], ["📦", "Yig'ilmoqda", ["Yig'ilmoqda"]], ["🏪", "Olib ketishga tayyor", ["Tayyor"]], ["🎉", "Berildi", ["Berildi", "Yetkazildi"]]]
-      : [["📝", "Rasmiylashtirildi", ["Yangi"]], ["✅", "Qabul qilindi", ["Qabul qilindi", "To'landi"]], ["📦", "Yig'ilmoqda", ["Yig'ilmoqda", "Tayyor"]], ["🚚", "Yo'lda", ["Jo'natildi"]], ["🎉", "Yetkazildi", ["Yetkazildi", "Berildi"]]];
+      ? [["📝", "Rasmiy\u00ADlashtirildi", ["Yangi"]], ["✅", "Qabul qilindi", ["Qabul qilindi", "To'landi"]], ["📦", "Yig'ilmoqda", ["Yig'ilmoqda"]], ["🏪", "Olib ketishga tayyor", ["Tayyor"]], ["🎉", "Berildi", ["Berildi", "Yetkazildi"]]]
+      : [["📝", "Rasmiy\u00ADlashtirildi", ["Yangi"]], ["✅", "Qabul qilindi", ["Qabul qilindi", "To'landi"]], ["📦", "Yig'ilmoqda", ["Yig'ilmoqda", "Tayyor"]], ["🚚", "Yo'lda", ["Jo'natildi"]], ["🎉", "Yetkazildi", ["Yetkazildi", "Berildi"]]];
     let cur = S1.findIndex((x) => x[2].includes(st)); if (cur < 0) cur = 0;
     const last = cur === S1.length - 1;
     return `<div class="trk${last ? " fin" : ""}" style="--p:${(cur / (S1.length - 1)) * 100}%"><div class="trk-line"><i></i></div>${S1.map(([ic, n], i) => `<div class="trk-s${i < cur ? " done" : i === cur ? " cur" : ""}"><b>${i <= cur ? ic : "•"}</b><small>${n}</small></div>`).join("")}</div>`;
@@ -2674,7 +2674,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 69;
+  const APP_V = 70;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
