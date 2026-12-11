@@ -30,7 +30,8 @@
     video_btn: ["To‘liq video obzorni ko‘ring", "Смотрите полный видеообзор", "Watch the full video review"],
     video_sub: ["Instagram'da ochiladi", "Откроется в Instagram", "Opens in Instagram"],
     cart: ["Savat", "Корзина", "Cart"], clear: ["Tozalash", "Очистить", "Clear"],
-    cart_empty: ["Savat bo‘sh", "Корзина пуста", "Your cart is empty"], start: ["Xaridni boshlash", "Начать покупки", "Start shopping"],
+    cart_empty: ["Savat bo‘sh", "Корзина пуста", "Your cart is empty"], cart_empty_h: ["Keling, birga to‘ldiramiz! 🧸", "Давайте наполним её вместе! 🧸", "Let's fill it together! 🧸"],
+    bd_title: ["🏅 Yutuqlarim", "🏅 Мои награды", "🏅 My badges"], start: ["Xaridni boshlash", "Начать покупки", "Start shopping"],
     goods: ["Mahsulotlar", "Товары", "Items"], delivery: ["Yetkazib berish", "Доставка", "Delivery"], agreed: ["kelishiladi", "по договорённости", "by agreement"], total: ["Jami", "Итого", "Total"],
     checkout: ["Rasmiylashtirish", "Оформление", "Checkout"], your_name: ["Ismingiz", "Ваше имя", "Your name"], name: ["Ism", "Имя", "Name"],
     phone: ["Telefon raqam", "Номер телефона", "Phone number"], how_get: ["Olish usuli", "Способ получения", "How to receive"],
@@ -481,6 +482,7 @@
     if (DEMO) { setCatalog(window.DEMO_CATALOG || { products: [] }); render(); return; }
     const cached = load("pk_catalog", null);
     if (cached && !S.products.length) { setCatalog(cached); render(); }
+    else if (!S.products.length) app.innerHTML = `<div class="skel"><div class="sk sk-search"></div><div class="sk sk-ban"></div><div class="sk-row">${"<div class='sk sk-chip'></div>".repeat(4)}</div><div class="sk-grid">${"<div class='sk-card'><div class='sk sk-img'></div><div class='sk sk-t'></div><div class='sk sk-t s'></div><div class='sk sk-p'></div></div>".repeat(4)}</div></div>`;
     try {
       // Tez yo'l: Cloudflare Worker (keshdan ~0,2 s); ishlamasa Apps Script'ning o'zi
       let data = null;
@@ -681,7 +683,7 @@
     if (q) {
       const found = search(q), list = filt(found);
       return heroHtml() + `<div class="sec"><div class="sec-h"><h2>${t("results")}</h2><span>${list.length} ${t("pcs")}</span></div>${brandBar(found)}${sortBar()}
-        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">🔍</div>${t("nothing")}${adminBtns()}</div>`}</div>`;
+        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big panda-think">🐼</div>${t("nothing")}${adminBtns()}</div>`}</div>`;
     }
     const sale = uniq(S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0));
     const pop = uniq(S.products.filter((p) => p.available && p.popular));
@@ -1077,7 +1079,7 @@
   function viewCart() {
     const ids = Object.keys(S.cart);
     const head = header(t("cart"), ids.length ? `<button class="link" id="clear">${t("clear")}</button>` : "");
-    if (!ids.length) return head + `<div class="empty"><div class="big">🛒</div>${t("cart_empty")}<br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
+    if (!ids.length) return head + `<div class="empty"><div class="big panda-wave">🐼</div>${t("cart_empty")}<div class="muted" style="font-size:13px;margin-top:4px">${t("cart_empty_h")}</div><br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
       <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div>${pickedColor(p) ? `<div class="vn" data-open="${esc(id)}"><i class="v-dot" style="background:${colorOf(pickedColor(p)) || "#ccc"}"></i> ${esc(tx(pickedColor(p)))}</div>` : ""}<div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
       <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
@@ -1209,7 +1211,7 @@
       <br><br><label class="c-btn rcpt">${S.rcptBusy === b.no ? t("rcpt_busy") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(b.no)}" hidden></label>
       <p class="muted" style="font-size:13px">${esc(t("pk_band_h").replace("{m}", minsTxt(b.min)))}</p>
       <button class="chip" data-go="orders">${t("my_orders")}</button> <button class="chip on" data-go="home">${t("to_home")}</button></div>`;
-    return `<div class="done"><div class="big">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : S.orderPending ? ` — <b class="muted">№ …</b>` : ""}.</p><p>${t("op_call")}</p>${S.me && S.me.bday_on && !S.me.bday ? `<br><button class="invite" data-bd-go><span class="gi">🎂</span><span><b>${t("bd_ask")}</b></span><span class="chev">›</span></button>` : ""}<br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
+    return `<div class="done"><div class="big panda-dance">🐼</div><h1>${t("thanks")}</h1><p>${t("accepted")}${S.orderNo ? ` — <b>№${esc(S.orderNo)}</b>` : S.orderPending ? ` — <b class="muted">№ …</b>` : ""}.</p><p>${t("op_call")}</p>${S.me && S.me.bday_on && !S.me.bday ? `<br><button class="invite" data-bd-go><span class="gi">🎂</span><span><b>${t("bd_ask")}</b></span><span class="chev">›</span></button>` : ""}<br><button class="chip on" data-go="home">${t("to_home")}</button> <button class="chip" data-go="orders">${t("my_orders")}</button></div>`;
   }
 
   // ---------- Buyurtmalarim, Profil, Yordam ----------
@@ -1371,6 +1373,11 @@
         <button class="${th === "night" ? "on" : ""}" data-theme="night">${t("th_night")}</button></div>
     </div></div>`;
   }
+  function badgesHtml() {
+    const me = S.me || {}, orders = (me.orders || []).length, ref = (me.ref && (me.ref.invited || 0)) || 0;
+    const B = [["🛍", "Birinchi xarid", orders >= 1], ["💎", "Doimiy mijoz", orders >= 3], ["❤️", "5 ta sevimli", S.favs.length >= 5], ["🤝", "Do‘st taklif qildi", ref >= 1], ["👀", "Kashfiyotchi", (S.recent || []).length >= 10], ["⭐", "Oltin mijoz", orders >= 10]];
+    return `<div class="sec"><div class="lbl">${t("bd_title")} <small class="muted">${B.filter((b) => b[2]).length}/${B.length}</small></div><div class="badges-g">${B.map(([i, n, on]) => `<div class="bdg${on ? " on" : ""}"><b>${i}</b><small>${n}</small></div>`).join("")}</div></div>`;
+  }
   function viewProfile() {
     const u = (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
     const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || S.form.name || t("guest");
@@ -1382,6 +1389,7 @@
         <div class="av">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="">` : esc(ini)}</div>
         <div><div class="p-name">${esc(name)}</div><div class="p-ph">${ph ? esc(ph) : t("no_phone")}${S.me && S.me.phone ? " ✅" : ""}</div>${u.username ? `<div class="p-ph">@${esc(u.username)}</div>` : ""}</div>
       </div>
+      ${badgesHtml()}
       ${isTeam() ? `<div class="sec"><div class="menu"><button class="mi" data-nav="admin"><span>${t("adm")}</span><span class="mv">›</span></button></div></div>` : ""}
       <button class="invite" data-invite><span class="gi">🎁</span><span><b>${t("invite")}</b><small>${t("invite_sub")}</small></span><span class="chev">›</span></button>
       ${settingsHtml()}
@@ -2003,7 +2011,12 @@
       } else el.scrollLeft = keep[i];
     });
     if (S.view === render._last) window.scrollTo(0, y);
+    else if (window.FX && !FX.off) { app.classList.remove("fx-enter"); void app.offsetWidth; app.classList.add("fx-enter"); clearTimeout(render._fx); render._fx = setTimeout(() => app.classList.remove("fx-enter"), 900); }
     render._last = S.view;
+    if (window.FX) {
+      if (v === "done" && S.orderNo && FX._conf !== S.orderNo) { FX._conf = S.orderNo; setTimeout(FX.confetti, 150); }
+      FX.season(!!(S.settings.plus || {}).season);
+    }
     if (v === "home") {
       const q = $("#q");
       if (q && render._focus) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); render._focus = false; }
@@ -2015,6 +2028,15 @@
   // ---------- Asosiy tugma ----------
   function mainSpec() {
     const n = count();
+    if (S.sheetId) {
+      const p = byId(S.sheetId);
+      if (p && p.available && p.price > 0) {
+        if (S.cart[p.id]) return { text: `✓ ${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") };
+        return { text: `${t("add_cart").replace(/^\S+\s/, "🛒 ")} · ${money(p.price)}`, go: () => {
+          if (needColor(p)) { toast(t("pk_pick")); const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
+          if (window.FX) FX.fly($("#sheet").querySelector(".pic img, .gal img, .pic")); setQty(p.id, 1); haptic("medium"); } };
+      }
+    }
     if (["home", "cats", "cat", "age", "favs"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
     if (S.view === "cart") return n ? { text: t("to_checkout"), go: () => go("checkout") } : null;
     if (S.view === "checkout") return { text: S.sending ? t("sending") : `${S.form.delivery === "olib" && S.form.payment === "karta" && bandUse() ? t("pk_band_btn") : t("order_btn")} · ${money(payable())}`, go: submit, busy: S.sending };
@@ -2149,11 +2171,19 @@
       ${similarHtml(p)}
       ${reviewsHtml(p)}
     </div></div>`;
+    const wasHidden = el.classList.contains("hidden");
     el.classList.remove("hidden");
     if (sy) el.querySelector(".sheet-in").scrollTop = sy;
+    if (window.FX) {
+      if (wasHidden && !keepScroll) FX.openSheet(el);
+      // 15) narx o'zgarsa — raqam aylanib yangilanadi
+      if (keepScroll && S._shp && S._shp !== p.price) FX.countUp(el.querySelector(".body .price"), S._shp, p.price);
+    }
+    S._shp = p.price;
+    updateButtons();
     if (IN_TG) tg.BackButton.show();
   }
-  function closeSheet() { S.sheetId = null; $("#sheet").classList.add("hidden"); if (IN_TG && S.view === "home") tg.BackButton.hide(); }
+  function closeSheet() { const was = !!S.sheetId; S.sheetId = null; S._shp = 0; $("#sheet").classList.add("hidden"); if (was) updateButtons(); if (IN_TG && S.view === "home") tg.BackButton.hide(); }
   async function sendReview() {
     const p = byId(S.sheetId); if (!p) return;
     if (!IN_TG) return toast(t("review_tg"));
@@ -2233,13 +2263,20 @@
     const a = e.target.closest("a[data-tg], a[data-ext]");
     if (a) { if (IN_TG) { e.preventDefault(); openLink(a.href); } return; }
     if (e.target.closest(".cam") && e.target.id !== "img-q") { e.preventDefault(); const f = $("#img-q"); if (f) f.click(); return; }
+    const zi = e.target.closest("#sheet .gal img, #sheet .pic img");
+    if (zi && window.FX) { const all = [...zi.closest(".pic, .gal-wrap").querySelectorAll("img")]; FX.zoom(all.map((x) => x.currentSrc || x.src), Math.max(0, all.indexOf(zi))); return; }
     const el = e.target.closest("button, [data-open], label.sw");
     if (!el) { if (e.target.id === "sheet") closeSheet(); return; }
     const d = el.dataset;
     if (d.dm) { haptic(); el.disabled = true; api({ action: "admin", op: "dm_open", id: d.dm, name: d.dmn || "", no: d.dmno || "" }).then(() => toast(t("dm_sent"))).catch((er) => toast(er.message)).finally(() => { el.disabled = false; }); return; }
-    if (d.fav) { e.stopPropagation(); toggleFav(d.fav); return; }
-    if (d.add) { e.stopPropagation(); const ap = byId(d.add); if (ap && needColor(ap)) { toast(t("pk_pick")); if (S.sheetId === d.add) { const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } } else openSheet(d.add); return; } setQty(d.add, 1); haptic("medium"); return; }
-    if (d.col && S.sheetId) { haptic(); S.pick[S.sheetId] = d.col; save("pk_pick", S.pick); openSheet(S.sheetId, true); return; }
+    if (d.fav) { e.stopPropagation(); if (window.FX && !isFav(d.fav)) FX.hearts(el); toggleFav(d.fav); return; }
+    if (d.add) { e.stopPropagation(); const ap = byId(d.add); if (ap && needColor(ap)) { toast(t("pk_pick")); if (S.sheetId === d.add) { const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } } else openSheet(d.add); return; } if (window.FX && !S.cart[d.add]) FX.fly((el.closest(".card") || $("#sheet")).querySelector(".pic img, .gal img, .pic")); setQty(d.add, 1); haptic("medium"); return; }
+    if (d.col && S.sheetId) {
+      haptic(); S.pick[S.sheetId] = d.col; save("pk_pick", S.pick); openSheet(S.sheetId, true);
+      const p = byId(S.sheetId), ci = p && p.colors ? p.colors.findIndex((c) => c.n === d.col) : -1, g = $("#sheet .gal");
+      if (g && ci >= 0 && (p.images || []).length >= p.colors.length) g.scrollTo({ left: ci * g.clientWidth, behavior: "smooth" });
+      return;
+    }
     if (d.inc) { e.stopPropagation(); setQty(d.inc, (S.cart[d.inc] || 0) + 1); return; }
     if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
     if (d.nav) { haptic(); go(d.nav); if (d.nav === "admin" && !(S.ao && S.ao.list)) loadAdm("orders", true); return; }
@@ -2515,7 +2552,7 @@
         .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.qr.busy = false; render(); });
       return;
     }
-    if (d.open) { openSheet(d.open); return; }
+    if (d.open) { if (window.FX) FX.mark(el.closest(".card")); openSheet(d.open); return; }
     if (el.id === "clear") { S.cart = {}; save("pk_cart", {}); render(); return; }
     if (el.id === "fbtn") onMain();
   });
@@ -2622,13 +2659,14 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 65;
+  const APP_V = 66;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
   applyTheme();
   app.innerHTML = `<div class="empty"><div class="big">🐼</div>${t("loading")}</div>`;
   fetchCatalog();
+  if (window.FX) { FX.ptr(async () => { haptic("light"); await fetchCatalog(true); toast("✓"); }); try { IN_TG && tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
   loadMe();
 })();
 

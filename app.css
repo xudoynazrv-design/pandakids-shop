@@ -572,3 +572,68 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .logbox { margin-top: 14px; }
 .logbox summary { font-weight: 700; cursor: pointer; padding: 6px 0; }
 .logbox .lg { padding: 6px 0; border-bottom: 1px solid var(--line, rgba(0,0,0,.06)); font-size: 13px; }
+
+/* ================= Effektlar (fx.js) — faqat transform/opacity ================= */
+.fx-fly { position: fixed; z-index: 9999; border-radius: 14px; background: #fff center/cover no-repeat; box-shadow: 0 8px 24px rgba(0,0,0,.25); pointer-events: none; will-change: transform; }
+.nav-b.bump i, .nav-b.bump svg { animation: fxBump .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes fxBump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.fx-heart { position: fixed; z-index: 9999; color: #ff4d6d; font-size: 14px; pointer-events: none; will-change: transform; }
+[data-fav].pop { animation: fxPop .4s cubic-bezier(.3,1.6,.5,1); }
+@keyframes fxPop { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.fx-conf { position: fixed; top: -12px; z-index: 9999; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; will-change: transform; }
+/* 4/20 — sahifa almashganda silliq kirish va kartochkalar to'lqini */
+.fx-enter > * { animation: fxIn .32s ease-out both; }
+.fx-enter .card { animation: fxCard .42s cubic-bezier(.2,.8,.2,1) both; }
+.fx-enter .grid .card:nth-child(2), .fx-enter .row .card:nth-child(2) { animation-delay: .04s; }
+.fx-enter .grid .card:nth-child(3), .fx-enter .row .card:nth-child(3) { animation-delay: .08s; }
+.fx-enter .grid .card:nth-child(4), .fx-enter .row .card:nth-child(4) { animation-delay: .12s; }
+.fx-enter .grid .card:nth-child(5) { animation-delay: .16s; }
+.fx-enter .grid .card:nth-child(6) { animation-delay: .2s; }
+.fx-enter .grid .card:nth-child(n+7) { animation-delay: .24s; }
+@keyframes fxIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fxCard { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+#sheet.fx-up .sheet-in { animation: fxIn .3s ease-out; }
+/* 3 — skeleton */
+.skel { padding: 14px 16px; }
+.sk { background: linear-gradient(90deg, var(--line) 0%, var(--card) 50%, var(--line) 100%); background-size: 200% 100%; animation: fxSh 1.2s linear infinite; border-radius: 12px; }
+@keyframes fxSh { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.sk-search { height: 44px; margin-bottom: 14px; } .sk-ban { height: 150px; border-radius: 18px; margin-bottom: 14px; }
+.sk-row { display: flex; gap: 8px; margin-bottom: 16px; } .sk-chip { height: 34px; flex: 1; border-radius: 17px; }
+.sk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .sk-card { background: var(--card); border-radius: 16px; padding-bottom: 12px; overflow: hidden; }
+.sk-img { aspect-ratio: 1; border-radius: 0; margin-bottom: 10px; } .sk-t { height: 12px; margin: 0 10px 7px; } .sk-t.s { width: 55%; } .sk-p { height: 16px; width: 45%; margin: 10px 10px 0; }
+/* 7 — panda maskot */
+.panda-wave { display: inline-block; animation: fxWave 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes fxWave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-12deg); } 20%, 40% { transform: rotate(12deg); } }
+.panda-think { display: inline-block; animation: fxThink 3s ease-in-out infinite; }
+@keyframes fxThink { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-8deg); } }
+.panda-dance { display: inline-block; animation: fxDance 1s ease-in-out infinite; }
+@keyframes fxDance { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-14px) rotate(8deg) scale(1.08); } }
+/* 8 — qor */
+#fx-snow { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+#fx-snow i { position: absolute; top: -20px; color: #cfe8ff; font-style: normal; animation: fxSnow linear infinite; will-change: transform; text-shadow: 0 0 4px rgba(120,170,220,.5); }
+@keyframes fxSnow { from { transform: translate(0, -20px) rotate(0); } to { transform: translate(30px, 105vh) rotate(240deg); } }
+/* 11 — to'liq ekran rasm */
+.fx-zoom { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.94); display: grid; place-items: center; touch-action: none; animation: fxIn .18s ease-out; }
+.fx-zoom.out { opacity: 0; transition: opacity .18s; }
+.fx-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; will-change: transform; user-select: none; -webkit-user-drag: none; }
+.fx-zx { position: absolute; top: calc(12px + var(--safe-t, 0px)); right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 18px; }
+.fx-zn { position: absolute; bottom: calc(18px + var(--safe-b, 0px)); left: 0; right: 0; text-align: center; color: #fff; font-size: 13px; opacity: .8; }
+#sheet .gal img, #sheet .pic img { cursor: zoom-in; }
+/* 15 — eski narx chizilishi */
+.price .old { position: relative; text-decoration: none; }
+.price .old::after { content: ""; position: absolute; left: 0; right: 0; top: 52%; height: 1.5px; background: currentColor; transform-origin: left; animation: fxStrike .5s .2s ease-out both; }
+@keyframes fxStrike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* 18 — nishonlar */
+.badges-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.bdg { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; text-align: center; opacity: .45; filter: grayscale(1); }
+.bdg.on { opacity: 1; filter: none; border-color: #FCBA12; box-shadow: 0 2px 10px rgba(252,186,18,.18); }
+.bdg b { display: block; font-size: 24px; } .bdg small { font-size: 11px; font-weight: 600; }
+/* 19 — pastga tortib yangilash */
+#fx-ptr { position: fixed; top: 6px; left: 50%; z-index: 50; width: 38px; height: 38px; border-radius: 50%; background: var(--card); box-shadow: 0 3px 12px rgba(0,0,0,.18); display: grid; place-items: center; font-size: 20px; opacity: 0; transform: translate(-50%, -40px); transition: transform .25s, opacity .25s; pointer-events: none; }
+#fx-ptr.spin span { animation: fxSpin .8s linear infinite; }
+@keyframes fxSpin { to { transform: rotate(360deg); } }
+/* 9 — chiroyliroq tungi rejim: iliq ranglar va yumshoq soyalar */
+.dark { --bg: #131210; --card: #1E1C19; --line: #2D2A25; --muted: #A9A49A; --y-soft: #3A2F12; }
+.dark .card { box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 6px 18px rgba(0,0,0,.35); }
+.dark .chip.on, .dark .add { box-shadow: 0 4px 14px rgba(252,186,18,.22); }
+@media (prefers-reduced-motion: reduce) { .fx-enter > *, .fx-enter .card, .sk, .panda-wave, .panda-think, .panda-dance { animation: none !important; } }
