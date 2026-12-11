@@ -570,3 +570,12 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .tun-row { display: flex; align-items: center; gap: 8px; }
 .tun-row select { flex: 1; }
 .tun-row span { color: var(--muted); font-size: 13px; }
+
+.qh { margin-left: 6px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line, rgba(0,0,0,.15)); background: none; color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; vertical-align: middle; padding: 0; }
+.stp { display: flex; align-items: center; gap: 14px; }
+.stp .c-btn { width: 44px; height: 40px; font-size: 20px; padding: 0; }
+.stp b { min-width: 34px; text-align: center; font-size: 17px; }
+.st-box div { padding: 2px 0; font-size: 13.5px; }
+.logbox { margin-top: 14px; }
+.logbox summary { font-weight: 700; cursor: pointer; padding: 6px 0; }
+.logbox .lg { padding: 6px 0; border-bottom: 1px solid var(--line, rgba(0,0,0,.06)); font-size: 13px; }

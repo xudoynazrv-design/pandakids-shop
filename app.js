@@ -816,30 +816,47 @@
   const hh = (n) => String(n).padStart(2, "0") + ":00";
   const sfOn = (v) => /^(ha|yes|true|1|да)$/i.test(String(v).trim());
   const sfLabel = (l) => String(l || "").replace(/:\s*ha \/ yo'q.*$/i, "").replace(/\s*\(masalan[^)]*\)/gi, "").replace(/:?\s*1 = dushanba[^,.]*yakshanba(, 0 = o'chiq)?\.?/i, "").replace(/\s*\(1 = dushanba[^)]*\)/i, "").trim();
+  const helpB = (k) => `<button class="qh" data-help="${esc(k)}">?</button>`;
   function sfield(k, rawLabel, v) {
-    const label = sfLabel(rawLabel);
+    const label = sfLabel(rawLabel) + "\u0000";
+    const L = (x) => esc(String(x).replace("\u0000", "")) + helpB(k);
     if (/ha \/ yo'q/i.test(rawLabel)) {
       const on = sfOn(v);
-      return `<div class="sw2"><span class="sw2-l">${esc(label)}</span><button class="tgl${on ? " on" : ""}" data-chip="${esc(k)}" data-v="${on ? "yo'q" : "ha"}"><i></i><b>${on ? "Yoqilgan" : "O'chirilgan"}</b></button></div>`;
+      return `<div class="sw2"><span class="sw2-l">${L(label)}</span><button class="tgl${on ? " on" : ""}" data-chip="${esc(k)}" data-v="${on ? "yo'q" : "ha"}"><i></i><b>${on ? "Yoqilgan" : "O'chirilgan"}</b></button></div>`;
     }
     if (SF_HOUR.includes(k)) {
       const cur = Math.round(Number(v)) || 0;
-      return `<div class="f"><label>${esc(label)}</label><select data-as="${esc(k)}">${Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === cur ? " selected" : ""}>${hh(i)}</option>`).join("")}</select></div>`;
+      return `<div class="f"><label>${L(label)}</label><select data-as="${esc(k)}">${Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === cur ? " selected" : ""}>${hh(i)}</option>`).join("")}</select></div>`;
     }
     if (k === "post_soat") {
       const set = String(v || "").split(/[^\d]+/).filter(Boolean).map(Number);
-      return `<div class="f"><label>${esc(label)} <small class="muted">(bir nechtasini tanlang)</small></label><div class="chips">${Array.from({ length: 17 }, (_, j) => j + 7).map((i) => `<button class="chip${set.includes(i) ? " on" : ""}" data-chip="${k}" data-multi="${i}">${hh(i)}</button>`).join("")}</div></div>`;
+      return `<div class="f"><label>${L(label)} <small class="muted">(bir nechtasini tanlang)</small></label><div class="chips">${Array.from({ length: 17 }, (_, j) => j + 7).map((i) => `<button class="chip${set.includes(i) ? " on" : ""}" data-chip="${k}" data-multi="${i}">${hh(i)}</button>`).join("")}</div></div>`;
     }
     if (k === "tun_soat") {
       const m = String(v || "23-7").match(/(\d+)\D+(\d+)/) || [0, 23, 7];
       const sel = (side, cur) => `<select data-tun="${side}">${Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === Number(cur) ? " selected" : ""}>${hh(i)}</option>`).join("")}</select>`;
-      return `<div class="f"><label>${esc(label)}</label><div class="tun-row">${sel("a", m[1])}<span>dan</span>${sel("b", m[2])}<span>gacha</span></div></div>`;
+      return `<div class="f"><label>${L(label)}</label><div class="tun-row">${sel("a", m[1])}<span>dan</span>${sel("b", m[2])}<span>gacha</span></div></div>`;
     }
     if (SF_DAY.includes(k)) {
       const cur = Math.round(Number(v)) || 0;
-      return `<div class="f"><label>${esc(label)}</label><div class="chips">${WD.map((d, i) => `<button class="chip${cur === i + 1 ? " on" : ""}" data-chip="${k}" data-v="${i + 1}">${d}</button>`).join("")}${k === "savol_kuni" ? `<button class="chip${!cur ? " on" : ""}" data-chip="${k}" data-v="0">O'chiq</button>` : ""}</div></div>`;
+      return `<div class="f"><label>${L(label)}</label><div class="chips">${WD.map((d, i) => `<button class="chip${cur === i + 1 ? " on" : ""}" data-chip="${k}" data-v="${i + 1}">${d}</button>`).join("")}${k === "savol_kuni" ? `<button class="chip${!cur ? " on" : ""}" data-chip="${k}" data-v="0">O'chiq</button>` : ""}</div></div>`;
+    }
+    if (/^\d{1,3}$/.test(String(v).trim()) && !/tel|karta|raqam|_id/.test(k)) {
+      return `<div class="f"><label>${L(label)}</label><div class="stp"><button class="c-btn" data-stp="${esc(k)}" data-d="-1">−</button><b>${esc(v)}</b><button class="c-btn" data-stp="${esc(k)}" data-d="1">+</button></div></div>`;
     }
     return null;
+  }
+  // Qidiruv: yorliq yoki kalitda so'z bormi
+  const asMatch = (k, l) => { const q = String(S.asq || "").trim().toLowerCase(); return !q || (k + " " + l).toLowerCase().includes(q); };
+  const asSearch = () => `<div class="f" style="margin-bottom:4px"><input id="asq" value="${esc(S.asq || "")}" placeholder="🔍 Sozlamani qidirish…"></div>`;
+  let asT = 0;
+  function asAuto() {
+    clearTimeout(asT);
+    asT = setTimeout(() => {
+      if (!S.as) return;
+      const vals = Object.assign({}, S.as.values); if (!Object.keys(vals).length) return;
+      adminCall({ op: "settings_save", values: vals }, "✓ Saqlandi", null, () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; S.as.log = null; });
+    }, 500);
   }
   function viewAdmSettings() {
     const a = S.as || {};
@@ -848,13 +865,12 @@
     if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
     if (!a.list) return head;
     const long = (k) => k === "salom_matni" || k === "yetkazish_izohi";
-    return head + `<div class="form">${a.list.map((x) => {
+    return head + `<div class="form">${asSearch()}${a.list.filter((x) => asMatch(x.key, x.label)).map((x) => {
       const v = x.key in a.values ? a.values[x.key] : x.value;
       const sf = sfield(x.key, x.label, v); if (sf) return sf;
-      return `<div class="f"><label>${esc(x.label)}</label>${long(x.key) ? `<textarea data-as="${esc(x.key)}" rows="4">${esc(v)}</textarea>` : `<input data-as="${esc(x.key)}" value="${esc(v)}">`}</div>`;
+      return `<div class="f"><label>${esc(sfLabel(x.label))}${helpB(x.key)}</label>${long(x.key) ? `<textarea data-as="${esc(x.key)}" rows="4">${esc(v)}</textarea>` : `<input data-as="${esc(x.key)}" value="${esc(v)}">`}</div>`;
     }).join("")}
-      <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
-      <div class="muted" style="font-size:12px">${t("adm_hint")}</div></div>`;
+      <div class="muted" style="font-size:12px">✓ O'zgarishlar avtomatik saqlanadi. ${t("adm_hint")}</div></div>`;
   }
 
   // ---------- Guruh va kanal sozlamalari (qo'riqchi, tun rejimi, reyting, postlar) ----------
@@ -884,11 +900,20 @@
       const v = val(k) || DEF[k] || "";
       const label = sfLabel(x.label || k);
       const sf = sfield(k, x.label, v); if (sf) return sf;
-      return `<div class="f"><label>${esc(label)}</label><input data-as="${esc(k)}" value="${esc(v)}" ${/^\d+$/.test(DEF[k] || "") ? 'inputmode="numeric"' : ""}></div>`;
+      return `<div class="f"><label>${esc(label)}${helpB(k)}</label><input data-as="${esc(k)}" value="${esc(v)}"></div>`;
     };
-    return head + `<div class="form">${GRP_SET.map(([title, hint, keys]) => `<div class="lbl" style="margin-top:14px">${esc(title)}</div><div class="hint">${esc(hint)}</div>${keys.map(field).join("")}`).join("")}
-      <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
-      <div class="muted" style="font-size:12px">Saqlangandan keyin guruhda darrov ishlaydi.</div></div>`;
+    if (!a.st && !a.stL) { a.stL = 1; api({ action: "admin", op: "sys_status" }).then((r) => { a.st = r.list; render(); }).catch(() => {}); }
+    if (!a.log && !a.logL) { a.logL = 1; api({ action: "admin", op: "set_log" }).then((r) => { a.log = r.list; a.logL = 0; render(); }).catch(() => {}); }
+    const IC = { ok: "✅", warn: "⚠️", bad: "❌" };
+    const stBox = `<div class="infobox st-box">${a.st ? a.st.map((x) => `<div>${IC[x[0]] || "•"} ${esc(x[1])}</div>`).join("") : "⏳ Holat tekshirilmoqda…"}</div>`;
+    const TESTS = [["poll", "📊 Kun savoli"], ["grow", "📣 Guruh eslatmasi"], ["reply", "💬 Narx javobi"], ["report", "📈 Haftalik hisobot"], ["top5", "🏆 TOP-5 qoralama"]];
+    const testBox = `<div class="lbl" style="margin-top:14px">🧪 Sinab ko'rish</div><div class="hint">Natija faqat sizga botda keladi, guruhga chiqmaydi.</div><div class="chips">${TESTS.map(([f, n]) => `<button class="chip" data-tf="${f}">${n}</button>`).join("")}</div>`;
+    const fmtT = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const logBox = `<details class="logbox"><summary>🕘 O'zgarishlar tarixi</summary>${(a.log || []).length ? a.log.map((x) => `<div class="lg"><small class="muted">${fmtT(x.t)} · ${esc(x.by)}</small><div><b>${esc(sfLabel((by[x.k] || {}).label || x.k).slice(0, 50))}</b>: ${esc(x.o || "—")} → ${esc(x.v || "—")}</div></div>`).join("") : `<div class="muted">Hali o'zgarish yo'q</div>`}</details>`;
+    const q = String(S.asq || "").trim();
+    return head + `<div class="form">${q ? "" : stBox}${asSearch()}${GRP_SET.map(([title, hint, keys]) => { const ks = keys.filter((k) => asMatch(k, (by[k] || {}).label || "") || (q && title.toLowerCase().includes(q.toLowerCase()))); return ks.length ? `<div class="lbl" style="margin-top:14px">${esc(title)}</div>${q ? "" : `<div class="hint">${esc(hint)}</div>`}${ks.map(field).join("")}` : ""; }).join("")}
+      ${q ? "" : testBox + logBox}
+      <div class="muted" style="font-size:12px;margin-top:10px">✓ O'zgarishlar avtomatik saqlanadi va guruhda darrov ishlaydi.</div></div>`;
   }
 
   // ---------- Admin bo'limi ----------
@@ -2191,6 +2216,7 @@
   function setLang(l) { S.lang = l; save("pk_lang", l); haptic(); render(); if (S.sheetId) openSheet(S.sheetId, true); toast(t("lang_changed")); }
   function setTheme(th) { S.theme = th; save("pk_theme", th); haptic(); applyTheme(); render(); }
 
+  document.addEventListener("change", (e) => { const x = e.target; if (S.as && x && x.dataset && (x.dataset.as || x.dataset.tun)) asAuto(); });
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-tg], a[data-ext]");
     if (a) { if (IN_TG) { e.preventDefault(); openLink(a.href); } return; }
@@ -2285,7 +2311,21 @@
         const n = Number(d.multi), nx = cur.includes(n) ? cur.filter((x) => x !== n) : cur.concat(n);
         S.as.values[k] = nx.sort((a, b) => a - b).join(", ");
       } else S.as.values[k] = d.v;
-      haptic("light"); render(); return;
+      haptic("light"); render(); asAuto(); return;
+    }
+    if (d.stp !== undefined && S.as) {
+      const k = d.stp, by = (S.as.list || []).find((x) => x.key === k) || {};
+      const cur = Number(k in S.as.values ? S.as.values[k] : by.value) || 0;
+      S.as.values[k] = String(Math.max(0, cur + Number(d.d))); haptic("light"); render(); asAuto(); return;
+    }
+    if (d.help !== undefined && S.as) {
+      const x = (S.as.list || []).find((y) => y.key === d.help) || {};
+      const msg = String(x.label || d.help) + "\n\nKalit: " + d.help;
+      if (IN_TG && tg.showAlert) tg.showAlert(msg); else alert(msg); return;
+    }
+    if (d.tf !== undefined) {
+      toast("⏳ Yuborilmoqda…");
+      api({ action: "admin", op: "test_f", f: d.tf }).then((r) => toast("✅ Yuborildi — " + (r.where || "sizga"))).catch((e) => toast("⚠️ " + (e.message || "xato"))); return;
     }
     if (d.asSave !== undefined) { const vals = Object.assign({}, S.as.values); adminCall({ op: "settings_save", values: vals }, t("saved"), () => render(), () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; }); return; }
     if (d.go) { go(d.go); return; }
@@ -2487,6 +2527,7 @@
     if (x.dataset.e && S.ed) { S.ed[x.dataset.e] = val; const b = x.closest(".f"); if (b) b.classList.remove("err"); return; }
     if (x.dataset.c && S.ce) { S.ce[x.dataset.c] = val; return; }
     if (x.dataset.b && S.be) { S.be[x.dataset.b] = val; return; }
+    if (x.id === "asq") { S.asq = x.value; const pos = x.selectionStart; render(); const n = $("#asq"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
     if (x.dataset.tun && S.as) {
       const row = x.closest(".tun-row"), s = row.querySelectorAll("select");
       S.as.values.tun_soat = s[0].value + "-" + s[1].value; return;
@@ -2569,7 +2610,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 58;
+  const APP_V = 59;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
