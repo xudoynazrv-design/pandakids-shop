@@ -1243,9 +1243,13 @@
     const [ch, gr] = subLinks(); if (!ch && !gr) return;
     const st = load("pk_sub", null), now = Date.now();
     if (!st) { save("pk_sub", { next: now + 864e5, n: 0, c: [] }); return; } // birinchi kuni bezovta qilinmaydi
-    const left = [ch && !st.c.includes("ch") ? "ch" : "", gr && !st.c.includes("gr") ? "gr" : ""].filter(Boolean);
+    let left = [ch && !st.c.includes("ch") ? "ch" : "", gr && !st.c.includes("gr") ? "gr" : ""].filter(Boolean);
     if (!left.length || st.n >= 8 || now < st.next) return;
     S.subShown = true;
+    // Haqiqatan a'zo bo'lganlarga ko'rsatilmaydi (server Telegram'dan tekshiradi)
+    api({ action: "substate" }).then((r) => { if (r && r.ok) { if (r.ch) st.c.push("ch"); if (r.gr) st.c.push("gr"); save("pk_sub", st); } }).catch(() => {}).then(() => {
+    left = left.filter((x) => !st.c.includes(x));
+    if (!left.length) return;
     setTimeout(() => {
       if (S.view === "checkout" || S.view === "done" || S.sheetId || document.getElementById("ask")) { S.subShown = false; return; }
       const V = t("sub_v").split("|"); let i = Math.floor(Math.random() * V.length); if (i === st.last) i = (i + 1) % V.length;
@@ -1257,6 +1261,7 @@
         <button class="link ask-later" data-sub-later>${t("ask_later")}</button></div>`;
       document.body.appendChild(el);
     }, 4000);
+    });
   }
   function subGo(kind) {
     const [ch, gr] = subLinks(), l = kind === "ch" ? ch : gr;
@@ -2617,7 +2622,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 63;
+  const APP_V = 64;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
