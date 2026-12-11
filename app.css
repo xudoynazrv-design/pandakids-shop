@@ -546,15 +546,6 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 
 /* Bu hafta sotildi */
 .sold { font-size: 11.5px; font-weight: 600; color: #e8590c; margin: 2px 0 1px; }
-/* Bir xil «podium» uslubi: hamma mahsulot rasmi bir xil fonda, butun ko'rinadi, ostida yumshoq soya */
-.card .pic { background: radial-gradient(120% 90% at 50% 35%, #fff 0%, var(--y-soft) 75%); }
-.card .pic::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 7%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.16), transparent); z-index: 0; pointer-events: none; }
-.card .pic img { object-fit: contain; padding: 7% 7% 11%; position: relative; z-index: 1; mix-blend-mode: multiply; }
-.card .gal img { object-fit: contain; padding: 7% 7% 11%; mix-blend-mode: multiply; }
-/* Tungi rejimda ham rasm foni och rang — oq fonli rasmlar «oq quti» bo'lib qolmaydi */
-.dark .card .pic { background: radial-gradient(120% 90% at 50% 35%, #fff 0%, #ecebe6 80%); }
-.card .pic > :not(img):not(.gal) { z-index: 2; }
-
 /* Sozlamalar: yoqish tugmasi, chiplar */
 .sw2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line, rgba(0,0,0,.06)); }
 .sw2-l { font-weight: 600; font-size: 14px; line-height: 1.3; }
