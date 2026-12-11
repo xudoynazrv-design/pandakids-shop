@@ -858,6 +858,13 @@
       adminCall({ op: "settings_save", values: vals }, "✓ Saqlandi", null, () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; S.as.log = null; });
     }, 500);
   }
+  // O'zgarishlar tarixi (ikkala sozlamalar oynasida)
+  function asLogBox(a) {
+    if (!a.log && !a.logL) { a.logL = 1; api({ action: "admin", op: "set_log" }).then((r) => { a.log = r.list; a.logL = 0; render(); }).catch(() => {}); }
+    const by = {}; (a.list || []).forEach((x) => { by[x.key] = x; });
+    const fmtT = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    return `<details class="logbox"><summary>🕘 O'zgarishlar tarixi</summary>${(a.log || []).length ? a.log.map((x) => `<div class="lg"><small class="muted">${fmtT(x.t)} · ${esc(x.by)}</small><div><b>${esc(sfLabel((by[x.k] || {}).label || x.k).slice(0, 50))}</b>: ${esc(x.o || "—")} → ${esc(x.v || "—")}</div></div>`).join("") : `<div class="muted">Hali o'zgarish yo'q</div>`}</details>`;
+  }
   function viewAdmSettings() {
     const a = S.as || {};
     const head = header(t("adm_settings"));
@@ -870,7 +877,8 @@
       const sf = sfield(x.key, x.label, v); if (sf) return sf;
       return `<div class="f"><label>${esc(sfLabel(x.label))}${helpB(x.key)}</label>${long(x.key) ? `<textarea data-as="${esc(x.key)}" rows="4">${esc(v)}</textarea>` : `<input data-as="${esc(x.key)}" value="${esc(v)}">`}</div>`;
     }).join("")}
-      <div class="muted" style="font-size:12px">✓ O'zgarishlar avtomatik saqlanadi. ${t("adm_hint")}</div></div>`;
+      ${String(S.asq || "").trim() ? "" : asLogBox(a)}
+      <div class="muted" style="font-size:12px;margin-top:10px">✓ O'zgarishlar avtomatik saqlanadi. ${t("adm_hint")}</div></div>`;
   }
 
   // ---------- Guruh va kanal sozlamalari (qo'riqchi, tun rejimi, reyting, postlar) ----------
@@ -908,8 +916,7 @@
     const stBox = `<div class="infobox st-box">${a.st ? a.st.map((x) => `<div>${IC[x[0]] || "•"} ${esc(x[1])}</div>`).join("") : "⏳ Holat tekshirilmoqda…"}</div>`;
     const TESTS = [["poll", "📊 Kun savoli"], ["grow", "📣 Guruh eslatmasi"], ["reply", "💬 Narx javobi"], ["report", "📈 Haftalik hisobot"], ["top5", "🏆 TOP-5 qoralama"]];
     const testBox = `<div class="lbl" style="margin-top:14px">🧪 Sinab ko'rish</div><div class="hint">Natija faqat sizga botda keladi, guruhga chiqmaydi.</div><div class="chips">${TESTS.map(([f, n]) => `<button class="chip" data-tf="${f}">${n}</button>`).join("")}</div>`;
-    const fmtT = (ms) => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
-    const logBox = `<details class="logbox"><summary>🕘 O'zgarishlar tarixi</summary>${(a.log || []).length ? a.log.map((x) => `<div class="lg"><small class="muted">${fmtT(x.t)} · ${esc(x.by)}</small><div><b>${esc(sfLabel((by[x.k] || {}).label || x.k).slice(0, 50))}</b>: ${esc(x.o || "—")} → ${esc(x.v || "—")}</div></div>`).join("") : `<div class="muted">Hali o'zgarish yo'q</div>`}</details>`;
+    const logBox = asLogBox(a);
     const q = String(S.asq || "").trim();
     return head + `<div class="form">${q ? "" : stBox}${asSearch()}${GRP_SET.map(([title, hint, keys]) => { const ks = keys.filter((k) => asMatch(k, (by[k] || {}).label || "") || (q && title.toLowerCase().includes(q.toLowerCase()))); return ks.length ? `<div class="lbl" style="margin-top:14px">${esc(title)}</div>${q ? "" : `<div class="hint">${esc(hint)}</div>`}${ks.map(field).join("")}` : ""; }).join("")}
       ${q ? "" : testBox + logBox}
@@ -2610,7 +2617,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 62;
+  const APP_V = 63;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
