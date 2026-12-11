@@ -809,6 +809,38 @@
       </div>`;
     }).join("");
   }
+  // ---------- Sozlama maydonlari: yoqish tugmasi, soat va hafta kuni tanlagichlari ----------
+  const SF_HOUR = ["vazifa_soat", "guruh_eslatma_soat", "savol_soat", "kun_savoli_soat"];
+  const SF_DAY = ["haftalik_kun", "top5_kun", "savol_kuni"];
+  const WD = ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"];
+  const hh = (n) => String(n).padStart(2, "0") + ":00";
+  const sfOn = (v) => /^(ha|yes|true|1|да)$/i.test(String(v).trim());
+  const sfLabel = (l) => String(l || "").replace(/:\s*ha \/ yo'q.*$/i, "").replace(/\s*\(masalan[^)]*\)/gi, "").replace(/:?\s*1 = dushanba[^,.]*yakshanba(, 0 = o'chiq)?\.?/i, "").replace(/\s*\(1 = dushanba[^)]*\)/i, "").trim();
+  function sfield(k, rawLabel, v) {
+    const label = sfLabel(rawLabel);
+    if (/ha \/ yo'q/i.test(rawLabel)) {
+      const on = sfOn(v);
+      return `<div class="sw2"><span class="sw2-l">${esc(label)}</span><button class="tgl${on ? " on" : ""}" data-chip="${esc(k)}" data-v="${on ? "yo'q" : "ha"}"><i></i><b>${on ? "Yoqilgan" : "O'chirilgan"}</b></button></div>`;
+    }
+    if (SF_HOUR.includes(k)) {
+      const cur = Math.round(Number(v)) || 0;
+      return `<div class="f"><label>${esc(label)}</label><select data-as="${esc(k)}">${Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === cur ? " selected" : ""}>${hh(i)}</option>`).join("")}</select></div>`;
+    }
+    if (k === "post_soat") {
+      const set = String(v || "").split(/[^\d]+/).filter(Boolean).map(Number);
+      return `<div class="f"><label>${esc(label)} <small class="muted">(bir nechtasini tanlang)</small></label><div class="chips">${Array.from({ length: 17 }, (_, j) => j + 7).map((i) => `<button class="chip${set.includes(i) ? " on" : ""}" data-chip="${k}" data-multi="${i}">${hh(i)}</button>`).join("")}</div></div>`;
+    }
+    if (k === "tun_soat") {
+      const m = String(v || "23-7").match(/(\d+)\D+(\d+)/) || [0, 23, 7];
+      const sel = (side, cur) => `<select data-tun="${side}">${Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === Number(cur) ? " selected" : ""}>${hh(i)}</option>`).join("")}</select>`;
+      return `<div class="f"><label>${esc(label)}</label><div class="tun-row">${sel("a", m[1])}<span>dan</span>${sel("b", m[2])}<span>gacha</span></div></div>`;
+    }
+    if (SF_DAY.includes(k)) {
+      const cur = Math.round(Number(v)) || 0;
+      return `<div class="f"><label>${esc(label)}</label><div class="chips">${WD.map((d, i) => `<button class="chip${cur === i + 1 ? " on" : ""}" data-chip="${k}" data-v="${i + 1}">${d}</button>`).join("")}${k === "savol_kuni" ? `<button class="chip${!cur ? " on" : ""}" data-chip="${k}" data-v="0">O'chiq</button>` : ""}</div></div>`;
+    }
+    return null;
+  }
   function viewAdmSettings() {
     const a = S.as || {};
     const head = header(t("adm_settings"));
@@ -818,6 +850,7 @@
     const long = (k) => k === "salom_matni" || k === "yetkazish_izohi";
     return head + `<div class="form">${a.list.map((x) => {
       const v = x.key in a.values ? a.values[x.key] : x.value;
+      const sf = sfield(x.key, x.label, v); if (sf) return sf;
       return `<div class="f"><label>${esc(x.label)}</label>${long(x.key) ? `<textarea data-as="${esc(x.key)}" rows="4">${esc(v)}</textarea>` : `<input data-as="${esc(x.key)}" value="${esc(v)}">`}</div>`;
     }).join("")}
       <button class="add big-btn" data-as-save ${S.saving ? "disabled" : ""}>${t("save")}</button>
@@ -849,8 +882,8 @@
     const field = (k) => {
       const x = by[k]; if (!x) return "";
       const v = val(k) || DEF[k] || "";
-      const label = String(x.label || k).replace(/:\s*ha \/ yo'q.*$/i, "");
-      if (/ha \/ yo'q/i.test(x.label)) return `<label class="sw"><input type="checkbox" data-as="${esc(k)}" ${on(v) ? "checked" : ""}><span>${esc(label)}</span></label>`;
+      const label = sfLabel(x.label || k);
+      const sf = sfield(k, x.label, v); if (sf) return sf;
       return `<div class="f"><label>${esc(label)}</label><input data-as="${esc(k)}" value="${esc(v)}" ${/^\d+$/.test(DEF[k] || "") ? 'inputmode="numeric"' : ""}></div>`;
     };
     return head + `<div class="form">${GRP_SET.map(([title, hint, keys]) => `<div class="lbl" style="margin-top:14px">${esc(title)}</div><div class="hint">${esc(hint)}</div>${keys.map(field).join("")}`).join("")}
@@ -2245,6 +2278,15 @@
       adminCall({ op: "order_status", no: ono, status: e2.status, trek: (e2.trek || "").trim() }, t("saved"), () => render(), () => { if (o2) { o2.status = e2.status; o2.trek = (e2.trek || "").trim(); } delete a.ed[ono]; });
       return;
     }
+    if (d.chip !== undefined && S.as) {
+      const k = d.chip, by = (S.as.list || []).find((x) => x.key === k) || {};
+      if (d.multi !== undefined) {
+        const cur = String(k in S.as.values ? S.as.values[k] : by.value || "").split(/[^\d]+/).filter(Boolean).map(Number);
+        const n = Number(d.multi), nx = cur.includes(n) ? cur.filter((x) => x !== n) : cur.concat(n);
+        S.as.values[k] = nx.sort((a, b) => a - b).join(", ");
+      } else S.as.values[k] = d.v;
+      haptic("light"); render(); return;
+    }
     if (d.asSave !== undefined) { const vals = Object.assign({}, S.as.values); adminCall({ op: "settings_save", values: vals }, t("saved"), () => render(), () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; }); return; }
     if (d.go) { go(d.go); return; }
     if (d.pfd) { S.pfd = Number(d.pfd); loadX("profit", "profit", false, { days: S.pfd }); return; }
@@ -2445,6 +2487,10 @@
     if (x.dataset.e && S.ed) { S.ed[x.dataset.e] = val; const b = x.closest(".f"); if (b) b.classList.remove("err"); return; }
     if (x.dataset.c && S.ce) { S.ce[x.dataset.c] = val; return; }
     if (x.dataset.b && S.be) { S.be[x.dataset.b] = val; return; }
+    if (x.dataset.tun && S.as) {
+      const row = x.closest(".tun-row"), s = row.querySelectorAll("select");
+      S.as.values.tun_soat = s[0].value + "-" + s[1].value; return;
+    }
     if (x.dataset.as && S.as) { S.as.values[x.dataset.as] = x.type === "checkbox" ? (x.checked ? "ha" : "yo'q") : x.value; if (x.type === "checkbox") render(); return; }
     if (x.dataset.otrek && S.ao) {
       const o = S.ao.list.find((y) => y.no === x.dataset.otrek); const cur = S.ao.ed[o.no] || { status: o.status, trek: o.trek };
@@ -2523,7 +2569,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 57;
+  const APP_V = 58;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
