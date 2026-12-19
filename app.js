@@ -519,7 +519,7 @@
   const total = () => Object.entries(S.cart).reduce((s, [id, q]) => s + (byId(id) ? byId(id).price * q : 0), 0);
   function setQty(id, q) {
     const sp = byId(id);
-    if (sp && sp.stock != null && q > sp.stock) { q = sp.stock; toast(t("max_stock")); }
+    // qoldiq soni bo'yicha cheklov yo'q — hamma narsa «bor»
     if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(q, 99);
     save("pk_cart", S.cart); haptic(); render();
     if (S.sheetId) openSheet(S.sheetId, true);
@@ -544,7 +544,7 @@
     return b; // rasm ustida faqat bitta kichik belgi; video va "N ta qoldi" — rasm ostida (tags)
   }
   function tags(p) {
-    const left = p.available && p.stock != null && p.stock > 0 && p.stock <= 5 ? `<span class="ptag left">🔥 ${t("left_s").replace("{n}", p.stock)}</span>` : "";
+    const left = ""; // «N ta qoldi» ko'rsatilmaydi — mijozga qoldiq soni shart emas
     const v = p.video ? `<span class="ptag vid">${t("video")}</span>` : "";
     return v || left ? `<div class="tags">${v}${left}</div>` : "";
   }
@@ -2213,7 +2213,7 @@
     const sy = keepScroll && inner ? inner.scrollTop : 0;
     const desc = tx(p.description) || tx(p.category);
     el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${gallery(p)}<div class="body">
-      <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}${variantsHtml(p)}${colorsHtml(p)}${bundleHtml(p)}${p.available ? `<div class="stock-l">${p.stock != null && p.stock > 0 ? t("pk_stock").replace("{n}", p.stock) : t("pk_avail")}</div>` : ""}<div class="desc">${esc(desc)}</div>
+      <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}${variantsHtml(p)}${colorsHtml(p)}${bundleHtml(p)}${p.available ? `<div class="stock-l">${t("pk_avail")}</div>` : ""}<div class="desc">${esc(desc)}</div>
       ${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>${t("video_btn")}</b><small>${t("video_sub")}</small></span></a>` : ""}
       ${buyBlock(p, true)}
       <div class="c-btns sh-btns"><button class="c-btn" data-share="${esc(p.id)}">${t("share")}</button><button class="c-btn" data-ask="${esc(p.id)}">${t("ask")}</button></div>
