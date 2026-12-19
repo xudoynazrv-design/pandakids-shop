@@ -812,7 +812,7 @@
     }).join("");
   }
   // ---------- Sozlama maydonlari: yoqish tugmasi, soat va hafta kuni tanlagichlari ----------
-  const SF_HOUR = ["vazifa_soat", "guruh_eslatma_soat", "savol_soat", "kun_savoli_soat"];
+  const SF_HOUR = ["vazifa_soat", "guruh_eslatma_soat", "savol_soat", "kun_savoli_soat", "tanlov_top_soat"];
   const SF_DAY = ["haftalik_kun", "top5_kun", "savol_kuni"];
   const WD = ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"];
   const hh = (n) => String(n).padStart(2, "0") + ":00";
@@ -833,6 +833,14 @@
     if (k === "post_soat") {
       const set = String(v || "").split(/[^\d]+/).filter(Boolean).map(Number);
       return `<div class="f"><label>${L(label)} <small class="muted">(bir nechtasini tanlang)</small></label><div class="chips">${Array.from({ length: 17 }, (_, j) => j + 7).map((i) => `<button class="chip${set.includes(i) ? " on" : ""}" data-chip="${k}" data-multi="${i}">${hh(i)}</button>`).join("")}</div></div>`;
+    }
+    if (k === "tanlov_boshi" || k === "tanlov_oxiri") {
+      const dv = String(v || "").replace(/^'/, "").trim().replace(" ", "T").slice(0, 16);
+      return `<div class="f"><label>${L(label)}</label><input type="datetime-local" data-as="${esc(k)}" value="${esc(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dv) ? dv : "")}"></div>`;
+    }
+    if (k === "tanlov_top") {
+      const cur = /kanal/i.test(v) ? "kanal" : /admin/i.test(v) ? "admin" : "yo'q";
+      return `<div class="f"><label>${L(label)}</label><div class="chips">${[["kanal", "📢 Kanalga"], ["admin", "👮 Faqat adminga"], ["yo'q", "O'chiq"]].map(([x, n]) => `<button class="chip${cur === x ? " on" : ""}" data-chip="${k}" data-v="${x}">${n}</button>`).join("")}</div></div>`;
     }
     if (k === "tun_soat") {
       const m = String(v || "23-7").match(/(\d+)\D+(\d+)/) || [0, 23, 7];
@@ -925,6 +933,41 @@
       <div class="muted" style="font-size:12px;margin-top:10px">✓ O'zgarishlar avtomatik saqlanadi va guruhda darrov ishlaydi.</div></div>`;
   }
 
+  // ---------- 📸 Rasm tanlovi sozlamalari ----------
+  const TV_SET = [
+    ["📸 Asosiy", "Yoqing, mavzu va muddatni kiriting. E'lon, tasdiqlash va kanalga chiqarish: «Yangi postlar» guruhida /tanlov.", ["tanlov_faol", "tanlov_mavzu", "tanlov_boshi", "tanlov_oxiri"]],
+    ["🎁 Sovg'alar", "Yakunda g'oliblar kanalda e'lon qilinadi, har biriga botdan tabrik boradi.", ["tanlov_sovga1", "tanlov_sovga2", "tanlov_sovga3", "tanlov_tabrik"]],
+    ["📝 Ro'yxat", "Botda: ismi (noyob tanlov nomi) → farzand ismi → rasm → telefon. Har ariza admin tasdig'idan o'tadi.", ["tanlov_obuna", "tanlov_yopish", "tanlov_limit", "tanlov_ariza", "tanlov_shartlar"]],
+    ["❤️ Ovoz va ball", "Ball = ❤️ ovozlar + «+Ism» sovg'asi. Kanaldan yoki guruhdan chiqib ketganlar ayiriladi.", ["tanlov_kochirish", "tanlov_qoshish", "tanlov_guruh"]],
+    ["📊 Xabarlar", "Kunlik TOP-3 va ishtirokchiga yangiliklar (yangi ❤️, o'rni, TOP-3 ga kirdi/tushdi).", ["tanlov_top", "tanlov_top_soat", "tanlov_xabar"]],
+    ["🛡 Nakrutka", "Shubha sezilsa (tez ko'p ovoz, qo'shilganlar chiqib ketishi) — adminga dalillar bilan xabar yoki avtomatik chetlatish.", ["tanlov_shubha", "tanlov_chetlatish"]],
+  ];
+  function viewAdmTanlov() {
+    const a = S.as || {};
+    const head = header("📸 Rasm tanlovi");
+    if (a.loading) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
+    if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
+    if (!a.list) return head;
+    const by = {}; a.list.forEach((x) => { by[x.key] = x; });
+    const DEF = { tanlov_faol: "yo'q", tanlov_mavzu: "Eng shirin tabassum", tanlov_obuna: "ha", tanlov_yopish: "0", tanlov_limit: "0", tanlov_ariza: "1", tanlov_kochirish: "ha", tanlov_qoshish: "5", tanlov_guruh: "-1005943997113", tanlov_top: "kanal", tanlov_top_soat: "20", tanlov_xabar: "30", tanlov_shubha: "40", tanlov_chetlatish: "yo'q" };
+    const val = (k) => (k in a.values ? a.values[k] : (by[k] || {}).value) || DEF[k] || "";
+    const long = (k) => k === "tanlov_tabrik" || k === "tanlov_shartlar";
+    const field = (k) => {
+      const x = by[k]; if (!x) return "";
+      const v = val(k), sf = sfield(k, x.label, v); if (sf) return sf;
+      return `<div class="f"><label>${esc(sfLabel(x.label || k))}${helpB(k)}</label>${long(k) ? `<textarea data-as="${esc(k)}" rows="3">${esc(v)}</textarea>` : `<input data-as="${esc(k)}" value="${esc(v)}">`}</div>`;
+    };
+    if (!a.tv && !a.tvL) { a.tvL = 1; api({ action: "admin", op: "tanlov_info" }).then((r) => { a.tv = r.info; render(); }).catch(() => { a.tvL = 0; }); }
+    const i = a.tv;
+    const stBox = `<div class="infobox st-box">${i ? `<div>${i.done ? "🏁 Yakunlangan" : i.live ? "🟢 Davom etmoqda" : i.on ? "⏳ Hali boshlanmagan yoki vaqti kiritilmagan" : "⏸ O'chiq"}</div>
+      <div>📝 ⏳ ${i.wait} kutmoqda · ✅ ${i.queue} navbatda · 📢 ${i.on_chan} kanalda · ❌ ${i.rej} · ⛔ ${i.out}</div>
+      ${(i.top || []).map((x, n) => `<div>${["🥇", "🥈", "🥉", "4.", "5."][n]} ${esc(x.kid)} (№${x.no}, ${esc(x.name)}) — ${x.score} ❤️</div>`).join("")}` : "⏳ Holat tekshirilmoqda…"}</div>`;
+    const q = String(S.asq || "").trim();
+    return head + `<div class="form">${q ? "" : stBox}${asSearch()}${TV_SET.map(([title, hint, keys]) => { const ks = keys.filter((k) => asMatch(k, (by[k] || {}).label || "") || (q && title.toLowerCase().includes(q.toLowerCase()))); return ks.length ? `<div class="lbl" style="margin-top:14px">${esc(title)}</div>${q ? "" : `<div class="hint">${esc(hint)}</div>`}${ks.map(field).join("")}` : ""; }).join("")}
+      ${q ? "" : asLogBox(a)}
+      <div class="muted" style="font-size:12px;margin-top:10px">✓ O'zgarishlar avtomatik saqlanadi. Bot buyruqlari: «Yangi postlar» guruhida /tanlov — e'lon, ✅/❌ arizalar, kanalga chiqarish, TOP-10, yakunlash.</div></div>`;
+  }
+
   // ---------- Admin bo'limi ----------
   function viewAdmQr() {
     const q = S.qr || (S.qr = {});
@@ -968,6 +1011,7 @@
         ${tile('data-go="admbanners"', "🖼", t("adm_banners").replace(/^\S+\s/, ""), S.banners.length + " " + t("pcs"))}
         ${tile('data-adm="settings"', "⚙️", t("adm_settings").replace(/^\S+\s/, ""))}
         ${tile('data-adm="grp"', "🛡", "Guruh va kanal")}
+        ${tile('data-adm="tanlov"', "📸", "Rasm tanlovi")}
         ${tile('data-go="admreport"', "📊", t("adm_report").replace(/^\S+\s/, ""))}
         ${tile('data-go="admpeople"', "📈", t("adm_people").replace(/^\S+\s/, ""))}
         ${tile('data-go="admsearch"', "🔍", t("adm_srch").replace(/^\S+\s/, ""))}
@@ -1316,7 +1360,7 @@
   const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   function navHtml() {
     const n = count();
-    const ADM = ["admin", "admorders", "admsettings", "admgrp", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup", "admbday", "admearn", "admcontest", "admbc", "admzf", "admnp", "admqr"];
+    const ADM = ["admin", "admorders", "admsettings", "admgrp", "admtanlov", "admprods", "admcats", "admbanners", "admguide", "edit", "catedit", "banner", "admpromos", "promoedit", "admreport", "admbts", "admref", "admclients", "admtpl", "admusers", "admbackup", "admbday", "admearn", "admcontest", "admbc", "admzf", "admnp", "admqr"];
     const on = (k) => S.view === k || (k === "cats" && S.view === "cat") || (k === "profile" && (S.view === "help" || S.view === "ref")) || (k === "admin" && ADM.includes(S.view));
     const tab = (k, label) => `<button class="nav-b ${on(k) ? "on" : ""}" data-nav="${k}">${svg(k)}${k === "cart" && n ? `<i>${n}</i>` : ""}<span>${label}</span></button>`;
     const na = S.ao && S.ao.list ? S.ao.list.filter((o) => o.status === "Yangi").length : 0;
@@ -2005,14 +2049,14 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admgrp: viewAdmGrp, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { admgrp: viewAdmGrp, admtanlov: viewAdmTanlov, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
     const keep = [...document.querySelectorAll(".row, .cats, .banners")].map((el) => el.scrollLeft);
     const y = window.scrollY;
     app.innerHTML = (VIEWS[v] || viewHome)();
-    const showNav = !["checkout", "edit", "catedit", "banner", "admsettings", "admgrp", "promoedit"].includes(v);
+    const showNav = !["checkout", "edit", "catedit", "banner", "admsettings", "admgrp", "admtanlov", "promoedit"].includes(v);
     $("#nav").innerHTML = showNav ? navHtml() : "";
     $("#nav").classList.toggle("hidden", !showNav);
     document.body.classList.toggle("has-nav", showNav);
@@ -2359,7 +2403,7 @@
     if (d.ageGo) { S.age = d.ageGo; go("age"); return; }
     if (d.age !== undefined) { S.age = d.age; haptic(); render(); return; }
     if (d.ageTog) { const y = S.ed.yosh; const i = y.indexOf(d.ageTog); i >= 0 ? y.splice(i, 1) : y.push(d.ageTog); haptic(); render(); return; }
-    if (d.adm) { go(d.adm === "orders" ? "admorders" : d.adm === "grp" ? "admgrp" : "admsettings"); loadAdm(d.adm === "grp" ? "settings" : d.adm); return; }
+    if (d.adm) { go(d.adm === "orders" ? "admorders" : d.adm === "grp" ? "admgrp" : d.adm === "tanlov" ? "admtanlov" : "admsettings"); if (d.adm === "tanlov" && S.as) { S.as.tv = null; S.as.tvL = 0; } loadAdm(d.adm === "grp" || d.adm === "tanlov" ? "settings" : d.adm); return; }
     if (d.admReload) { loadAdm(d.admReload); return; }
     if (d.ost) { const a = S.ao; const o = a.list.find((x) => x.no === d.no); const cur = a.ed[d.no] || { status: o.status, trek: o.trek }; a.ed[d.no] = Object.assign({}, cur, { status: d.ost }); haptic(); render(); return; }
     if (d.osave) {
@@ -2674,7 +2718,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 71;
+  const APP_V = 72;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
