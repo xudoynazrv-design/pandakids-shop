@@ -787,7 +787,7 @@
       <div class="sec" style="padding-top:8px">${sortBar()}${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">👶</div>${t("nothing")}</div>`}</div>`;
   }
   // Sovg'a tanlash yordamchisi: yosh + kim uchun + byudjet → mos o'yinchoqlar (gigiyena/ovqatlanish kirmaydi)
-  const GIFT_NO = ["Gigiyena", "Tagliklar", "Nam salfetkalar", "Krem va moylar", "Shampun va sovunlar", "Butilka va so'rg'ichlar", "Idish-tovoqlar", "Sut aralashmalari va kashalar", "Daftar va kundaliklar"];
+  const GIFT_NO = ["Kalyaskalar", "Lyulkalar", "Manejlar", "Shezlong va belanchaklar", "Xodunoklar", "Ovqatlanish stulchalari", "Gigiyena", "Tagliklar", "Nam salfetkalar", "Krem va moylar", "Shampun va sovunlar", "Butilka va so'rg'ichlar", "Idish-tovoqlar", "Sut aralashmalari va kashalar", "Daftar va kundaliklar"];
   const GIFT_BOY = ["Mashinalar", "Pultli mashinalar", "Dron va vertolyotlar", "Poyezdlar", "Robotlar va transformerlar"];
   const GIFT_GIRL = ["Qo'g'irchoqlar", "Katta qo'g'irchoqlar", "Kichik qo'g'irchoqlar", "Chaqaloq qo'g'irchoqlar"];
   const GIFT_BUD = [["50", 50000], ["150", 150000], ["300", 300000], ["700", 700000], ["", Infinity]];
@@ -2787,7 +2787,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 79;
+  const APP_V = 80;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
