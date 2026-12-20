@@ -639,6 +639,23 @@
     bEnd = setTimeout(() => { const k = Math.round(el.scrollLeft / bW(el)); if (k <= 0) bJump(el, n); else if (k >= n + 1) bJump(el, 1); }, 140);
   }, true);
   ["touchstart", "pointerdown"].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest(".banners")) lastTouch = Date.now(); }, { passive: true }));
+  // Mahsulot oynasi: rasmni chetiga qadar surilsa — guruhdagi keyingi/oldingi variant (rang/model/o'lcham) ochiladi
+  let gsw = null;
+  document.addEventListener("touchstart", (e) => {
+    const g = e.target.closest && e.target.closest("#sheet .gal"); gsw = null;
+    if (!g || !e.touches[0]) return;
+    gsw = { x: e.touches[0].clientX, y: e.touches[0].clientY, end: g.scrollLeft + g.clientWidth >= g.scrollWidth - 2, start: g.scrollLeft <= 2 };
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    const s0 = gsw; gsw = null;
+    if (!s0 || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - s0.x, dy = e.changedTouches[0].clientY - s0.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const p = byId(S.sheetId), g = grpOf(p);
+    if (!p || g.length < 2 || (dx < 0 && !s0.end) || (dx > 0 && !s0.start)) return;
+    const i = g.findIndex((x) => x.id === p.id), n = g[(i + (dx < 0 ? 1 : -1) + g.length) % g.length];
+    haptic(); openSheet(n.id, true);
+  }, { passive: true });
 
   // ---------- Cheksiz lenta ----------
   function feedList() { const a = uniq(S.products.filter((p) => p.available)); return a.length ? a : uniq(S.products); }
@@ -2726,7 +2743,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 76;
+  const APP_V = 77;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
