@@ -664,3 +664,4 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .gift-b b { font-size: 17px; } .gift-b small { color: var(--muted, #888); font-size: 13px; }
 
 .click-b { display: block; text-align: center; text-decoration: none; background: #00A0E3; color: #fff; margin-top: 10px; }
+.payme-b { display: block; text-align: center; text-decoration: none; background: #33CCCC; color: #fff; margin-top: 8px; }

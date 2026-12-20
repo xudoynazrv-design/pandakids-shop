@@ -173,6 +173,7 @@
     s_def: ["Tavsiya", "Рекомендуемые", "Recommended"], s_cheap: ["Arzonroq", "Дешевле", "Cheapest"], s_exp: ["Qimmatroq", "Дороже", "Most expensive"], s_new: ["Yangilari", "Новые", "Newest"],
     f_sale: ["🔥 Chegirma", "🔥 Скидки", "🔥 On sale"], f_any: ["Har qanday narx", "Любая цена", "Any price"],
     recent: ["👀 Siz ko‘rganlar", "👀 Вы смотрели", "👀 Recently viewed"],
+    payme_pay: ["💳 Payme orqali to‘lash", "💳 Оплатить через Payme", "💳 Pay with Payme"],
     click_pay: ["💳 Click orqali to‘lash", "💳 Оплатить через Click", "💳 Pay with Click"], click_h: ["Click ilovasida bir bosishda to‘laysiz — to‘lov o‘zi tasdiqlanadi", "Оплата в приложении Click в одно касание — подтверждается автоматически", "Pay in the Click app in one tap — confirmed automatically"],
     rcpt_send: ["📸 To‘lov chekini yuborish", "📸 Отправить чек об оплате", "📸 Send payment receipt"], rcpt_again: ["📸 Chek yuborilgan ✅ · qayta yuborish", "📸 Чек отправлен ✅ · ещё раз", "📸 Receipt sent ✅ · resend"],
     rcpt_ok: ["Chek yuborildi ✅ Tekshirib tasdiqlaymiz", "Чек отправлен ✅ Проверим и подтвердим", "Receipt sent ✅ We'll confirm it soon"], rcpt_busy: ["Chek yuborilmoqda...", "Отправка чека...", "Sending receipt..."],
@@ -1315,10 +1316,12 @@
   }
   // Click to'lov havolasi (sozlamada Click ulangan bo'lsa)
   function clickBtn(no, sum) {
-    const c = S.settings.click; if (!c || !c.sid || !c.mid || !(sum > 0)) return "";
+    if (!(sum > 0)) return "";
+    const pm = S.settings.payme, pmB = pm && pm.m ? `<a class="add payme-b" href="${esc("https://checkout.paycom.uz/" + btoa("m=" + pm.m + ";ac.order_id=" + no + ";a=" + Math.round(sum * 100) + ";c=https://t.me/pandakidsuzbot/shop"))}" data-ext>${t("payme_pay")}</a>` : "";
+    const c = S.settings.click; if (!c || !c.sid || !c.mid) return pmB ? pmB + `<div class="muted" style="font-size:12px;margin:4px 0 8px">${t("click_h").replace("Click", "Payme")}</div>` : "";
     const u = "https://my.click.uz/services/pay?service_id=" + encodeURIComponent(c.sid) + "&merchant_id=" + encodeURIComponent(c.mid) + (c.uid ? "&merchant_user_id=" + encodeURIComponent(c.uid) : "") +
       "&amount=" + Math.round(sum) + "&transaction_param=" + encodeURIComponent(no) + "&return_url=" + encodeURIComponent("https://t.me/pandakidsuzbot/shop");
-    return `<a class="add click-b" href="${esc(u)}" data-ext>${t("click_pay")}</a><div class="muted" style="font-size:12px;margin:4px 0 8px">${t("click_h")}</div>`;
+    return `<a class="add click-b" href="${esc(u)}" data-ext>${t("click_pay")}</a>${pmB}<div class="muted" style="font-size:12px;margin:4px 0 8px">${t("click_h")}</div>`;
   }
   function viewDone() {
     const b = S.lastBand && S.lastBand.no === S.orderNo ? S.lastBand : null;
@@ -2795,7 +2798,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 81;
+  const APP_V = 82;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
