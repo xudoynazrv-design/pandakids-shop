@@ -144,7 +144,11 @@
     new_arr: ["🆕 Yangi kelganlar", "🆕 Новинки", "🆕 New arrivals"], b_new: ["Yangi", "Новинка", "New"],
     favs: ["❤️ Sevimlilar", "❤️ Избранное", "❤️ Favorites"], fav_empty: ["Hali hech narsa saqlanmagan.<br>Mahsulotdagi ♡ belgisini bosing.", "Пока пусто.<br>Нажмите ♡ на товаре.", "Nothing saved yet.<br>Tap ♡ on a product."],
     fav_add: ["❤️ Sevimlilarga qo‘shildi", "❤️ Добавлено в избранное", "❤️ Added to favorites"], fav_rm: ["Sevimlilardan olindi", "Удалено из избранного", "Removed from favorites"],
-    similar: ["👀 Buni ham ko‘rishadi", "👀 Смотрят также", "👀 You may also like"], by_age: ["👶 Yosh bo‘yicha", "👶 По возрасту", "👶 By age"],
+    similar: ["👀 Buni ham ko‘rishadi", "👀 Смотрят также", "👀 You may also like"],
+    gift_btn: ["🎁 Sovg‘a tanlashga yordam", "🎁 Помощь в выборе подарка", "🎁 Gift finder"], gift_sub: ["Yosh, kim uchun va byudjetni tanlang — mosini topamiz", "Выберите возраст, для кого и бюджет — подберём", "Pick age, who it's for and budget — we'll find it"],
+    gift_h: ["🎁 Sovg‘a tanlash", "🎁 Выбор подарка", "🎁 Gift finder"], gift_age: ["👶 Necha yosh?", "👶 Возраст?", "👶 Age?"], gift_who: ["👧👦 Kim uchun?", "👧👦 Для кого?", "👧👦 For whom?"],
+    gift_girl: ["👧 Qiz bola", "👧 Девочка", "👧 Girl"], gift_boy: ["👦 O‘g‘il bola", "👦 Мальчик", "👦 Boy"], gift_any: ["🤝 Farqi yo‘q", "🤝 Не важно", "🤝 Any"],
+    gift_bud: ["💰 Byudjet", "💰 Бюджет", "💰 Budget"], gift_res: ["✨ Sizga mos sovg‘alar", "✨ Подходящие подарки", "✨ Matching gifts"], gift_none: ["Mos sovg‘a topilmadi — byudjet yoki yoshni o‘zgartiring", "Ничего не нашлось — измените бюджет или возраст", "Nothing found — change budget or age"], by_age: ["👶 Yosh bo‘yicha", "👶 По возрасту", "👶 By age"],
     f_new: ["🆕 Yangi keldi (bosh sahifada ko‘rinadi)", "🆕 Новинка (на главной)", "🆕 New arrival (on home)"], f_ages: ["Qaysi yosh uchun (bir nechtasi mumkin)", "Для какого возраста (можно несколько)", "Age (several allowed)"],
     adm_orders: ["📦 Buyurtmalarni boshqarish", "📦 Управление заказами", "📦 Manage orders"], adm_settings: ["⚙️ Do‘kon sozlamalari", "⚙️ Настройки магазина", "⚙️ Store settings"],
     trek: ["BTS trek raqami", "Трек-номер BTS", "BTS tracking number"], status: ["Holat", "Статус", "Status"],
@@ -709,7 +713,7 @@
         ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big panda-think">🐼</div>${t("nothing")}${adminBtns()}</div>`}</div>`;
     }
     const sale = uniq(S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0));
-    const pop = uniq(S.products.filter((p) => p.available && p.popular));
+    const pop = uniq(S.products.filter((p) => p.available && p.popular).concat(S.products.filter((p) => p.available && p.price > 0 && (S.sold[p.id] || 0) > 0).sort((a, b) => S.sold[b.id] - S.sold[a.id]))).slice(0, 12); // belgilanganlar + eng ko'p sotilganlar
     const sets = S.products.filter((p) => p.available && p.bundle && p.bundle.length);
     const fresh = uniq(S.products.filter((p) => p.isNew));
     const ages = AGES.filter((a) => S.products.some((p) => p.ages.includes(a)));
@@ -722,12 +726,13 @@
       (fresh.length ? `<div class="sec"><div class="sec-h"><h2>${t("new_arr")}</h2><span>${fresh.length} ${t("pcs")}</span></div><div class="row">${fresh.map(card).join("")}</div></div>` : "") +
       (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
       (ages.length ? `<div class="sec"><div class="sec-h"><h2>${t("by_age")}</h2></div><div class="ages">${ages.map((a) => `<button class="age-b" data-age-go="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>` : "") +
+      `<div class="sec"><button class="gift-b" data-go="gift"><b>${t("gift_btn")}</b><small>${t("gift_sub")}</small></button></div>` +
       `<div class="sec"><div class="sec-h"><h2>📂 ${t("sections")}</h2><button class="link" data-go="cats">${t("all")} ›</button></div><div class="tiles">${topsVis().map(catTile).join("")}</div></div>` +
       `<div class="sec"><div class="sec-h"><h2>${t("for_you")}</h2></div><div class="grid" id="feed">${feedCards(0, S.feedN)}</div><div id="more" class="more">🐼</div></div>`;
   }
   function recentList() { return S.recent.map(byId).filter(Boolean).slice(0, 10); }
-  const PRICES = [["", 0, Infinity], ["a", 0, 200000], ["b", 200000, 500000], ["c", 500000, 1000000], ["d", 1000000, Infinity]];
-  const priceL = (k) => ({ a: "≤ 200 ming", b: "200–500 ming", c: "500 ming–1 mln", d: "1 mln +" }[k] || t("f_any"));
+  const PRICES = [["", 0, Infinity], ["a", 0, 50000], ["b", 50000, 150000], ["c", 150000, 500000], ["d", 500000, 1000000], ["e", 1000000, Infinity]];
+  const priceL = (k) => ({ a: "≤ 50 ming", b: "50–150 ming", c: "150–500 ming", d: "500 ming–1 mln", e: "1 mln +" }[k] || t("f_any"));
   function filt(list) {
     let a = list.slice();
     if (S.fsale) a = a.filter((p) => p.old_price > p.price && p.price > 0);
@@ -780,6 +785,43 @@
     const list = filt(S.products.filter((p) => p.ages.includes(S.age)));
     return header("👶 " + esc(ageL(S.age))) + `<div class="cats subs">${AGES.map((a) => `<button class="chip ${S.age === a ? "on" : ""}" data-age="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div>
       <div class="sec" style="padding-top:8px">${sortBar()}${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">👶</div>${t("nothing")}</div>`}</div>`;
+  }
+  // Sovg'a tanlash yordamchisi: yosh + kim uchun + byudjet → mos o'yinchoqlar (gigiyena/ovqatlanish kirmaydi)
+  const GIFT_NO = ["Gigiyena", "Tagliklar", "Nam salfetkalar", "Krem va moylar", "Shampun va sovunlar", "Butilka va so'rg'ichlar", "Idish-tovoqlar", "Sut aralashmalari va kashalar", "Daftar va kundaliklar"];
+  const GIFT_BOY = ["Mashinalar", "Pultli mashinalar", "Dron va vertolyotlar", "Poyezdlar", "Robotlar va transformerlar"];
+  const GIFT_GIRL = ["Qo'g'irchoqlar", "Katta qo'g'irchoqlar", "Kichik qo'g'irchoqlar", "Chaqaloq qo'g'irchoqlar"];
+  const GIFT_BUD = [["50", 50000], ["150", 150000], ["300", 300000], ["700", 700000], ["", Infinity]];
+  const inAny = (p, names) => names.some((n) => inCat(p, n));
+  function giftList() {
+    const g = S.gf || {}, max = (GIFT_BUD.find((x) => x[0] === (g.bud || "")) || GIFT_BUD[4])[1];
+    let a = S.products.filter((p) => p.available && p.price > 0 && p.price <= max && !inAny(p, GIFT_NO));
+    if (g.age) a = a.filter((p) => !p.ages.length || p.ages.includes(g.age));
+    if (g.who === "girl") a = a.filter((p) => !inAny(p, GIFT_BOY));
+    if (g.who === "boy") a = a.filter((p) => !inAny(p, GIFT_GIRL) && !/kosmetika|go'zallik|taqinchoq|beauty|pony/i.test(p.name));
+    const sc = (p) => (S.sold[p.id] || 0) * 10 + (p.popular ? 8 : 0) + (g.age && p.ages.includes(g.age) ? 5 : 0) + (g.who === "girl" && inAny(p, GIFT_GIRL) ? 4 : 0) + (g.who === "boy" && inAny(p, GIFT_BOY) ? 4 : 0) + p.price / max;
+    return uniq(a.sort((x, y) => sc(y) - sc(x))).slice(0, 40);
+  }
+  function viewGift() {
+    const g = S.gf = S.gf || {}, ch = (k, v, l) => `<button class="age-b ${(g[k] || "") === v ? "on" : ""}" data-gf="${k}|${esc(v)}">${esc(l)}</button>`;
+    const list = giftList();
+    return header(t("gift_h")) + `<div class="sec" style="padding-top:8px">
+      <div class="lbl">${t("gift_age")}</div><div class="ages">${ch("age", "", t("gift_any"))}${AGES.map((a) => ch("age", a, ageL(a))).join("")}</div>
+      <div class="lbl" style="margin-top:12px">${t("gift_who")}</div><div class="ages">${ch("who", "girl", t("gift_girl"))}${ch("who", "boy", t("gift_boy"))}${ch("who", "", t("gift_any"))}</div>
+      <div class="lbl" style="margin-top:12px">${t("gift_bud")}</div><div class="ages">${GIFT_BUD.map((b) => ch("bud", b[0], b[0] ? "≤ " + b[0] + " ming" : t("f_any"))).join("")}</div></div>
+      <div class="sec"><div class="sec-h"><h2>${t("gift_res")}</h2><span>${list.length} ${t("pcs")}</span></div>${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">🎁</div>${t("gift_none")}</div>`}</div>`;
+  }
+  // «Birga olishadi»: buyurtmalardan kam bo'lsa — mos bo'limlardan to'ldiriladi (kalyaskaga shezlong, butilka...)
+  const COMPL = { "Kalyaskalar": ["Shezlong va belanchaklar", "Lyulkalar", "Butilka va so'rg'ichlar", "Chaqaloq o'yinchoqlari"], "Lyulkalar": ["Kalyaskalar", "Shezlong va belanchaklar", "Chaqaloq o'yinchoqlari"],
+    "Shezlong va belanchaklar": ["Kalyaskalar", "Chaqaloq o'yinchoqlari", "Butilka va so'rg'ichlar"], "Xodunoklar": ["Chaqaloq o'yinchoqlari", "Ovqatlanish stulchalari"], "Velosipedlar": ["Sport o'yinlari", "Pultli mashinalar"],
+    "Ovqatlanish": ["Idish-tovoqlar", "Butilka va so'rg'ichlar", "Nam salfetkalar"], "Qo'g'irchoqlar": ["Rolli o'yinlar", "Ijodkorlik va chizish"], "Maktab va bog'cha": ["Kitoblar", "Ijodkorlik va chizish", "Daftar va kundaliklar"],
+    "Kitoblar": ["Daftar va kundaliklar", "Ijodkorlik va chizish"], "Ijodkorlik va chizish": ["Daftar va kundaliklar", "Kitoblar"], "Pultli mashinalar": ["Mashinalar", "Dron va vertolyotlar"], "Mashinalar": ["Pultli mashinalar", "Poyezdlar"],
+    "Cho'miltirish": ["Gigiyena", "Nam salfetkalar"], "Gigiyena": ["Cho'miltirish", "Nam salfetkalar"] };
+  function complFor(p) {
+    const c = catOf(p.category), top = c && c.parent ? c.parent : p.category, want = COMPL[top] || COMPL[p.category] || [];
+    const out = [];
+    want.forEach((n) => S.products.filter((x) => x.available && x.price > 0 && x.id !== p.id && inCat(x, n) && !out.includes(x))
+      .sort((a, b) => ((S.sold[b.id] || 0) - (S.sold[a.id] || 0)) || (b.popular - a.popular)).slice(0, 2).forEach((x) => out.push(x)));
+    return out;
   }
   function viewFavs() {
     const list = S.favs.map(byId).filter(Boolean);
@@ -2073,7 +2115,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { admgrp: viewAdmGrp, admtanlov: viewAdmTanlov, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { gift: viewGift, admgrp: viewAdmGrp, admtanlov: viewAdmTanlov, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -2192,7 +2234,7 @@
         <button class="add" data-rv-send ${r.busy ? "disabled" : ""}>${r.busy ? t("sending") : t("send")}</button></div></div>`;
   }
   function alsoHtml(p) {
-    const list = uniq((S.also[p.id] || []).map(byId).filter((x) => x && x.available && x.price > 0 && x.id !== p.id && (!p.group || x.group !== p.group))).slice(0, 8);
+    const list = uniq((S.also[p.id] || []).map(byId).filter((x) => x && x.available && x.price > 0 && x.id !== p.id && (!p.group || x.group !== p.group)).concat(complFor(p))).slice(0, 8);
     if (!list.length) return "";
     return `<div class="sim"><div class="sec-h"><h2 style="font-size:18px">${t("also_h")}</h2></div><div class="row">${list.map(card).join("")}</div></div>`;
   }
@@ -2425,6 +2467,7 @@
     if (d.cat !== undefined) { haptic(); openCat(d.cat); return; }
     if (d.sub !== undefined) { S.sub = d.sub; S.age = ""; haptic(); render(); return; }
     if (d.ageGo) { S.age = d.ageGo; go("age"); return; }
+    if (d.gf) { const [k, v] = d.gf.split("|"); S.gf = S.gf || {}; S.gf[k] = v; haptic(); render(); return; }
     if (d.age !== undefined) { S.age = d.age; haptic(); render(); return; }
     if (d.ageTog) { const y = S.ed.yosh; const i = y.indexOf(d.ageTog); i >= 0 ? y.splice(i, 1) : y.push(d.ageTog); haptic(); render(); return; }
     if (d.adm) { go(d.adm === "orders" ? "admorders" : d.adm === "grp" ? "admgrp" : d.adm === "tanlov" ? "admtanlov" : "admsettings"); if (d.adm === "tanlov" && S.as) { S.as.tv = null; S.as.tvL = 0; } loadAdm(d.adm === "grp" || d.adm === "tanlov" ? "settings" : d.adm); return; }
@@ -2744,7 +2787,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 78;
+  const APP_V = 79;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
