@@ -720,6 +720,7 @@
     const fresh = uniq(S.products.filter((p) => p.isNew));
     const ages = AGES.filter((a) => S.products.some((p) => p.ages.includes(a)));
     return heroHtml() + bannerHtml() + dealHtml() +
+      `<div class="sec" style="padding-top:4px;padding-bottom:4px"><button class="gift-b" data-go="gift"><b>${t("gift_btn")}</b><small>${t("gift_sub")}</small></button></div>` +
       (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
       `<div class="cats">${topsVis().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
       (recentList().length ? `<div class="sec"><div class="sec-h"><h2>${t("recent")}</h2></div><div class="row">${recentList().map(card).join("")}</div></div>` : "") +
@@ -728,7 +729,6 @@
       (fresh.length ? `<div class="sec"><div class="sec-h"><h2>${t("new_arr")}</h2><span>${fresh.length} ${t("pcs")}</span></div><div class="row">${fresh.map(card).join("")}</div></div>` : "") +
       (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
       (ages.length ? `<div class="sec"><div class="sec-h"><h2>${t("by_age")}</h2></div><div class="ages">${ages.map((a) => `<button class="age-b" data-age-go="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>` : "") +
-      `<div class="sec"><button class="gift-b" data-go="gift"><b>${t("gift_btn")}</b><small>${t("gift_sub")}</small></button></div>` +
       `<div class="sec"><div class="sec-h"><h2>📂 ${t("sections")}</h2><button class="link" data-go="cats">${t("all")} ›</button></div><div class="tiles">${topsVis().map(catTile).join("")}</div></div>` +
       `<div class="sec"><div class="sec-h"><h2>${t("for_you")}</h2></div><div class="grid" id="feed">${feedCards(0, S.feedN)}</div><div id="more" class="more">🐼</div></div>`;
   }
@@ -2798,7 +2798,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 82;
+  const APP_V = 83;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
