@@ -93,7 +93,7 @@
     f_desc: ["Tavsif", "Описание", "Description"], f_video: ["Instagram video havolasi (ixtiyoriy)", "Ссылка на видео в Instagram (необязательно)", "Instagram video link (optional)"],
     f_photos: ["Rasmlar (bir nechta bo‘lishi mumkin)", "Фото (можно несколько)", "Photos (several allowed)"], f_add_photo: ["📷 Rasm qo‘shish", "📷 Добавить фото", "📷 Add photo"],
     f_avail: ["Sotuvda bor", "В наличии", "In stock"], f_popular: ["Ko‘p sotilgan (bosh sahifada)", "Хит продаж (на главной)", "Best seller (on home)"],
-    f_icon: ["Belgi (emoji)", "Значок (эмодзи)", "Icon (emoji)"], f_parent: ["Qaysi bo‘lim ichida", "Внутри раздела", "Inside category"], f_top: ["— Asosiy bo‘lim —", "— Основной раздел —", "— Top level —"],
+    f_icon: ["Belgi (emoji)", "Значок (эмодзи)", "Icon (emoji)"], f_cat2: ["2-bo‘lim (ixtiyoriy)", "2-й раздел (необязательно)", "2nd category (optional)"], f_parent: ["Qaysi bo‘lim ichida", "Внутри раздела", "Inside category"], f_top: ["— Asosiy bo‘lim —", "— Основной раздел —", "— Top level —"],
     f_title: ["Sarlavha", "Заголовок", "Title"], f_text: ["Matn", "Текст", "Text"], f_link: ["Havola (Instagram, aksiya...)", "Ссылка (Instagram, акция...)", "Link (Instagram, promo...)"], f_image: ["Rasm", "Изображение", "Image"],
     f_ai: ["✨ Nom va tavsifni AI o‘zi yozsin (rasmga qarab)", "✨ ИИ сам напишет название и описание (по фото)", "✨ AI writes the name and description (from the photo)"],
     h_ai: ["Nomni oddiy yozing, tavsifni bo‘sh qoldiring — saqlaganda AI nomni chiroyli qiladi va to‘liq tavsif yozadi. Video havola bo‘lsa, tavsif boshida «🎬 Video obzori bor» chiqadi.", "Напишите простое название, описание оставьте пустым — ИИ всё сделает при сохранении.", "Type a simple name, leave the description empty — AI does the rest on save."],
@@ -437,7 +437,7 @@
   const emo = (name) => { const c = catOf(name); return (c && c.icon) || EMOJI[norm(name)] || (c && c.parent ? emo(c.parent) : "🎁"); };
   const tops = () => S.cats.filter((c) => !c.parent);
   const subsOf = (name) => S.cats.filter((c) => norm(c.parent) === norm(name));
-  const inCat = (p, name) => norm(p.category) === norm(name) || subsOf(name).some((s) => norm(s.name) === norm(p.category));
+  const inCat = (p, name) => (p.cats || [p.category]).some((k) => norm(k) === norm(name) || subsOf(name).some((s) => norm(s.name) === norm(k)));
 
   // ---------- Server ----------
   async function api(body, keep) {
@@ -452,7 +452,7 @@
     S.products = (data.products || []).map((p) => {
       const images = (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean).map(String);
       return {
-        id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa"),
+        id: String(p.id), name: String(p.name || ""), category: String(p.category || "Boshqa").split(",")[0].trim() || "Boshqa", cats: String(p.category || "Boshqa").split(",").map((x) => x.trim()).filter(Boolean),
         price: Number(p.price) || 0, old_price: Number(p.old_price) || 0, images: images, image: imgUrl(images[0], 600),
         description: String(p.description || ""), available: p.available !== false, popular: !!p.popular,
         colors: (Array.isArray(p.colors) ? p.colors : []).map((c) => ({ n: String(c.n || ""), on: c.on !== false })).filter((c) => c.n),
@@ -742,7 +742,7 @@
     const c = catOf(S.cat) || { name: S.cat, icon: "", parent: "" };
     const subs = subsOf(c.name);
     let list = S.products.filter((p) => inCat(p, c.name));
-    if (S.sub) list = list.filter((p) => norm(p.category) === norm(S.sub));
+    if (S.sub) list = list.filter((p) => (p.cats || [p.category]).some((k) => norm(k) === norm(S.sub)));
     const ages = AGES.filter((a) => list.some((p) => p.ages.includes(a)));
     if (S.age && ages.includes(S.age)) list = list.filter((p) => p.ages.includes(S.age));
     const pre = list;
@@ -1926,7 +1926,7 @@
 
   // ---------- Admin: mahsulot formasi ----------
   function newEd(cat) { return { id: "", nomi: "", kategoriya: cat || (S.cats[0] && S.cats[0].name) || "", narx: "", eski_narx: "", aksiya: "", tavsif: "", video: "", bor: true, mashhur: false, yangi: true, yosh: [], images: [], uploads: [], soni: "", guruh: "", variant: "", ranglar: "", ai: true, toplam: [], tannarx: S.costs ? "" : undefined }; }
-  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ranglar: (p.colors || []).map((c) => (c.on ? "" : "-") + c.n).join(", "), ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim(), toplam: (p.bundle || []).map((x) => ({ id: x.id, q: x.q })), tannarx: S.costs ? (S.costs[p.id] || "") : undefined }; }
+  function edFrom(p) { return { id: p.id, nomi: p.name, kategoriya: p.category, kategoriya2: (p.cats || [])[1] || "", narx: p.price || "", eski_narx: p.old_price || "", aksiya: p.sale_end ? new Date(p.sale_end + 5 * 3600e3).toISOString().slice(0, 16) : "", tavsif: p.description, video: p.video, bor: p.available, mashhur: p.popular, yangi: p.isNew, yosh: p.ages.slice(), images: p.images.slice(), uploads: [], soni: p.stock == null ? "" : p.stock, guruh: p.group, variant: p.variant, ranglar: (p.colors || []).map((c) => (c.on ? "" : "-") + c.n).join(", "), ai: !String(p.description || "").replace(/^\s*🎬[^\n]*\n*/, "").trim(), toplam: (p.bundle || []).map((x) => ({ id: x.id, q: x.q })), tannarx: S.costs ? (S.costs[p.id] || "") : undefined }; }
   function catOptions(sel, withTop, onlyTop) {
     const list = onlyTop ? tops() : S.cats;
     return (withTop ? `<option value="">${t("f_top")}</option>` : "") +
@@ -1951,6 +1951,7 @@
       <div class="f"><label>${t("f_photos")}</label><div class="phs">${ph}<label class="ph add-ph">＋<input type="file" accept="image/*" multiple id="files" hidden></label></div><div class="hint">${t("h_photos")}</div></div>
       <div class="f" id="e-nomi"><label>${t("f_name")}</label><input data-e="nomi" value="${esc(e.nomi)}"></div>
       <div class="f"><label>${t("f_cat")}</label><select data-e="kategoriya">${catOptions(e.kategoriya)}</select></div>
+      <div class="f"><label>${t("f_cat2")}</label><select data-e="kategoriya2"><option value="">—</option>${catOptions(e.kategoriya2 || "")}</select></div>
       <div class="f"><label>${t("f_group")}</label><input data-e="guruh" list="grps" value="${esc(e.guruh || "")}" placeholder="Huggies Elite Soft"><datalist id="grps">${Array.from(new Set(S.products.map((x) => x.group).filter(Boolean))).map((g) => `<option value="${esc(g)}">`).join("")}</datalist><div class="hint">${t("h_group")}</div></div>
       <div class="f"><label>${t("f_variant")}</label><input data-e="variant" value="${esc(e.variant || "")}" placeholder="3 (6–10 kg)"><div class="hint">${t("h_variant")}</div></div>
       <div class="f"><label>${t("f_colors")}</label><input data-e="ranglar" value="${esc(e.ranglar || "")}" placeholder="Yashil, Kulrang, Sariq"><div class="v-chips" style="margin-top:6px">${parseCols(e.ranglar).map((c, i) => `<button class="v-chip ${c.on ? "" : "off"}" data-ecol="${i}"><b><i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>${esc(c.n)}</b><small>${c.on ? "✅ bor" : t("pk_out")}</small></button>`).join("")}</div><div class="hint">${t("h_colors")}</div></div>
@@ -2559,13 +2560,15 @@
     }
     if (d.ecol !== undefined && S.ed) { const cs = parseCols(S.ed.ranglar); const c = cs[Number(d.ecol)]; if (c) { c.on = !c.on; S.ed.ranglar = cs.map((x) => (x.on ? "" : "-") + x.n).join(", "); haptic(); render(); } return; }
     if (d.edSave !== undefined) {
-      const e2 = S.ed;
+      const e0 = S.ed, e2 = Object.assign({}, S.ed);
+      if (e2.kategoriya2 && norm(e2.kategoriya2) !== norm(e2.kategoriya)) e2.kategoriya = e2.kategoriya + ", " + e2.kategoriya2;
+      delete e2.kategoriya2;
       if (e2.nomi.trim().length < 2) { const b = $("#e-nomi"); if (b) b.classList.add("err"); toast(t("fill_red")); return; }
       const p0 = e2.id && byId(e2.id);
       if (p0 && !e2.ai) {
         // Mavjud mahsulot, yangi rasm/AI yo'q: darrov ko'rinadi
         adminCall({ op: "save", p: e2 }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); openSheet(p0.id); }, () => {
-          Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya, price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
+          Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya.split(",")[0].trim(), cats: e2.kategoriya.split(",").map((x) => x.trim()).filter(Boolean), price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
             available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: (e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads)).slice(0, 16), image: imgUrl((e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads))[0], 600),
             stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "", colors: parseCols(e2.ranglar), bundle: (e2.toplam || []).map((x) => ({ id: x.id, q: x.q })) });
           if (S.costs && e2.tannarx !== undefined) { S.costs[p0.id] = Number(e2.tannarx) || 0; save("pk_costs", S.costs); }
@@ -2576,7 +2579,7 @@
       // Yangi mahsulot / rasm / AI: oyna darrov yopiladi, saqlash fonda; xato bo'lsa tahrir oynasi qaytadi
       S.ed = null; S.view = S.hist.pop() || "home"; render(); toast(t("bg_wait"));
       bgSave({ op: "save", p: e2 }, (res) => { toast((e2.ai ? "✨ " : "") + t("saved") + ": " + e2.nomi.trim().slice(0, 40)); haptic("medium"); fetchCatalog(true).then(() => { if (S.view !== "edit" && res.id && !S.sheetId) openSheet(res.id); }); },
-        () => { S.ed = e2; go("edit"); });
+        () => { S.ed = e0; go("edit"); });
       return;
     }
     if (d.del) {
@@ -2722,7 +2725,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 74;
+  const APP_V = 75;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
