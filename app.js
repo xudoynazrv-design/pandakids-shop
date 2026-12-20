@@ -173,6 +173,7 @@
     s_def: ["Tavsiya", "Рекомендуемые", "Recommended"], s_cheap: ["Arzonroq", "Дешевле", "Cheapest"], s_exp: ["Qimmatroq", "Дороже", "Most expensive"], s_new: ["Yangilari", "Новые", "Newest"],
     f_sale: ["🔥 Chegirma", "🔥 Скидки", "🔥 On sale"], f_any: ["Har qanday narx", "Любая цена", "Any price"],
     recent: ["👀 Siz ko‘rganlar", "👀 Вы смотрели", "👀 Recently viewed"],
+    click_pay: ["💳 Click orqali to‘lash", "💳 Оплатить через Click", "💳 Pay with Click"], click_h: ["Click ilovasida bir bosishda to‘laysiz — to‘lov o‘zi tasdiqlanadi", "Оплата в приложении Click в одно касание — подтверждается автоматически", "Pay in the Click app in one tap — confirmed automatically"],
     rcpt_send: ["📸 To‘lov chekini yuborish", "📸 Отправить чек об оплате", "📸 Send payment receipt"], rcpt_again: ["📸 Chek yuborilgan ✅ · qayta yuborish", "📸 Чек отправлен ✅ · ещё раз", "📸 Receipt sent ✅ · resend"],
     rcpt_ok: ["Chek yuborildi ✅ Tekshirib tasdiqlaymiz", "Чек отправлен ✅ Проверим и подтвердим", "Receipt sent ✅ We'll confirm it soon"], rcpt_busy: ["Chek yuborilmoqda...", "Отправка чека...", "Sending receipt..."],
     f_stock: ["Omborda nechta bor (ixtiyoriy)"], h_stock: ["Son yozsangiz: har sotuvda o‘zi kamayadi, 0 bo‘lsa «Tugadi» bo‘ladi, 2 tadan kam qolsa guruhga eslatma keladi, mijozga «Faqat N ta qoldi» ko‘rinadi. Buyurtma bekor qilinsa, soni qaytadi. Bo‘sh qoldirsangiz — son hisoblanmaydi."],
@@ -1312,11 +1313,18 @@
       <div class="kid-row">${sel("bd-d", 31, t("bd_day"))}${sel("bd-m", 12, t("bd_mon"), M)}<button class="c-btn" data-bd-save ${S.bdBusy ? "disabled" : ""}>${S.bdBusy ? "…" : t("save")}</button></div>
       <div class="muted" style="font-size:12px;margin-top:6px">${esc(t("bd_h").replace("{p}", S.me.bday_pct || ""))}</div></div>`;
   }
+  // Click to'lov havolasi (sozlamada Click ulangan bo'lsa)
+  function clickBtn(no, sum) {
+    const c = S.settings.click; if (!c || !c.sid || !c.mid || !(sum > 0)) return "";
+    const u = "https://my.click.uz/services/pay?service_id=" + encodeURIComponent(c.sid) + "&merchant_id=" + encodeURIComponent(c.mid) + (c.uid ? "&merchant_user_id=" + encodeURIComponent(c.uid) : "") +
+      "&amount=" + Math.round(sum) + "&transaction_param=" + encodeURIComponent(no) + "&return_url=" + encodeURIComponent("https://t.me/pandakidsuzbot/shop");
+    return `<a class="add click-b" href="${esc(u)}" data-ext>${t("click_pay")}</a><div class="muted" style="font-size:12px;margin:4px 0 8px">${t("click_h")}</div>`;
+  }
   function viewDone() {
     const b = S.lastBand && S.lastBand.no === S.orderNo ? S.lastBand : null;
     if (b) return `<div class="done"><div class="big">📍</div><h1>${t("pk_done")}</h1><p><b>№${esc(b.no)}</b> · ${money(b.total)}</p>
       <p>${esc(t("pk_pay").replace("{m}", minsTxt(b.min)))}</p>
-      ${b.card ? `<div class="card-num">${esc(b.card)}</div><button class="c-btn" data-copy="${esc(b.card.replace(/\s/g, ""))}">📋 ${t("trek_copy").replace(/^\S+\s/, "")}</button>` : ""}
+      ${clickBtn(b.no, b.total)}${b.card ? `<div class="card-num">${esc(b.card)}</div><button class="c-btn" data-copy="${esc(b.card.replace(/\s/g, ""))}">📋 ${t("trek_copy").replace(/^\S+\s/, "")}</button>` : ""}
       <br><br><label class="c-btn rcpt">${S.rcptBusy === b.no ? t("rcpt_busy") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(b.no)}" hidden></label>
       <p class="muted" style="font-size:13px">${esc(t("pk_band_h").replace("{m}", minsTxt(b.min)))}</p>
       <button class="chip" data-go="orders">${t("my_orders")}</button> <button class="chip on" data-go="home">${t("to_home")}</button></div>`;
@@ -1471,7 +1479,7 @@
         <button class="c-btn" data-copy="${esc(o.trek)}">${t("trek_copy")}</button></div>` : ""}
       ${o.discount ? `<div class="muted">${t("discount")}: −${money(o.discount)}</div>` : ""}
       <div class="o-tot">${money(o.total)}</div>
-      ${/kart/i.test(o.payment || "") && ["Yangi", "Qabul qilindi"].includes(o.status) ? `<label class="c-btn rcpt ${o.chek ? "done" : ""}">${S.rcptBusy === o.no ? t("rcpt_busy") : o.chek ? t("rcpt_again") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(o.no)}" hidden></label>` : ""}
+      ${/kart/i.test(o.payment || "") && ["Yangi", "Qabul qilindi"].includes(o.status) ? clickBtn(o.no, o.total) : ""}${/kart/i.test(o.payment || "") && ["Yangi", "Qabul qilindi"].includes(o.status) ? `<label class="c-btn rcpt ${o.chek ? "done" : ""}">${S.rcptBusy === o.no ? t("rcpt_busy") : o.chek ? t("rcpt_again") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(o.no)}" hidden></label>` : ""}
       <button class="c-btn" style="margin-top:8px;width:100%" data-repeat="${esc(o.no)}">${t("repeat")}</button></div>`).join("");
   }
   function tryReorder() { if (S.pendingReorder && S.me && S.products.length) { const n = S.pendingReorder; S.pendingReorder = ""; repeatOrder(n); } }
@@ -2787,7 +2795,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 80;
+  const APP_V = 81;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
