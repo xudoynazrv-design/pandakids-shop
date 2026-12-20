@@ -240,7 +240,7 @@
     pk_avail: ["✅ Do‘konda bor", "✅ Есть в магазине", "✅ In stock"],
     pk_size: ["📏 O‘lchamni tanlang", "📏 Выберите размер", "📏 Choose size"],
     pk_sizes: ["📏 {n} o‘lcham", "📏 {n} размера", "📏 {n} sizes"],
-    pk_color: ["🎨 Rangni tanlang", "🎨 Выберите цвет", "🎨 Choose color"],
+    pk_color: ["🎨 Rangni tanlang", "🎨 Выберите цвет", "🎨 Choose color"], pk_model: ["🧸 Modelni tanlang", "🧸 Выберите модель", "🧸 Choose a model"],
     pk_colors: ["🎨 {n} rang", "🎨 {n} цвета", "🎨 {n} colors"],
     pk_out: ["tugagan", "нет в наличии", "out of stock"],
     pk_pick: ["Avval rangni tanlang 👇", "Сначала выберите цвет 👇", "Choose a color first 👇"],
@@ -353,14 +353,15 @@
   // Rang variantlari: guruhdagi hamma variant rang nomi bo'lsa — "Rang" tanlovi + rang nuqtasi
   const COLS = [[/to.?q\s*sariq|orange|apelsin|оранж/i, "#f08a2b"], [/to.?q\s*yashil|тёмно.?зел/i, "#2f5d3f"], [/to.?q\s*ko.?k|navy|тёмно.?син/i, "#1f3a6b"], [/havo\s*rang|голуб/i, "#8ec5f0"], [/kulrang|серый|grey|gray/i, "#9aa0a6"], [/qora|чёрн|черн|black/i, "#26262a"], [/\boq\b|бел|white/i, "#f4f4f2"], [/bej|беж|beige|krem/i, "#d9c7a7"], [/jigarrang|коричн|brown|coffee|kofe/i, "#7b5135"], [/xaki|khaki|хаки/i, "#8f8a5c"], [/yashil|зел|green/i, "#3f8f5a"], [/ko.?k|син|blue/i, "#3b6fd1"], [/pushti|розов|pink/i, "#f2a7c3"], [/qizil|красн|red/i, "#d23b3b"], [/sariq|жёлт|желт|yellow/i, "#f2c230"], [/binafsha|фиолет|purple/i, "#8a5cc7"], [/kumush|серебр|silver/i, "#c0c4c8"], [/oltin|золот|gold/i, "#c9a54a"]];
   const colorOf = (v) => { const c = COLS.find((x) => x[0].test(String(v || ""))); return c ? c[1] : ""; };
-  const parseCols = (v) => String(v || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).slice(0, 12).map((x) => ({ n: x.replace(/^[-–—]\s*/, ""), on: !/^[-–—]/.test(x) })).filter((c) => c.n);
+  const parseCols = (v) => String(v || "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).slice(0, 16).map((x) => ({ n: x.replace(/^[-–—]\s*/, ""), on: !/^[-–—]/.test(x) })).filter((c) => c.n);
   const colOn = (p) => (p && p.colors ? p.colors.filter((c) => c.on) : []);
   const needColor = (p) => colOn(p).length > 1 && !colOn(p).some((c) => c.n === S.pick[p.id]);
   const pickedColor = (p) => { const on = colOn(p); return on.some((c) => c.n === S.pick[p.id]) ? S.pick[p.id] : on.length === 1 ? on[0].n : ""; };
+  const isModels = (p) => p.colors && p.colors.length > 1 && (p.images || []).length >= p.colors.length && p.colors.filter((c) => !colorOf(c.n)).length * 2 > p.colors.length;
   function colorsHtml(p) {
     if (!p.colors || !p.colors.length) return "";
-    const cur = pickedColor(p);
-    return `<div class="vars" id="pk-cols"><div class="lbl">${t("pk_color")}${cur ? ": " + esc(tx(cur)) : ""}</div><div class="v-chips">${p.colors.map((c) => `<button class="v-chip ${c.n === cur ? "on" : ""} ${c.on ? "" : "off"}" ${c.on ? `data-col="${esc(c.n)}"` : "disabled"}><b><i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>${esc(tx(c.n))}</b>${c.on ? "" : `<small>${t("pk_out")}</small>`}</button>`).join("")}</div></div>`;
+    const cur = pickedColor(p), isM = isModels(p);
+    return `<div class="vars" id="pk-cols"><div class="lbl">${t(isM ? "pk_model" : "pk_color")}${cur ? ": " + esc(tx(cur)) : ""}</div><div class="v-chips">${p.colors.map((c, ci) => `<button class="v-chip ${c.n === cur ? "on" : ""} ${c.on ? "" : "off"}" ${c.on ? `data-col="${esc(c.n)}"` : "disabled"}><b>${isM ? `<img class="v-th" src="${esc(imgUrl(p.images[ci], 120))}" alt="">` : `<i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>`}${esc(tx(c.n))}</b>${c.on ? "" : `<small>${t("pk_out")}</small>`}</button>`).join("")}</div></div>`;
   }
   const isColorGrp = (g) => g.length > 1 && g.every((x) => x.variant && colorOf(x.variant) && !kgRange(x.variant));
   function kgRange(v) {
@@ -2565,7 +2566,7 @@
         // Mavjud mahsulot, yangi rasm/AI yo'q: darrov ko'rinadi
         adminCall({ op: "save", p: e2 }, t("saved"), () => { S.view = S.hist.pop() || "home"; render(); openSheet(p0.id); }, () => {
           Object.assign(p0, { name: e2.nomi.trim(), category: e2.kategoriya, price: Number(e2.narx) || 0, old_price: Number(e2.eski_narx) || 0, description: e2.tavsif, video: e2.video,
-            available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: (e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads)).slice(0, 10), image: imgUrl((e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads))[0], 600),
+            available: !!e2.bor, popular: !!e2.mashhur, isNew: !!e2.yangi, ages: e2.yosh.slice(), images: (e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads)).slice(0, 16), image: imgUrl((e2.upFirst ? e2.uploads.concat(e2.images) : e2.images.concat(e2.uploads))[0], 600),
             stock: e2.soni === "" || e2.soni == null ? null : Number(e2.soni) || 0, group: e2.guruh || "", variant: e2.variant || "", colors: parseCols(e2.ranglar), bundle: (e2.toplam || []).map((x) => ({ id: x.id, q: x.q })) });
           if (S.costs && e2.tannarx !== undefined) { S.costs[p0.id] = Number(e2.tannarx) || 0; save("pk_costs", S.costs); }
           delete p0._h;
@@ -2721,7 +2722,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 73;
+  const APP_V = 74;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});

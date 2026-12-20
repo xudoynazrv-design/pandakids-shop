@@ -657,3 +657,4 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .oldp { font-size: 13px; line-height: 1.1; color: var(--muted); margin-top: 2px; }
 .oldp s { text-decoration-thickness: 1.5px; text-decoration-color: #e03131; }
 .price.sale { color: #e03131; }
+.v-chip b:has(.v-th) { display: flex; align-items: center; gap: 7px; } .v-th { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex: none; }
