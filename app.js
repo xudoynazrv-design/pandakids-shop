@@ -724,13 +724,27 @@
       (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
       `<div class="cats">${topsVis().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
       (recentList().length ? `<div class="sec"><div class="sec-h"><h2>${t("recent")}</h2></div><div class="row">${recentList().map(card).join("")}</div></div>` : "") +
-      (sale.length ? `<div class="sec"><div class="sec-h"><h2>${t("sale")}</h2><span>${sale.length} ${t("pcs")}</span></div><div class="row">${sale.map(card).join("")}</div></div>` : "") +
-      (sets.length ? `<div class="sec"><div class="sec-h"><h2>${t("sets_h")}</h2><span>${sets.length} ${t("pcs")}</span></div><div class="row">${sets.map(card).join("")}</div></div>` : "") +
-      (fresh.length ? `<div class="sec"><div class="sec-h"><h2>${t("new_arr")}</h2><span>${fresh.length} ${t("pcs")}</span></div><div class="row">${fresh.map(card).join("")}</div></div>` : "") +
+      (sale.length ? rowSec(t("sale"), sale, "sale") : "") +
+      (sets.length ? rowSec(t("sets_h"), sets, "sets") : "") +
+      (fresh.length ? rowSec(t("new_arr"), fresh, "new") : "") +
       (pop.length ? `<div class="sec"><div class="sec-h"><h2>${t("popular")}</h2></div><div class="row">${pop.map(card).join("")}</div></div>` : "") +
       (ages.length ? `<div class="sec"><div class="sec-h"><h2>${t("by_age")}</h2></div><div class="ages">${ages.map((a) => `<button class="age-b" data-age-go="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div></div>` : "") +
       `<div class="sec"><div class="sec-h"><h2>📂 ${t("sections")}</h2><button class="link" data-go="cats">${t("all")} ›</button></div><div class="tiles">${topsVis().map(catTile).join("")}</div></div>` +
       `<div class="sec"><div class="sec-h"><h2>${t("for_you")}</h2></div><div class="grid" id="feed">${feedCards(0, S.feedN)}</div><div id="more" class="more">🐼</div></div>`;
+  }
+  const ROWN = 12;
+  function rowSec(h, list, kind) {
+    const more = list.length > ROWN ? `<button class="link" data-plist="${kind}">${t("all")} ›</button>` : "";
+    return `<div class="sec"><div class="sec-h"><h2>${h}</h2>${more || `<span>${list.length} ${t("pcs")}</span>`}</div><div class="row">${list.slice(0, ROWN).map(card).join("")}</div></div>`;
+  }
+  function plistOf(k) {
+    if (k === "sale") return [t("sale"), uniq(S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0))];
+    if (k === "sets") return [t("sets_h"), S.products.filter((p) => p.available && p.bundle && p.bundle.length)];
+    return [t("new_arr"), uniq(S.products.filter((p) => p.isNew))];
+  }
+  function viewPlist() {
+    const [hd, all] = plistOf(S.plk), list = filt(all);
+    return header(hd, `<span class="muted">${list.length} ${t("pcs")}</span>`) + `<div class="sec" style="padding-top:8px">${sortBar()}<div class="grid">${list.slice(0, S.plN || 40).map(card).join("")}</div>${list.length > (S.plN || 40) ? `<button class="add" data-plmore>${t("all")} ↓</button>` : ""}</div>`;
   }
   function recentList() { return S.recent.map(byId).filter(Boolean).slice(0, 10); }
   const PRICES = [["", 0, Infinity], ["a", 0, 50000], ["b", 50000, 150000], ["c", 150000, 500000], ["d", 500000, 1000000], ["e", 1000000, Infinity]];
@@ -2126,7 +2140,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { gift: viewGift, admgrp: viewAdmGrp, admtanlov: viewAdmTanlov, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { plist: viewPlist, gift: viewGift, admgrp: viewAdmGrp, admtanlov: viewAdmTanlov, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -2281,9 +2295,14 @@
     return `<div class="vars"><div class="lbl">${t(col ? "pk_color" : "pk_size")}</div><div class="v-chips">${g.map((x) => `<button class="v-chip ${x.id === p.id ? "on" : ""} ${fit(x) ? "fit" : ""} ${x.available ? "" : "off"}" data-var="${esc(x.id)}"><b>${col ? `<i class="v-dot" style="background:${colorOf(x.variant)}"></i>` : ""}${esc(tx(lab(x)))}</b><small>${x.available ? (x.price > 0 ? money(x.price) : "—") : t(col ? "pk_out" : "soon")}</small></button>`).join("")}</div>
       ${hasKg ? `<div class="kg-row"><span>⚖️ ${t("pk_kg")}</span><input id="kg" inputmode="decimal" value="${esc(S.kg || "")}" placeholder="8"></div>${kg > 0 ? `<div class="hint">${g.some(fit) ? t("pk_kg_fit") : t("pk_kg_none")}</div>` : ""}` : ""}</div>`;
   }
+  function viewPing(id) {
+    if (!IN_TG || isTeam()) return;
+    (viewPing.q = viewPing.q || []).push(id); clearTimeout(viewPing.t);
+    viewPing.t = setTimeout(() => { const ids = viewPing.q.splice(0); api({ action: "view", ids: ids }).catch(() => {}); }, 8000);
+  }
   function openSheet(id, keepScroll) {
     const p = byId(id); if (!p) return;
-    if (S.sheetId !== id) { S.rv = { stars: 0, text: "", busy: false }; S.recent = [id].concat(S.recent.filter((x) => x !== id)).slice(0, 12); save("pk_recent", S.recent); }
+    if (S.sheetId !== id) { S.rv = { stars: 0, text: "", busy: false }; S.recent = [id].concat(S.recent.filter((x) => x !== id)).slice(0, 12); save("pk_recent", S.recent); viewPing(id); }
     S.sheetId = id;
     const el = $("#sheet");
     const inner = el.querySelector(".sheet-in");
@@ -2514,6 +2533,8 @@
       api({ action: "admin", op: "test_f", f: d.tf }).then((r) => toast("✅ Yuborildi — " + (r.where || "sizga"))).catch((e) => toast("⚠️ " + (e.message || "xato"))); return;
     }
     if (d.asSave !== undefined) { const vals = Object.assign({}, S.as.values); adminCall({ op: "settings_save", values: vals }, t("saved"), () => render(), () => { (S.as.list || []).forEach((x) => { if (x.key in vals) x.value = vals[x.key]; }); S.as.values = {}; }); return; }
+    if (d.plist) { S.plk = d.plist; S.plN = 40; go("plist"); return; }
+    if (d.plmore != null) { S.plN = (S.plN || 40) + 40; render(); return; }
     if (d.go) { go(d.go); return; }
     if (d.pfd) { S.pfd = Number(d.pfd); loadX("profit", "profit", false, { days: S.pfd }); return; }
     if (d.pack) { S.pack.sel[d.pack] = S.pack.sel[d.pack] ? 0 : 1; haptic(); render(); return; }
@@ -2798,7 +2819,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 83;
+  const APP_V = 84;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
