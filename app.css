@@ -652,3 +652,8 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .trk-s.cur small { color: var(--ink); }
 .dark .trk-s.done b { background: #3A2F12; }
 @keyframes fxPulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(252,186,18,.25); } 50% { box-shadow: 0 0 0 8px rgba(252,186,18,.08); } }
+
+/* Chegirma narxi: eski narx yuqorida kichik va chizilgan, yangi narx qizil */
+.oldp { font-size: 13px; line-height: 1.1; color: var(--muted); margin-top: 2px; }
+.oldp s { text-decoration-thickness: 1.5px; text-decoration-color: #e03131; }
+.price.sale { color: #e03131; }

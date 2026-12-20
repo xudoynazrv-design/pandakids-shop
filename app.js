@@ -568,7 +568,10 @@
   }
   function priceHtml(p) {
     if (!(p.price > 0)) return `<div class="price" style="color:var(--muted);font-size:14px">—</div>`;
-    return `<div class="price">${money(p.price)}${p.old_price > p.price ? `<span class="old">${money(p.old_price)}</span>` : ""}</div>` +
+    // Chegirma: eski narx alohida qatorda (chizilgan, «so'm»siz), ostida qizil yangi narx
+    const sale = p.old_price > p.price;
+    return (sale ? `<div class="oldp"><s>${esc(money(p.old_price).replace(/\s*so.m$/i, ""))}</s></div>` : "") +
+      `<div class="price${sale ? " sale" : ""}">${money(p.price)}</div>` +
       (p.sale_end ? `<div class="cd" data-cd="${p.sale_end}">${t("cd_left")} <b>${cdText(p.sale_end - Date.now())}</b></div>` : "");
   }
   function cdText(ms) {
@@ -2718,7 +2721,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 72;
+  const APP_V = 73;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
