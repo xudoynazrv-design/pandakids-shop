@@ -570,6 +570,13 @@
   }
   function heart(p) { return `<button class="heart ${isFav(p.id) ? "on" : ""}" data-fav="${esc(p.id)}">${isFav(p.id) ? "❤️" : "♡"}</button>`; }
   function gallery(p) {
+    // Guruh (o'lcham/rang variantlari): hamma variant rasmlari bitta galereyada — surilganda o'lcham ham almashadi
+    const g = grpOf(p);
+    if (g.length > 1 && g.every((x) => (x.images || []).length)) {
+      const it = []; g.forEach((x) => x.images.forEach((u) => { const s = imgUrl(u, 1000); if (s) it.push({ s, id: x.id }); }));
+      if (it.length > 1 && it.length <= 40) return `<div class="pic gal-wrap"><div class="gal" data-grp>${it.map((x) => `<img src="${esc(x.s)}" data-pid="${esc(x.id)}" alt="" loading="lazy">`).join("")}</div>${badges(p)}
+      <div class="dots">${it.length <= 14 ? it.map((x) => `<i class="${x.id === p.id ? "on" : ""}"></i>`).join("") : ""}</div>${heart(p)}</div>`;
+    }
     const imgs = p.images.map((u) => imgUrl(u, 1000)).filter(Boolean);
     if (imgs.length < 2) return pic(Object.assign({}, p, { image: imgs[0] ? imgUrl(p.images[0], 1000) : "" }));
     return `<div class="pic gal-wrap"><div class="gal">${imgs.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>${badges(p)}
@@ -639,11 +646,13 @@
     if (el.classList.contains("loop")) return el.scrollTo({ left: (i + 1) * w, behavior: "smooth" });
     el.scrollTo({ left: i + 1 >= el.children.length ? 0 : (i + 1) * w, behavior: "smooth" });
   }, 5000);
+  let gEnd = 0;
   document.addEventListener("scroll", (e) => {
     const el = e.target;
     if (!el.classList || !(el.classList.contains("banners") || el.classList.contains("gal"))) return;
     const w = el.children[0] ? el.children[0].offsetWidth + (el.classList.contains("banners") ? 12 : 0) : 1;
     const i = Math.round(el.scrollLeft / w);
+    if (el.dataset.grp !== undefined) { clearTimeout(gEnd); gEnd = setTimeout(() => { const im = el.children[Math.round(el.scrollLeft / (el.clientWidth || 1))]; if (im && im.dataset.pid && im.dataset.pid !== S.sheetId && byId(im.dataset.pid)) { haptic("light"); openSheet(im.dataset.pid, true); } }, 160); }
     if (!el.classList.contains("loop")) return el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === i));
     const n = el.children.length - 2;
     el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === (i - 1 + n) % n));
@@ -2335,6 +2344,8 @@
     const wasHidden = el.classList.contains("hidden");
     el.classList.remove("hidden");
     if (sy) el.querySelector(".sheet-in").scrollTop = sy;
+    const gg = el.querySelector(".gal[data-grp]");
+    if (gg) { const k = [...gg.children].findIndex((x) => x.dataset.pid === p.id); if (k > 0) { gg.style.scrollBehavior = "auto"; gg.scrollLeft = k * gg.clientWidth; gg.style.scrollBehavior = ""; } }
     if (window.FX) {
       if (wasHidden && !keepScroll) FX.openSheet(el);
       // 15) narx o'zgarsa — raqam aylanib yangilanadi
@@ -2826,7 +2837,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 86;
+  const APP_V = 87;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
