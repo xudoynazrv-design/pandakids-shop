@@ -735,10 +735,11 @@
     FL = []; while (mine.length || other.length) { if (mine.length) FL.push(mine.shift()); if (mine.length) FL.push(mine.shift()); if (other.length) FL.push(other.shift()); }
     FL = FL.concat(base.filter((p) => pk.has(p.id))); return FL;
   }
+  const oneGrp = () => { const g = new Set(); return (p) => { const k = p.group || p.id; if (g.has(k)) return false; g.add(k); return true; }; };
   let PK = null;
   function picksList() { // «Sizga yoqishi mumkin» qatori — sessiya boshida bir marta
     if (PK && PK.n === S.products.length) return PK.l;
-    const l = hasTaste() ? tasteSort(uniq(S.products.filter((p) => p.available && p.price > 0))).filter((p) => taste(p) > 1).slice(0, 12) : [];
+    const l = hasTaste() ? tasteSort(uniq(S.products.filter((p) => p.available && p.price > 0))).filter((p) => taste(p) > 1).filter(oneGrp()).slice(0, 12) : [];
     PK = { n: S.products.length, l }; return l;
   }
   function feedCards(from, to) {
@@ -2906,7 +2907,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 89;
+  const APP_V = 90;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
