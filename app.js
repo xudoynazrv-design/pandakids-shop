@@ -712,7 +712,8 @@
   function tasteSort(list) {
     const day = new Date().toDateString(); let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) | 0;
     const rnd = (id) => { let x = h; for (const ch of id) x = (x * 33 + ch.charCodeAt(0)) | 0; return ((x >>> 0) % 1000) / 1000; };
-    const sc = list.map((p) => ({ p, s: taste(p) + rnd(p.id) * 2 })).sort((a, b) => b.s - a.s);
+    const seen = {}, sc = list.map((p) => ({ p, s: taste(p) + rnd(p.id) * 2 })).sort((a, b) => b.s - a.s)
+      .map((x) => { const g = x.p.group; if (g) { seen[g] = (seen[g] || 0) + 1; if (seen[g] > 1) x.s -= 30 * (seen[g] - 1); } return x; }).sort((a, b) => b.s - a.s); // bir brenddan bitta o'lcham oldinda
     // xilma-xillik: ketma-ket bir bo'limdan 2 tadan ko'p chiqmasin
     const out = [], pool = sc.map((x) => x.p);
     while (pool.length) {
@@ -726,7 +727,13 @@
   function feedList() {
     if (FL && FLn === S.products.length) return FL;
     const a = uniq(S.products.filter((p) => p.available)), base = a.length ? a : uniq(S.products);
-    FLn = S.products.length; FL = hasTaste() ? tasteSort(base) : base; return FL;
+    FLn = S.products.length;
+    if (!hasTaste()) return (FL = base);
+    const pk = new Set(picksList().map((p) => p.id)), srt = tasteSort(base);
+    // «Sizga yoqishi mumkin»dagilar lentada qaytarilmaydi; 2 ta shaxsiy + 1 ta boshqa (ommabop/yangi) aralash — zerikarli bo'lmasin
+    const mine = srt.filter((p) => !pk.has(p.id) && taste(p) > 1), other = base.filter((p) => !pk.has(p.id) && !mine.includes(p));
+    FL = []; while (mine.length || other.length) { if (mine.length) FL.push(mine.shift()); if (mine.length) FL.push(mine.shift()); if (other.length) FL.push(other.shift()); }
+    FL = FL.concat(base.filter((p) => pk.has(p.id))); return FL;
   }
   let PK = null;
   function picksList() { // «Sizga yoqishi mumkin» qatori — sessiya boshida bir marta
@@ -2899,7 +2906,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 88;
+  const APP_V = 89;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
