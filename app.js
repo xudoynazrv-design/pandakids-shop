@@ -531,7 +531,7 @@
         else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); }
         else if (IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.start_param === "admorders") { let n = 0; const w = setInterval(() => { if (isTeam()) { clearInterval(w); go("admorders"); } else if (++n > 60) clearInterval(w); }, 250); } }
     } catch (e) {
-      if (!S.products.length) { app.innerHTML = `<div class="empty"><div class="big">📶</div>${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = () => fetchCatalog(true); }
+      if (!S.products.length) { app.innerHTML = `<div class="empty"><img class="emp" src="img/e-net.jpg?v=1" alt="">${t("net_err")}<br><br><button class="chip" id="retry">${t("retry")}</button></div>`; $("#retry").onclick = () => fetchCatalog(true); }
     }
   }
 
@@ -795,7 +795,7 @@
     if (q) {
       const found = search(q), list = filt(found);
       return heroHtml() + `<div class="sec"><div class="sec-h"><h2>${t("results")}</h2><span>${list.length} ${t("pcs")}</span></div>${brandBar(found)}${sortBar()}
-        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big panda-think">🐼</div>${t("nothing")}${adminBtns()}</div>`}</div>`;
+        ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><img class="emp" src="img/e-search.jpg?v=1" alt="">${t("nothing")}${adminBtns()}</div>`}</div>`;
     }
     const sale = uniq(S.products.filter((p) => p.available && p.old_price > p.price && p.price > 0));
     const pop = uniq(S.products.filter((p) => p.available && p.popular).concat(S.products.filter((p) => p.available && p.price > 0 && (S.sold[p.id] || 0) > 0).sort((a, b) => S.sold[b.id] - S.sold[a.id]))).slice(0, 12); // belgilanganlar + eng ko'p sotilganlar
@@ -884,7 +884,7 @@
   function viewAge() {
     const list = filt(S.products.filter((p) => p.ages.includes(S.age)));
     return header("👶 " + esc(ageL(S.age))) + `<div class="cats subs">${AGES.map((a) => `<button class="chip ${S.age === a ? "on" : ""}" data-age="${esc(a)}">${esc(ageL(a))}</button>`).join("")}</div>
-      <div class="sec" style="padding-top:8px">${sortBar()}${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">👶</div>${t("nothing")}</div>`}</div>`;
+      <div class="sec" style="padding-top:8px">${sortBar()}${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><img class="emp" src="img/e-search.jpg?v=1" alt="">${t("nothing")}</div>`}</div>`;
   }
   // Sovg'a tanlash yordamchisi: yosh + kim uchun + byudjet → mos o'yinchoqlar (gigiyena/ovqatlanish kirmaydi)
   const GIFT_NO = ["Kalyaskalar", "Lyulkalar", "Manejlar", "Shezlong va belanchaklar", "Xodunoklar", "Ovqatlanish stulchalari", "Gigiyena", "Tagliklar", "Nam salfetkalar", "Krem va moylar", "Shampun va sovunlar", "Butilka va so'rg'ichlar", "Idish-tovoqlar", "Sut aralashmalari va bo'tqalar", "Sut aralashmalari va kashalar"];
@@ -925,7 +925,7 @@
   }
   function viewFavs() {
     const list = S.favs.map(byId).filter(Boolean);
-    return header(t("favs")) + `<div class="sec" style="padding-top:8px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">♡</div>${t("fav_empty")}</div>`}</div>`;
+    return header(t("favs")) + `<div class="sec" style="padding-top:8px">${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><img class="emp" src="img/e-fav.jpg?v=1" alt="">${t("fav_empty")}</div>`}</div>`;
   }
   function favSync() {
     if (!IN_TG || DEMO) return;
@@ -957,7 +957,7 @@
     const head = header(t("adm_orders"), `<button class="link" data-adm-reload="orders">${t("refresh")}</button>`);
     if (a.loading) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
     if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
-    if (!a.list || !a.list.length) return head + `<div class="empty"><div class="big">🧾</div>${t("no_orders")}</div>`;
+    if (!a.list || !a.list.length) return head + `<div class="empty"><img class="emp" src="img/e-orders.jpg?v=1" alt="">${t("no_orders")}</div>`;
     return head + `<div class="muted" style="padding:0 16px 8px">${t("st_hint")}</div>` + a.list.map((o) => {
       const e = a.ed[o.no] || { status: o.status, trek: o.trek };
       const changed = e.status !== o.status || e.trek !== o.trek;
@@ -1288,7 +1288,7 @@
   function viewCart() {
     const ids = Object.keys(S.cart);
     const head = header(t("cart"), ids.length ? `<button class="link" id="clear">${t("clear")}</button>` : "");
-    if (!ids.length) return head + `<div class="empty"><div class="big panda-wave">🐼</div>${t("cart_empty")}<div class="muted" style="font-size:13px;margin-top:4px">${t("cart_empty_h")}</div><br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
+    if (!ids.length) return head + `<div class="empty"><img class="emp" src="img/e-cart.jpg?v=1" alt="">${t("cart_empty")}<div class="muted" style="font-size:13px;margin-top:4px">${t("cart_empty_h")}</div><br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
       <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div>${(kCol(id) || pickedColor(p)) ? `<div class="vn" data-open="${esc(p.id)}"><i class="v-dot" style="background:${colorOf(kCol(id) || pickedColor(p)) || "#ccc"}"></i> ${esc(tx(kCol(id) || pickedColor(p)))}</div>` : ""}<div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
       <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
@@ -1566,9 +1566,9 @@
   function viewOrders() {
     const head = header(t("my_orders"), IN_TG && S.me ? `<button class="link" data-reload>${t("refresh")}</button>` : "");
     if (!IN_TG) return head + `<div class="empty"><div class="big">🧾</div>${t("open_in_tg")}</div>`;
-    if (!S.me) return head + (S.meError ? `<div class="empty"><div class="big">📶</div>${esc(S.meError)}<br><br><button class="chip" data-reload>${t("retry")}</button></div>` : `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`);
+    if (!S.me) return head + (S.meError ? `<div class="empty"><img class="emp" src="img/e-net.jpg?v=1" alt="">${esc(S.meError)}<br><br><button class="chip" data-reload>${t("retry")}</button></div>` : `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`);
     const list = S.me.orders || [];
-    if (!list.length) return head + `<div class="empty"><div class="big">🧾</div>${t("no_orders")}<br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
+    if (!list.length) return head + `<div class="empty"><img class="emp" src="img/e-orders.jpg?v=1" alt="">${t("no_orders")}<br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + list.map((o) => `<div class="order">
       <div class="o-top"><b>№${esc(o.no)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
       <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
@@ -2914,7 +2914,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 96;
+  const APP_V = 97;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
