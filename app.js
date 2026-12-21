@@ -18,7 +18,7 @@
     sale: ["🔥 Chegirmalar", "🔥 Скидки", "🔥 Sale"],
     popular: ["⭐ Ko‘p sotilgan", "⭐ Хиты продаж", "⭐ Best sellers"],
     sections: ["Bo‘limlar", "Разделы", "Categories"],
-    for_you: ["✨ Siz uchun", "✨ Для вас", "✨ For you"],
+    for_you: ["✨ Siz uchun", "✨ Для вас", "✨ For you"], picks: ["💡 Sizga yoqishi mumkin", "💡 Вам может понравиться", "💡 You may like"],
     results: ["Qidiruv natijasi", "Результаты поиска", "Search results"],
     nothing: ["Hech narsa topilmadi", "Ничего не найдено", "Nothing found"],
     pcs: ["ta", "шт", "items"],
@@ -534,6 +534,7 @@
   function setQty(id, q) {
     const sp = byId(id);
     // qoldiq soni bo'yicha cheklov yo'q — hamma narsa «bor»
+    if (q > (S.cart[id] || 0)) bump(sp, 4);
     if (q <= 0) delete S.cart[id]; else S.cart[id] = Math.min(q, 99);
     save("pk_cart", S.cart); haptic(); render();
     if (S.sheetId) openSheet(S.sheetId, true);
@@ -681,7 +682,58 @@
   }, { passive: true });
 
   // ---------- Cheksiz lenta ----------
-  function feedList() { const a = uniq(S.products.filter((p) => p.available)); return a.length ? a : uniq(S.products); }
+  // ---------- Shaxsiy tavsiya: mijoz nimani ko'rgan, sevgan, savatga solgan, olgan + bolasining yoshi ----------
+  // Qiziqishlar telefonda saqlanadi (pk_int). Tartib sessiya boshida bir marta hisoblanadi — lenta surilganda o'zgarmaydi.
+  const INT = Object.assign({ c: {}, g: {} }, load("pk_int", {}) || {});
+  const topOf = (name) => { const c = catOf(name); return c && c.parent ? c.parent : name; };
+  function bump(p, w) {
+    if (!p) return;
+    [p.category, topOf(p.category)].forEach((k, i) => { if (k) INT.c[k] = (INT.c[k] || 0) + (i ? w / 2 : w); });
+    if (p.group) INT.g[p.group] = (INT.g[p.group] || 0) + w;
+    const sum = Object.values(INT.c).reduce((a, b) => a + b, 0);
+    if (sum > 400) { Object.keys(INT.c).forEach((k) => (INT.c[k] *= 0.7)); Object.keys(INT.g).forEach((k) => (INT.g[k] *= 0.7)); } // eski qiziqishlar asta unutiladi
+    save("pk_int", INT);
+  }
+  function bumpCat(name) { if (!name) return; INT.c[name] = (INT.c[name] || 0) + 1; save("pk_int", INT); }
+  function kidAge() {
+    const m = String((S.kid != null ? S.kid : S.me && S.me.kid) || "").match(/^(\d{4})-(\d{2})/); if (!m) return "";
+    const d = new Date(), mo = (d.getFullYear() - m[1]) * 12 + d.getMonth() + 1 - m[2];
+    return mo < 0 ? "" : mo < 6 ? AGES[0] : mo < 12 ? AGES[1] : mo < 36 ? AGES[2] : mo < 72 ? AGES[3] : AGES[4];
+  }
+  const hasTaste = () => Object.keys(INT.c).length > 0 || !!kidAge();
+  function taste(p) {
+    const ka = kidAge(); let s = (INT.c[p.category] || 0) + (INT.c[topOf(p.category)] || 0) * 0.4 + (p.group ? (INT.g[p.group] || 0) * 0.3 : 0);
+    if (ka && p.ages && p.ages.length) s += p.ages.includes(ka) ? 6 : -3;
+    s += Math.min(5, S.sold[p.id] || 0) * 0.4 + (p.isNew ? 0.8 : 0) + (p.old_price > p.price ? 0.6 : 0);
+    if (S.recent.includes(p.id)) s -= 4; // ko'rganini qayta-qayta tiqishtirmaymiz
+    if (Object.keys(S.cart).some((k) => kId(k) === p.id)) s -= 8;
+    return s;
+  }
+  function tasteSort(list) {
+    const day = new Date().toDateString(); let h = 0; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    const rnd = (id) => { let x = h; for (const ch of id) x = (x * 33 + ch.charCodeAt(0)) | 0; return ((x >>> 0) % 1000) / 1000; };
+    const sc = list.map((p) => ({ p, s: taste(p) + rnd(p.id) * 2 })).sort((a, b) => b.s - a.s);
+    // xilma-xillik: ketma-ket bir bo'limdan 2 tadan ko'p chiqmasin
+    const out = [], pool = sc.map((x) => x.p);
+    while (pool.length) {
+      const l1 = out[out.length - 1], l2 = out[out.length - 2];
+      let i = pool.findIndex((p, j) => j < 8 && !(l1 && l2 && l1.category === p.category && l2.category === p.category));
+      if (i < 0) i = 0; out.push(pool.splice(i, 1)[0]);
+    }
+    return out;
+  }
+  let FL = null, FLn = 0;
+  function feedList() {
+    if (FL && FLn === S.products.length) return FL;
+    const a = uniq(S.products.filter((p) => p.available)), base = a.length ? a : uniq(S.products);
+    FLn = S.products.length; FL = hasTaste() ? tasteSort(base) : base; return FL;
+  }
+  let PK = null;
+  function picksList() { // «Sizga yoqishi mumkin» qatori — sessiya boshida bir marta
+    if (PK && PK.n === S.products.length) return PK.l;
+    const l = hasTaste() ? tasteSort(uniq(S.products.filter((p) => p.available && p.price > 0))).filter((p) => taste(p) > 1).slice(0, 12) : [];
+    PK = { n: S.products.length, l }; return l;
+  }
   function feedCards(from, to) {
     const l = feedList(); if (!l.length) return "";
     let h = ""; for (let i = from; i < to; i++) h += card(l[i % l.length]); return h;
@@ -739,6 +791,7 @@
       `<div class="sec" style="padding-top:4px;padding-bottom:4px"><button class="gift-b" data-go="gift"><b>${t("gift_btn")}</b><small>${t("gift_sub")}</small></button></div>` +
       (DEMO ? `<div class="demo">${t("demo")}</div>` : "") +
       `<div class="cats">${topsVis().map((c) => `<button class="chip" data-cat="${esc(c.name)}">${emo(c.name)} ${esc(tx(c.name))}</button>`).join("")}</div>` +
+      (picksList().length >= 4 ? `<div class="sec"><div class="sec-h"><h2>${t("picks")}</h2></div><div class="row">${picksList().map(card).join("")}</div></div>` : "") +
       (recentList().length ? `<div class="sec"><div class="sec-h"><h2>${t("recent")}</h2></div><div class="row">${recentList().map(card).join("")}</div></div>` : "") +
       (sale.length ? rowSec(t("sale"), sale, "sale") : "") +
       (sets.length ? rowSec(t("sets_h"), sets, "sets") : "") +
@@ -867,7 +920,7 @@
   function toggleFav(id) {
     const on = isFav(id);
     S.favs = on ? S.favs.filter((x) => x !== id) : [id].concat(S.favs).slice(0, 200);
-    save("pk_favs", S.favs); favSync(); haptic(on ? "light" : "medium"); toast(on ? t("fav_rm") : t("fav_add"));
+    save("pk_favs", S.favs); favSync(); if (!on) bump(byId(id), 3); haptic(on ? "light" : "medium"); toast(on ? t("fav_rm") : t("fav_add"));
     render(); if (S.sheetId) openSheet(S.sheetId, true);
   }
   // ---------- Admin: buyurtmalar va sozlamalar ----------
@@ -2254,7 +2307,7 @@
     if (XL2[v]) loadX(XL2[v][0], XL2[v][1]);
   }
   function openCat(name) {
-    const c = catOf(name);
+    const c = catOf(name); bumpCat(name);
     S.brand = "";
     if (c && c.parent) { S.cat = c.parent; S.sub = c.name; } else { S.cat = name; S.sub = ""; }
     go("cat");
@@ -2318,13 +2371,13 @@
   }
   function openSheet(id, keepScroll) {
     const p = byId(id); if (!p) return;
-    if (S.sheetId !== id) { S.rv = { stars: 0, text: "", busy: false }; S.recent = [id].concat(S.recent.filter((x) => x !== id)).slice(0, 12); save("pk_recent", S.recent); viewPing(id); }
+    if (S.sheetId !== id) { S.rv = { stars: 0, text: "", busy: false }; S.recent = [id].concat(S.recent.filter((x) => x !== id)).slice(0, 12); save("pk_recent", S.recent); viewPing(id); bump(p, 1); }
     S.sheetId = id;
     const el = $("#sheet");
     const inner = el.querySelector(".sheet-in");
     const sy = keepScroll && inner ? inner.scrollTop : 0;
     const desc = tx(p.description) || tx(p.category);
-    el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${gallery(p)}<div class="body">
+    const bodyH = `
       <h3>${esc(tx(p.name))}</h3>${rateLine(p, true)}${priceHtml(p)}${variantsHtml(p)}${colorsHtml(p)}${bundleHtml(p)}${p.available ? `<div class="stock-l">${t("pk_avail")}</div>` : ""}<div class="desc">${esc(desc)}</div>
       ${p.video ? `<a class="vbtn" href="${esc(p.video)}" data-ext><span class="vplay">▶</span><span><b>${t("video_btn")}</b><small>${t("video_sub")}</small></span></a>` : ""}
       ${buyBlock(p, true)}
@@ -2339,12 +2392,20 @@
         <button class="c-btn red" data-del="${esc(p.id)}">${t("adm_del")}</button></div></div>` : ""}
       ${alsoHtml(p)}
       ${similarHtml(p)}
-      ${reviewsHtml(p)}
-    </div></div>`;
+      ${reviewsHtml(p)}`;
+    // Bir guruh ichida o'tish (rasm surilsa / o'lcham bosilsa): galereya joyida qoladi, faqat pastki qism yangilanadi — miltillamaydi
+    const oldG = keepScroll && inner && !el.classList.contains("hidden") ? inner.querySelector(".gal[data-grp]") : null;
+    const soft = !!(oldG && [...oldG.children].some((x) => x.dataset.pid === p.id));
+    if (soft) {
+      inner.querySelector(".sheet-in > .body").innerHTML = bodyH;
+      const hz = inner.querySelector(".sheet-in > .pic .heart"); if (hz) hz.outerHTML = heart(p);
+      const cur = oldG.children[Math.round(oldG.scrollLeft / (oldG.clientWidth || 1))];
+      if (!cur || cur.dataset.pid !== p.id) { const k = [...oldG.children].findIndex((x) => x.dataset.pid === p.id); oldG.scrollTo({ left: k * oldG.clientWidth, behavior: "smooth" }); }
+    } else el.innerHTML = `<div class="sheet-in" style="position:relative"><button class="x" data-close>✕</button>${gallery(p)}<div class="body">${bodyH}</div></div>`;
     const wasHidden = el.classList.contains("hidden");
     el.classList.remove("hidden");
-    if (sy) el.querySelector(".sheet-in").scrollTop = sy;
-    const gg = el.querySelector(".gal[data-grp]");
+    if (sy && !soft) el.querySelector(".sheet-in").scrollTop = sy;
+    const gg = soft ? null : el.querySelector(".gal[data-grp]");
     if (gg) { const k = [...gg.children].findIndex((x) => x.dataset.pid === p.id); if (k > 0) { gg.style.scrollBehavior = "auto"; gg.scrollLeft = k * gg.clientWidth; gg.style.scrollBehavior = ""; } }
     if (window.FX) {
       if (wasHidden && !keepScroll) FX.openSheet(el);
@@ -2401,6 +2462,7 @@
     // Darrov «Rahmat» ekrani; so'rov fonda (keepalive — ilova yopilsa ham yetib boradi). Xato bo'lsa savat qaytadi.
     const back = { cart: Object.assign({}, S.cart), comment: S.form.comment, promo: Object.assign({}, S.promo), ball: S.useBall, wrap: S.form.wrap, wrapNote: S.form.wrapNote };
     S.sending = true; S.orderNo = ""; S.lastBand = null; S.orderPending = true;
+    Object.keys(back.cart).forEach((k) => bump(byId(k), 5));
     S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.promo = { code: "", input: "" }; S.useBall = false; S.form.wrap = false; S.form.wrapNote = "";
     try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
     S.hist = []; go("done", true);
@@ -2837,7 +2899,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 87;
+  const APP_V = 88;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
