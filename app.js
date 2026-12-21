@@ -60,7 +60,7 @@
     bk_folder: ["📁 Papkani ochish", "📁 Открыть папку", "📁 Open folder"], bk_done: ["✅ Nusxa olindi", "✅ Копия создана", "✅ Backed up"],
     trek_go: ["🚚 Posilkam qayerda?", "🚚 Где посылка?", "🚚 Track parcel"], trek_copy: ["📋 Nusxalash", "📋 Копировать", "📋 Copy"],
     cd_left: ["⏰ Aksiya tugashiga", "⏰ До конца акции", "⏰ Sale ends in"], cd_day: ["kun", "дн", "d"], cd_end: ["Aksiya tugadi", "Акция закончилась", "Sale ended"],
-    f_sale: ["⏰ Aksiya tugash vaqti (ixtiyoriy)", "⏰ Конец акции (необязательно)", "⏰ Sale end (optional)"],
+    f_saleend: ["⏰ Aksiya tugash vaqti (ixtiyoriy)", "⏰ Конец акции (необязательно)", "⏰ Sale end (optional)"],
     h_sale: ["Eski narx yozilgan bo‘lsa, mahsulotda sanoq chiqadi. Vaqt tugaganda narx o‘zi eski narxga qaytadi.", "Если указана старая цена, на товаре появится таймер. Когда время выйдет, цена сама вернётся к старой.", "With an old price set, a countdown shows. When it ends the price returns to the old one."],
     sup_t: ["🛠 Botda muammo bo‘lsa", "🛠 Проблема с ботом?", "🛠 Problem with the bot?"],
     sup_h: ["Ilova ochilmasa, buyurtma o‘tmasa yoki biror narsa ishlamasa — qo‘ng‘iroq qiling, yordam beramiz.", "Если приложение не открывается, заказ не проходит или что-то не работает — позвоните, поможем.", "If the app won't open, an order fails or something doesn't work — call us and we'll help."],
@@ -135,7 +135,7 @@
       "📢 Подпишитесь на наш канал — новинки и скидки первыми|🎁 Акции и подарки сначала объявляются в канале|👥 В нашей группе родители советуются — присоединяйтесь|🔥 Лучшие цены и новинки — в нашем канале",
       "📢 Follow our channel — see new items and discounts first|🎁 Sales and gifts are announced in the channel first|👥 Parents share tips in our group — join us|🔥 Best prices and new arrivals — in our channel"],
     sub_h: ["Obuna bo‘lib qo‘ysangiz, hech narsani o‘tkazib yubormaysiz 🐼", "Подпишитесь, чтобы ничего не пропустить 🐼", "Subscribe so you never miss anything 🐼"],
-    sub_ch: ["📢 Kanalga obuna bo‘lish", "📢 Подписаться на канал", "📢 Join channel"], sub_gr: ["👥 Guruhga qo‘shilish", "👥 Вступить в группу", "👥 Join group"], ask_ok: ["Rahmat! Saqlandi 🎁", "Спасибо! Сохранено 🎁", "Thanks! Saved 🎁"],
+    sub_ch: ["📢 Kanalga obuna bo‘lish", "📢 Подписаться на канал", "📢 Join channel"], sub_gr: ["👥 Guruhga qo‘shilish", "👥 Вступить в группу", "👥 Join group"], ask_ok: ["Rahmat! Ma'lumotlaringiz saqlandi 🎁", "Спасибо! Сохранено 🎁", "Thanks! Saved 🎁"],
     adm_people: ["📈 Foydalanuvchilar"], pp_h: ["Botga kirgan hamma odam: qachon qo‘shilgan, oxirgi marta qachon ilovani ochgan, necha marta kirgan, telefoni, tug‘ilgan kuni, farzand yoshi va xaridlari."],
     pp_all: ["Hammasi"], pp_today: ["Bugun kirgan"], pp_new: ["Yangi (7 kun)"], pp_buy: ["Xaridor"], pp_nobuy: ["Xarid qilmagan"],
     bg_fail: ["⚠️ Saqlanmadi", "⚠️ Не сохранено", "⚠️ Not saved"], bg_wait: ["⏳ Saqlanmoqda — ilovani 5 soniya yopmang", "⏳ Сохраняется — не закрывайте 5 секунд", "⏳ Saving — keep the app open 5 seconds"],
@@ -167,7 +167,7 @@
     share_text: ["Panda Kids — bolalar uchun hamma narsa bir joyda 🐼", "Panda Kids — всё для детей в одном месте 🐼", "Panda Kids — everything for kids in one place 🐼"],
     share: ["📤 Ulashish", "📤 Поделиться", "📤 Share"], share_p: ["Mana bu mahsulotga qarang 👇", "Посмотри этот товар 👇", "Check this out 👇"],
     ask: ["💬 Savol berish", "💬 Задать вопрос", "💬 Ask a question"], ask_ph: ["Masalan: boshqa rangi bormi? Necha yoshgacha?", "Например: есть другой цвет? До какого возраста?", "E.g.: other colors? Up to what age?"],
-    ask_ok: ["Savolingiz yuborildi ✅ Javob botga keladi", "Вопрос отправлен ✅ Ответ придёт в бот", "Question sent ✅ The answer will come to the bot"], cancel: ["Bekor qilish", "Отмена", "Cancel"],
+    q_ok: ["Savolingiz yuborildi ✅ Javob botga keladi", "Вопрос отправлен ✅ Ответ придёт в бот", "Question sent ✅ The answer will come to the bot"], cancel: ["Bekor qilish", "Отмена", "Cancel"],
     left_s: ["{n} ta qoldi", "Осталось {n}", "{n} left"],
     left_n: ["Faqat {n} ta qoldi", "Осталось {n} шт.", "Only {n} left"], max_stock: ["Omborda bundan ko‘p yo‘q", "Больше нет в наличии", "No more in stock"],
     s_def: ["Tavsiya", "Рекомендуемые", "Recommended"], s_cheap: ["Arzonroq", "Дешевле", "Cheapest"], s_exp: ["Qimmatroq", "Дороже", "Most expensive"], s_new: ["Yangilari", "Новые", "Newest"],
@@ -470,6 +470,8 @@
         group: String(p.group || ""), variant: String(p.variant || ""), barcode: String(p.barcode || ""), deal: !!p.deal,
       };
     }).filter((p) => p.id && p.name);
+    { const gp = {}; S.products.forEach((p) => { if (p.group) (gp[p.group] = gp[p.group] || new Set()).add(p.price); });
+      S.products.forEach((p) => { if (p.group && gp[p.group].size > 1) p.group += " · " + p.price; }); } // narxi har xil — alohida
     const cats = [];
     (data.categories || []).forEach((c) => { if (!cats.some((x) => norm(x.name) === norm(c.name))) cats.push({ name: String(c.name), icon: String(c.icon || ""), parent: String(c.parent || "") }); });
     S.products.forEach((p) => { if (!cats.some((x) => norm(x.name) === norm(p.category))) cats.push({ name: p.category, icon: "", parent: "" }); });
@@ -559,7 +561,8 @@
   const fallback = (p) => `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))"`;
   function pic(p) {
     const inner = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" ${fallback(p)}>` : `<span class="emo">${emo(p.category)}</span>`;
-    return `<div class="pic">${inner}${badges(p)}${heart(p)}</div>`;
+    const nd = (p.images || []).length > 1 ? `<div class="cdots">${p.images.slice(0, 5).map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : "";
+    return `<div class="pic">${inner}${badges(p)}${nd}${heart(p)}</div>`;
   }
   function heart(p) { return `<button class="heart ${isFav(p.id) ? "on" : ""}" data-fav="${esc(p.id)}">${isFav(p.id) ? "❤️" : "♡"}</button>`; }
   function gallery(p) {
@@ -2046,7 +2049,7 @@
       ${isAdmin() && e.tannarx !== undefined ? `<div class="f"><label>${t("f_cost")}</label><input data-e="tannarx" value="${esc(e.tannarx)}" inputmode="numeric" placeholder="—"><div class="hint">${Number(e.tannarx) > 0 && Number(e.narx) > 0 ? "<b>" + esc(t("cost_m").replace("{p}", money(Number(e.narx) - Number(e.tannarx))).replace("{m}", Math.round((Number(e.narx) - Number(e.tannarx)) / Number(e.narx) * 100))) + "</b> · " : ""}${t("h_cost")}</div></div>` : ""}
       ${setEdHtml(e)}
       <div class="f"><label>${t("f_old")}</label><input data-e="eski_narx" value="${esc(e.eski_narx)}" inputmode="numeric"><div class="hint">${t("h_old")}</div></div>
-      <div class="f"><label>${t("f_sale")}</label><input type="datetime-local" data-e="aksiya" value="${esc(e.aksiya || "")}"><div class="hint">${t("h_sale")}</div></div>
+      <div class="f"><label>${t("f_saleend")}</label><input type="datetime-local" data-e="aksiya" value="${esc(e.aksiya || "")}"><div class="hint">${t("h_sale")}</div></div>
       <div class="f"><label>${t("f_desc")}</label><textarea data-e="tavsif" rows="${e.tavsif && e.tavsif.length > 200 ? 9 : 4}">${esc(e.tavsif)}</textarea><div class="hint">${t("h_desc")}</div>
         <button class="add ai-btn" data-ai-now ${S.aiBusy || S.saving ? "disabled" : ""}>${S.aiBusy ? t("ai_busy") : t("ai_btn")}</button></div>
       <label class="sw"><input type="checkbox" data-e="ai" ${e.ai ? "checked" : ""}> ${t("f_ai")}</label><div class="hint" style="margin:-4px 0 12px">${t("h_ai")}</div>
@@ -2480,7 +2483,7 @@
       const a = S.ask; if (!a) return;
       a.text = ($("#ask-text") || {}).value || a.text;
       if (a.text.trim().length < 2) { toast(t("ask_ph")); return; }
-      S.ask = null; toast(t("ask_ok")); haptic("medium"); openSheet(a.id, true);
+      S.ask = null; toast(t("q_ok")); haptic("medium"); openSheet(a.id, true);
       api({ action: "ask", id: a.id, text: a.text.trim() }, true).catch((er) => { a.busy = false; S.ask = a; if (S.sheetId === a.id) openSheet(a.id, true); toast(er.message || t("send_fail")); });
       return;
     }
@@ -2819,7 +2822,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 84;
+  const APP_V = 85;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
