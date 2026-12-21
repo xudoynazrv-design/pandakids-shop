@@ -669,3 +669,4 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .cdots { position: absolute; left: 50%; transform: translateX(-50%); bottom: 6px; display: flex; gap: 4px; padding: 3px 6px; background: rgba(0,0,0,.35); border-radius: 8px; pointer-events: none; }
 .cdots i { width: 5px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.6); }
 .cdots i.on { background: #fff; width: 12px; }
+.v-q { background: var(--accent, #ff7a00); color: #fff; border-radius: 8px; padding: 0 6px; font-size: 12px; margin-left: 4px; }

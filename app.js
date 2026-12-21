@@ -246,7 +246,7 @@
     pk_avail: ["✅ Do‘konda bor", "✅ Есть в магазине", "✅ In stock"],
     pk_size: ["📏 O‘lchamni tanlang", "📏 Выберите размер", "📏 Choose size"],
     pk_sizes: ["📏 {n} o‘lcham", "📏 {n} размера", "📏 {n} sizes"],
-    pk_color: ["🎨 Rangni tanlang", "🎨 Выберите цвет", "🎨 Choose color"], pk_model: ["🧸 Modelni tanlang", "🧸 Выберите модель", "🧸 Choose a model"],
+    pk_color: ["🎨 Rangni tanlang", "🎨 Выберите цвет", "🎨 Choose color"], pk_model: ["🧸 Modelni tanlang", "🧸 Выберите модель", "🧸 Choose a model"], pk_multi: ["Bir nechta xilini birga olsa bo‘ladi: tanlang → savatga, keyin boshqasini tanlang", "Можно взять несколько видов: выберите → в корзину, затем другой", "You can take several: pick → add to cart, then pick another"],
     pk_colors: ["🎨 {n} rang", "🎨 {n} цвета", "🎨 {n} colors"],
     pk_out: ["tugagan", "нет в наличии", "out of stock"],
     pk_pick: ["Avval rangni tanlang 👇", "Сначала выберите цвет 👇", "Choose a color first 👇"],
@@ -347,7 +347,8 @@
   }
   const note = () => tx(S.settings.delivery_note || CFG.DELIVERY_NOTE || "");
   const phone = () => S.settings.phone || CFG.PHONE || "";
-  const byId = (id) => S.products.find((p) => p.id === id);
+  const kId = (k) => String(k || "").split("::")[0], kCol = (k) => { const i = String(k || "").indexOf("::"); return i < 0 ? "" : String(k).slice(i + 2); };
+  const byId = (id) => { const k = kId(id); return S.products.find((p) => p.id === k); };
   const canBuy = (p) => p && p.available && p.price > 0;
   // ---- O'lchamlar (variant) guruhi ----
   const grpOf = (p) => (p && p.group ? S.products.filter((x) => x.group === p.group) : [p]);
@@ -363,11 +364,14 @@
   const colOn = (p) => (p && p.colors ? p.colors.filter((c) => c.on) : []);
   const needColor = (p) => colOn(p).length > 1 && !colOn(p).some((c) => c.n === S.pick[p.id]);
   const pickedColor = (p) => { const on = colOn(p); return on.some((c) => c.n === S.pick[p.id]) ? S.pick[p.id] : on.length === 1 ? on[0].n : ""; };
+  // Savat kaliti: bir nechta rang/model bo'lsa har biri alohida qator («id::Model») — mijoz 2–3 xilini birga olishi mumkin
+  const ck = (p) => colOn(p).length > 1 && pickedColor(p) ? p.id + "::" + pickedColor(p) : p.id;
+  const inCartOf = (p) => Object.keys(S.cart).filter((k) => kId(k) === p.id);
   const isModels = (p) => p.colors && p.colors.length > 1 && (p.images || []).length >= p.colors.length && p.colors.filter((c) => !colorOf(c.n)).length * 2 > p.colors.length;
   function colorsHtml(p) {
     if (!p.colors || !p.colors.length) return "";
     const cur = pickedColor(p), isM = isModels(p);
-    return `<div class="vars" id="pk-cols"><div class="lbl">${t(isM ? "pk_model" : "pk_color")}${cur ? ": " + esc(tx(cur)) : ""}</div><div class="v-chips">${p.colors.map((c, ci) => `<button class="v-chip ${c.n === cur ? "on" : ""} ${c.on ? "" : "off"}" ${c.on ? `data-col="${esc(c.n)}"` : "disabled"}><b>${isM ? `<img class="v-th" src="${esc(imgUrl(p.images[ci], 120))}" alt="">` : `<i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>`}${esc(tx(c.n))}</b>${c.on ? "" : `<small>${t("pk_out")}</small>`}</button>`).join("")}</div></div>`;
+    return `<div class="vars" id="pk-cols"><div class="lbl">${t(isM ? "pk_model" : "pk_color")}${cur ? ": " + esc(tx(cur)) : ""}</div><div class="v-chips">${p.colors.map((c, ci) => `<button class="v-chip ${c.n === cur ? "on" : ""} ${c.on ? "" : "off"}" ${c.on ? `data-col="${esc(c.n)}"` : "disabled"}><b>${isM ? `<img class="v-th" src="${esc(imgUrl(p.images[ci], 120))}" alt="">` : `<i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>`}${esc(tx(c.n))}${S.cart[p.id + "::" + c.n] ? ` <span class="v-q">×${S.cart[p.id + "::" + c.n]}</span>` : ""}</b>${c.on ? "" : `<small>${t("pk_out")}</small>`}</button>`).join("")}</div>${colOn(p).length > 1 && p.price > 0 ? `<div class="hint">🛍 ${t("pk_multi")}</div>` : ""}</div>`;
   }
   const isColorGrp = (g) => g.length > 1 && g.every((x) => x.variant && colorOf(x.variant) && !kgRange(x.variant));
   function kgRange(v) {
@@ -538,12 +542,12 @@
   // ---------- Kichik bloklar ----------
   function buyBlock(p, big) {
     if (!big && grpOf(p).length > 1 && grpOf(p).some(canBuy)) return `<button class="add" data-open="${esc(p.id)}">${t(isColorGrp(grpOf(p)) ? "pk_color" : "pk_size")}</button>`;
-    if (!big && p.available && canBuy(p) && needColor(p) && !S.cart[p.id]) return `<button class="add" data-open="${esc(p.id)}">${t("pk_color")}</button>`;
+    if (!big && p.available && canBuy(p) && colOn(p).length > 1) { const n = inCartOf(p).reduce((a, k) => a + S.cart[k], 0); return `<button class="add" data-open="${esc(p.id)}">${n ? "✓ " + n + " " + t("pcs") : t(isModels(p) ? "pk_model" : "pk_color")}</button>`; }
     if (!p.available) { const on = S.waits.includes(p.id); return `<button class="add notify ${on ? "on" : ""}" data-wait="${esc(p.id)}">${on ? (big ? t("notify_on") : "✅") : t(big ? "notify_me" : "notify_short")}</button>${big ? `<div class="hint" style="text-align:center">${t("notify_sub")}</div>` : ""}`; }
     if (!canBuy(p)) return `<button class="add" disabled>${t("ask_price")}</button>`;
-    const q = S.cart[p.id] || 0;
-    if (!q) return `<button class="add" data-add="${esc(p.id)}">${t("add_cart")}</button>`;
-    return `<div class="step"><button data-dec="${esc(p.id)}">−</button><b>${q}</b><button data-inc="${esc(p.id)}">+</button></div>`;
+    const key = ck(p), q = S.cart[key] || 0;
+    if (!q) return `<button class="add" data-add="${esc(key)}">${t("add_cart")}</button>`;
+    return `<div class="step"><button data-dec="${esc(key)}">−</button><b>${q}</b><button data-inc="${esc(key)}">+</button></div>`;
   }
   function badges(p) {
     let b = "";
@@ -1209,7 +1213,7 @@
     const head = header(t("cart"), ids.length ? `<button class="link" id="clear">${t("clear")}</button>` : "");
     if (!ids.length) return head + `<div class="empty"><div class="big panda-wave">🐼</div>${t("cart_empty")}<div class="muted" style="font-size:13px;margin-top:4px">${t("cart_empty_h")}</div><br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + `<div class="list">${ids.map((id) => { const p = byId(id); return `
-      <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div>${pickedColor(p) ? `<div class="vn" data-open="${esc(id)}"><i class="v-dot" style="background:${colorOf(pickedColor(p)) || "#ccc"}"></i> ${esc(tx(pickedColor(p)))}</div>` : ""}<div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
+      <div class="li">${pic(p)}<div class="mid"><div class="name">${esc(tx(p.name))}</div>${(kCol(id) || pickedColor(p)) ? `<div class="vn" data-open="${esc(p.id)}"><i class="v-dot" style="background:${colorOf(kCol(id) || pickedColor(p)) || "#ccc"}"></i> ${esc(tx(kCol(id) || pickedColor(p)))}</div>` : ""}<div class="price" style="font-size:14px">${money(p.price * S.cart[id])}</div></div>
       <div class="step"><button data-dec="${esc(id)}">−</button><b>${S.cart[id]}</b><button data-inc="${esc(id)}">+</button></div></div>`; }).join("")}</div>
       ${giftHtml()}
       <div class="sum"><div><span>${t("goods")} (${count()} ${t("pcs")})</span><span>${money(total())}</span></div><div><span>${t("delivery")}</span><span>${t("bts")}</span></div><div class="tot"><span>${t("total")}</span><span>${money(total())}</span></div></div>
@@ -1224,10 +1228,10 @@
   }
   // Savatdagi tavsiya: avval birga olinganlar, keyin boshqa bo'limdan arzon va mashhurlar
   function upsellList() {
-    const inCart = new Set(Object.keys(S.cart));
+    const inCart = new Set(Object.keys(S.cart).map(kId));
     const ok = (p) => p && p.available && p.price > 0 && !inCart.has(p.id);
     const score = {};
-    Object.keys(S.cart).forEach((id) => (S.also[id] || []).forEach((x, i) => { score[x] = (score[x] || 0) + 10 - i; }));
+    Object.keys(S.cart).forEach((id) => (S.also[kId(id)] || []).forEach((x, i) => { score[x] = (score[x] || 0) + 10 - i; }));
     let list = Object.keys(score).sort((a, b) => score[b] - score[a]).map(byId).filter(ok);
     const cats = new Set(Object.keys(S.cart).map(byId).filter(Boolean).map((p) => p.category));
     const sum = total();
@@ -2183,10 +2187,10 @@
     if (S.sheetId) {
       const p = byId(S.sheetId);
       if (p && p.available && p.price > 0) {
-        if (S.cart[p.id]) return { text: `✓ ${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") };
+        if (S.cart[ck(p)]) return { text: `✓ ${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") };
         return { text: `${t("add_cart").replace(/^\S+\s/, "🛒 ")} · ${money(p.price)}`, go: () => {
           if (needColor(p)) { toast(t("pk_pick")); const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
-          if (window.FX) FX.fly($("#sheet").querySelector(".pic img, .gal img, .pic")); setQty(p.id, 1); haptic("medium"); } };
+          if (window.FX) FX.fly($("#sheet").querySelector(".pic img, .gal img, .pic")); setQty(ck(p), 1); haptic("medium"); } };
       }
     }
     if (["home", "cats", "cat", "age", "favs"].includes(S.view)) return n ? { text: `${t("cart")} · ${n} ${t("pcs")} · ${money(total())}`, go: () => go("cart") } : null;
@@ -2374,10 +2378,10 @@
   async function submit() {
     if (!validate()) { toast(t("fill_red")); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {} return; }
     saveForm();
-    const nc = Object.keys(S.cart).find((id) => byId(id) && needColor(byId(id)));
+    const nc = Object.keys(S.cart).find((id) => !kCol(id) && byId(id) && needColor(byId(id)));
     if (nc) { toast(t("pk_pick")); openSheet(nc); return; }
     const payload = {
-      action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id, qty, color: pickedColor(byId(id)) })),
+      action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id: kId(id), qty, color: kCol(id) || pickedColor(byId(id)) })),
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
       region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "", useBall: !!ballD(),
@@ -2428,7 +2432,7 @@
     if (d.dm) { haptic(); el.disabled = true; api({ action: "admin", op: "dm_open", id: d.dm, name: d.dmn || "", no: d.dmno || "" }).then(() => toast(t("dm_sent"))).catch((er) => toast(er.message)).finally(() => { el.disabled = false; }); return; }
     if (d.fxt !== undefined) { const k = "pk_fx_" + d.fxt, on = load(k, "1") !== "1"; save(k, on ? "1" : "0"); haptic("light"); if (d.fxt === "ptr") fxPtr(); render(); return; }
     if (d.fav) { e.stopPropagation(); if (window.FX && !isFav(d.fav)) FX.hearts(el); toggleFav(d.fav); return; }
-    if (d.add) { e.stopPropagation(); const ap = byId(d.add); if (ap && needColor(ap)) { toast(t("pk_pick")); if (S.sheetId === d.add) { const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } } else openSheet(d.add); return; } if (window.FX && !S.cart[d.add]) FX.fly((el.closest(".card") || $("#sheet")).querySelector(".pic img, .gal img, .pic")); setQty(d.add, 1); haptic("medium"); return; }
+    if (d.add) { e.stopPropagation(); const ap = byId(d.add); if (ap && !kCol(d.add) && needColor(ap)) { toast(t("pk_pick")); if (S.sheetId === kId(d.add)) { const c = document.getElementById("pk-cols"); if (c) { c.classList.add("need"); c.scrollIntoView({ block: "center", behavior: "smooth" }); } } else openSheet(kId(d.add)); return; } if (window.FX && !S.cart[d.add]) FX.fly((el.closest(".card") || $("#sheet")).querySelector(".pic img, .gal img, .pic")); setQty(d.add, 1); haptic("medium"); return; }
     if (d.col && S.sheetId) {
       haptic(); S.pick[S.sheetId] = d.col; save("pk_pick", S.pick); openSheet(S.sheetId, true);
       const p = byId(S.sheetId), ci = p && p.colors ? p.colors.findIndex((c) => c.n === d.col) : -1, g = $("#sheet .gal");
@@ -2822,7 +2826,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 85;
+  const APP_V = 86;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
