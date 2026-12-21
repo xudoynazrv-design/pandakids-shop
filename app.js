@@ -907,8 +907,8 @@
   const COMPL = { "Kalyaskalar": ["Shezlong va belanchaklar", "Lyulkalar", "Butilka va so'rg'ichlar", "Chaqaloq o'yinchoqlari"], "Lyulkalar": ["Kalyaskalar", "Shezlong va belanchaklar", "Chaqaloq o'yinchoqlari"],
     "Shezlong va belanchaklar": ["Kalyaskalar", "Chaqaloq o'yinchoqlari", "Butilka va so'rg'ichlar"], "Velosipedlar": ["O'yinchoqlar", "Mashinalar"],
     "Ovqatlanish": ["Idish-tovoqlar", "Butilka va so'rg'ichlar", "Sut aralashmalari va bo'tqalar"], "Sut aralashmalari va bo'tqalar": ["Butilka va so'rg'ichlar", "Tagliklar", "Idish-tovoqlar"],
-    "Tagliklar": ["Gigiyena", "Sut aralashmalari va bo'tqalar"], "Qo'g'irchoqlar": ["Rolli o'yinlar", "Kitob, daftar va ijod"],
-    "Kitob, daftar va ijod": ["Rivojlantiruvchi o'yinlar"], "Mashinalar": ["O'yinchoqlar", "Rivojlantiruvchi o'yinlar"], "Gigiyena": ["Tagliklar", "Krem va moylar"] };
+    "Tagliklar": ["Gigiyena", "Sut aralashmalari va bo'tqalar"], "Qo'g'irchoqlar": ["Rolli o'yinlar", "Kitob va daftarlar"],
+    "Kitob va daftarlar": ["Rivojlantiruvchi o'yinlar"], "Mashinalar": ["O'yinchoqlar", "Rivojlantiruvchi o'yinlar"], "Gigiyena": ["Tagliklar", "Krem va moylar"] };
   function complFor(p) {
     const c = catOf(p.category), top = c && c.parent ? c.parent : p.category, want = COMPL[top] || COMPL[p.category] || [];
     const out = [];
@@ -2907,7 +2907,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 92;
+  const APP_V = 93;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
