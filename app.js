@@ -880,7 +880,7 @@
       <div class="sec" style="padding-top:8px">${sortBar()}${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty"><div class="big">👶</div>${t("nothing")}</div>`}</div>`;
   }
   // Sovg'a tanlash yordamchisi: yosh + kim uchun + byudjet → mos o'yinchoqlar (gigiyena/ovqatlanish kirmaydi)
-  const GIFT_NO = ["Kalyaskalar", "Lyulkalar", "Manejlar", "Shezlong va belanchaklar", "Xodunoklar", "Ovqatlanish stulchalari", "Gigiyena", "Tagliklar", "Nam salfetkalar", "Krem va moylar", "Shampun va sovunlar", "Butilka va so'rg'ichlar", "Idish-tovoqlar", "Sut aralashmalari va kashalar", "Daftar va kundaliklar"];
+  const GIFT_NO = ["Kalyaskalar", "Lyulkalar", "Manejlar", "Shezlong va belanchaklar", "Xodunoklar", "Ovqatlanish stulchalari", "Gigiyena", "Tagliklar", "Nam salfetkalar", "Krem va moylar", "Shampun va sovunlar", "Butilka va so'rg'ichlar", "Idish-tovoqlar", "Sut aralashmalari va bo'tqalar", "Sut aralashmalari va kashalar"];
   const GIFT_BOY = ["Mashinalar", "Pultli mashinalar", "Dron va vertolyotlar", "Poyezdlar", "Robotlar va transformerlar"];
   const GIFT_GIRL = ["Qo'g'irchoqlar", "Katta qo'g'irchoqlar", "Kichik qo'g'irchoqlar", "Chaqaloq qo'g'irchoqlar"];
   const GIFT_BUD = [["50", 50000], ["150", 150000], ["300", 300000], ["700", 700000], ["", Infinity]];
@@ -905,10 +905,10 @@
   }
   // «Birga olishadi»: buyurtmalardan kam bo'lsa — mos bo'limlardan to'ldiriladi (kalyaskaga shezlong, butilka...)
   const COMPL = { "Kalyaskalar": ["Shezlong va belanchaklar", "Lyulkalar", "Butilka va so'rg'ichlar", "Chaqaloq o'yinchoqlari"], "Lyulkalar": ["Kalyaskalar", "Shezlong va belanchaklar", "Chaqaloq o'yinchoqlari"],
-    "Shezlong va belanchaklar": ["Kalyaskalar", "Chaqaloq o'yinchoqlari", "Butilka va so'rg'ichlar"], "Xodunoklar": ["Chaqaloq o'yinchoqlari", "Ovqatlanish stulchalari"], "Velosipedlar": ["Sport o'yinlari", "Pultli mashinalar"],
-    "Ovqatlanish": ["Idish-tovoqlar", "Butilka va so'rg'ichlar", "Nam salfetkalar"], "Qo'g'irchoqlar": ["Rolli o'yinlar", "Ijodkorlik va chizish"], "Maktab va bog'cha": ["Kitoblar", "Ijodkorlik va chizish", "Daftar va kundaliklar"],
-    "Kitoblar": ["Daftar va kundaliklar", "Ijodkorlik va chizish"], "Ijodkorlik va chizish": ["Daftar va kundaliklar", "Kitoblar"], "Pultli mashinalar": ["Mashinalar", "Dron va vertolyotlar"], "Mashinalar": ["Pultli mashinalar", "Poyezdlar"],
-    "Cho'miltirish": ["Gigiyena", "Nam salfetkalar"], "Gigiyena": ["Cho'miltirish", "Nam salfetkalar"] };
+    "Shezlong va belanchaklar": ["Kalyaskalar", "Chaqaloq o'yinchoqlari", "Butilka va so'rg'ichlar"], "Velosipedlar": ["O'yinchoqlar", "Mashinalar"],
+    "Ovqatlanish": ["Idish-tovoqlar", "Butilka va so'rg'ichlar", "Sut aralashmalari va bo'tqalar"], "Sut aralashmalari va bo'tqalar": ["Butilka va so'rg'ichlar", "Tagliklar", "Idish-tovoqlar"],
+    "Tagliklar": ["Gigiyena", "Sut aralashmalari va bo'tqalar"], "Qo'g'irchoqlar": ["Rolli o'yinlar", "Kitob, daftar va ijod"],
+    "Kitob, daftar va ijod": ["Rivojlantiruvchi o'yinlar"], "Mashinalar": ["O'yinchoqlar", "Rivojlantiruvchi o'yinlar"], "Gigiyena": ["Tagliklar", "Krem va moylar"] };
   function complFor(p) {
     const c = catOf(p.category), top = c && c.parent ? c.parent : p.category, want = COMPL[top] || COMPL[p.category] || [];
     const out = [];
@@ -2907,7 +2907,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 91;
+  const APP_V = 92;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
