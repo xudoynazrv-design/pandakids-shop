@@ -452,8 +452,12 @@
 
   // ---------- Server ----------
   async function api(body, keep) {
-    const r = await fetch(CFG.API_URL, { method: "POST", keepalive: !!keep, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) });
-    const res = await r.json();
+    const ac = !keep && window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 60000) : 0;
+    let r;
+    try { r = await fetch(CFG.API_URL, { method: "POST", keepalive: !!keep, signal: ac ? ac.signal : undefined, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) }); }
+    catch (e) { clearTimeout(tm); throw new Error(e && e.name === "AbortError" ? "Server javob bermadi. «Yangilash»ni bosing." : "Internet bilan muammo. Qayta urining."); }
+    clearTimeout(tm);
+    const res = await r.json().catch(() => ({ ok: false, error: "Server band. Birozdan keyin qayta urining." }));
     if (!res.ok) throw new Error(res.error || "Xatolik");
     return res;
   }
@@ -2907,7 +2911,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 93;
+  const APP_V = 94;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
