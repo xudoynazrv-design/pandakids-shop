@@ -484,7 +484,7 @@
     { const gp = {}; S.products.forEach((p) => { if (p.group) (gp[p.group] = gp[p.group] || new Set()).add(p.price); });
       S.products.forEach((p) => { if (p.group && gp[p.group].size > 1) p.group += " · " + p.price; }); } // narxi har xil — alohida
     const cats = [];
-    (data.categories || []).forEach((c) => { if (!cats.some((x) => norm(x.name) === norm(c.name))) cats.push({ name: String(c.name), icon: String(c.icon || ""), parent: String(c.parent || "") }); });
+    (data.categories || []).forEach((c) => { if (!cats.some((x) => norm(x.name) === norm(c.name))) cats.push({ name: String(c.name), icon: String(c.icon || ""), img: String(c.img || ""), parent: String(c.parent || "") }); });
     S.products.forEach((p) => { if (!cats.some((x) => norm(x.name) === norm(p.category))) cats.push({ name: p.category, icon: "", parent: "" }); });
     S.cats = cats;
     S.banners = (data.banners || []).map((b) => ({ k: b.k, image: imgUrl(b.image, 1200), title: String(b.title || ""), text: String(b.text || ""), category: String(b.category || ""), link: String(b.link || "") }));
@@ -621,7 +621,7 @@
   }
   function catTile(c) {
     const n = S.products.filter((p) => inCat(p, c.name)).length;
-    return `<button class="tile" data-cat="${esc(c.name)}"><span class="ti">${emo(c.name)}</span><b>${esc(tx(c.name))}</b>${n ? `<small>${n} ${t("pcs")}</small>` : ""}</button>`;
+    return `<button class="tile rnd" data-cat="${esc(c.name)}"><span class="ti">${c.img ? `<img src="${esc(imgUrl(c.img, 300))}" alt="" loading="lazy">` : emo(c.name)}</span><b>${esc(tx(c.name))}</b>${n ? `<small>${n} ${t("pcs")}</small>` : ""}</button>`;
   }
   function header(title, extra) {
     return `<div class="top">${IN_TG ? "" : `<button class="back" data-back>←</button>`}<h1>${title}</h1>${extra || ""}</div>`;
@@ -2914,7 +2914,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 95;
+  const APP_V = 96;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
