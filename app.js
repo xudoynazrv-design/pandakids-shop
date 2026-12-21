@@ -246,6 +246,8 @@
     pk_avail: ["✅ Do‘konda bor", "✅ Есть в магазине", "✅ In stock"],
     pk_size: ["📏 O‘lchamni tanlang", "📏 Выберите размер", "📏 Choose size"],
     pk_sizes: ["📏 {n} o‘lcham", "📏 {n} размера", "📏 {n} sizes"],
+    pk_age: ["👶 Yoshini tanlang", "👶 Выберите возраст", "👶 Choose age"], pk_ages: ["👶 {n} xil yosh", "👶 {n} возраста", "👶 {n} ages"],
+    pk_taste: ["😋 Ta’mini tanlang", "😋 Выберите вкус", "😋 Choose flavor"], pk_tastes: ["😋 {n} xil ta’m", "😋 {n} вкуса", "😋 {n} flavors"],
     pk_color: ["🎨 Rangni tanlang", "🎨 Выберите цвет", "🎨 Choose color"], pk_model: ["🧸 Modelni tanlang", "🧸 Выберите модель", "🧸 Choose a model"], pk_multi: ["Bir nechta xilini birga olsa bo‘ladi: tanlang → savatga, keyin boshqasini tanlang", "Можно взять несколько видов: выберите → в корзину, затем другой", "You can take several: pick → add to cart, then pick another"],
     pk_colors: ["🎨 {n} rang", "🎨 {n} цвета", "🎨 {n} colors"],
     pk_out: ["tugagan", "нет в наличии", "out of stock"],
@@ -373,6 +375,7 @@
     const cur = pickedColor(p), isM = isModels(p);
     return `<div class="vars" id="pk-cols"><div class="lbl">${t(isM ? "pk_model" : "pk_color")}${cur ? ": " + esc(tx(cur)) : ""}</div><div class="v-chips">${p.colors.map((c, ci) => `<button class="v-chip ${c.n === cur ? "on" : ""} ${c.on ? "" : "off"}" ${c.on ? `data-col="${esc(c.n)}"` : "disabled"}><b>${isM ? `<img class="v-th" src="${esc(imgUrl(p.images[ci], 120))}" alt="">` : `<i class="v-dot" style="background:${colorOf(c.n) || "#ccc"}"></i>`}${esc(tx(c.n))}${S.cart[p.id + "::" + c.n] ? ` <span class="v-q">×${S.cart[p.id + "::" + c.n]}</span>` : ""}</b>${c.on ? "" : `<small>${t("pk_out")}</small>`}</button>`).join("")}</div>${colOn(p).length > 1 && p.price > 0 ? `<div class="hint">🛍 ${t("pk_multi")}</div>` : ""}</div>`;
   }
+  const szKey = (g, many) => { const p = g[0] || {}; const k = !/Sut aralashmalari/.test(p.category || "") ? "pk_size" : /bo.tqa|kasha/i.test(p.name || "") ? "pk_taste" : "pk_age"; return many ? k + "s" : k; };
   const isColorGrp = (g) => g.length > 1 && g.every((x) => x.variant && colorOf(x.variant) && !kgRange(x.variant));
   function kgRange(v) {
     const s0 = String(v || ""), f = (x) => parseFloat(String(x).replace(",", "."));
@@ -546,7 +549,7 @@
 
   // ---------- Kichik bloklar ----------
   function buyBlock(p, big) {
-    if (!big && grpOf(p).length > 1 && grpOf(p).some(canBuy)) return `<button class="add" data-open="${esc(p.id)}">${t(isColorGrp(grpOf(p)) ? "pk_color" : "pk_size")}</button>`;
+    if (!big && grpOf(p).length > 1 && grpOf(p).some(canBuy)) return `<button class="add" data-open="${esc(p.id)}">${t(isColorGrp(grpOf(p)) ? "pk_color" : szKey(grpOf(p)))}</button>`;
     if (!big && p.available && canBuy(p) && colOn(p).length > 1) { const n = inCartOf(p).reduce((a, k) => a + S.cart[k], 0); return `<button class="add" data-open="${esc(p.id)}">${n ? "✓ " + n + " " + t("pcs") : t(isModels(p) ? "pk_model" : "pk_color")}</button>`; }
     if (!p.available) { const on = S.waits.includes(p.id); return `<button class="add notify ${on ? "on" : ""}" data-wait="${esc(p.id)}">${on ? (big ? t("notify_on") : "✅") : t(big ? "notify_me" : "notify_short")}</button>${big ? `<div class="hint" style="text-align:center">${t("notify_sub")}</div>` : ""}`; }
     if (!canBuy(p)) return `<button class="add" disabled>${t("ask_price")}</button>`;
@@ -614,7 +617,7 @@
   }, 1000);
   const soldLine = (p) => S.sold && S.sold[p.id] >= 2 ? `<div class="sold">🔥 ${t("sold_w").replace("{n}", S.sold[p.id])}</div>` : "";
   function card(p) {
-    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${isColorGrp(grpOf(p)) ? `<span class="v-dots">${grpOf(p).map((x) => `<i class="v-dot${x.available ? "" : " off"}" style="background:${colorOf(x.variant)}"></i>`).join("")}</span>` + t("pk_colors").replace("{n}", grpOf(p).length) : t("pk_sizes").replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${soldLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${isColorGrp(grpOf(p)) ? `<span class="v-dots">${grpOf(p).map((x) => `<i class="v-dot${x.available ? "" : " off"}" style="background:${colorOf(x.variant)}"></i>`).join("")}</span>` + t("pk_colors").replace("{n}", grpOf(p).length) : t(szKey(grpOf(p), 1)).replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${soldLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
   }
   function catTile(c) {
     const n = S.products.filter((p) => inCat(p, c.name)).length;
@@ -2373,7 +2376,7 @@
     const kg = Number(String(S.kg || "").replace(",", "."));
     const fit = (x) => { const r = kgRange(lab(x)); return kg > 0 && r && kg >= r[0] && kg <= r[1]; };
     const col = isColorGrp(g);
-    return `<div class="vars"><div class="lbl">${t(col ? "pk_color" : "pk_size")}</div><div class="v-chips">${g.map((x) => `<button class="v-chip ${x.id === p.id ? "on" : ""} ${fit(x) ? "fit" : ""} ${x.available ? "" : "off"}" data-var="${esc(x.id)}"><b>${col ? `<i class="v-dot" style="background:${colorOf(x.variant)}"></i>` : ""}${esc(tx(lab(x)))}</b><small>${x.available ? (x.price > 0 ? money(x.price) : "—") : t(col ? "pk_out" : "soon")}</small></button>`).join("")}</div>
+    return `<div class="vars"><div class="lbl">${t(col ? "pk_color" : szKey(g))}</div><div class="v-chips">${g.map((x) => `<button class="v-chip ${x.id === p.id ? "on" : ""} ${fit(x) ? "fit" : ""} ${x.available ? "" : "off"}" data-var="${esc(x.id)}"><b>${col ? `<i class="v-dot" style="background:${colorOf(x.variant)}"></i>` : ""}${esc(tx(lab(x)))}</b><small>${x.available ? (x.price > 0 ? money(x.price) : "—") : t(col ? "pk_out" : "soon")}</small></button>`).join("")}</div>
       ${hasKg ? `<div class="kg-row"><span>⚖️ ${t("pk_kg")}</span><input id="kg" inputmode="decimal" value="${esc(S.kg || "")}" placeholder="8"></div>${kg > 0 ? `<div class="hint">${g.some(fit) ? t("pk_kg_fit") : t("pk_kg_none")}</div>` : ""}` : ""}</div>`;
   }
   function viewPing(id) {
@@ -2911,7 +2914,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 94;
+  const APP_V = 95;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
