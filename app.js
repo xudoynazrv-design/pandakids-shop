@@ -3,6 +3,7 @@
   const CFG = window.SHOP_CONFIG || {};
   const tg = window.Telegram && window.Telegram.WebApp;
   const IN_TG = !!(tg && tg.initData);
+  const APP_V = 102;
   const DEMO = !CFG.API_URL;
   const $ = (s) => document.querySelector(s);
   const app = $("#app");
@@ -1691,23 +1692,43 @@
     </div>`;
   }
   // ---------- Admin: promokod, hisobot, BTS, referal ----------
+  // Kutish ekranidagi holat: versiya · bosqich · soniya · oxirgi xato (telefonda nima to'xtatayotgani ko'rinsin)
+  const LD = { t: 0, s: "", e: "" };
+  const ldText = () => "v" + APP_V + (LD.s ? " · " + LD.s : "") + (LD.t ? " · " + Math.round((Date.now() - LD.t) / 1000) + " s" : "") + (LD.e ? " · " + LD.e : "");
+  const ldErr = (e) => { const x = e && e.reason ? e.reason : e; LD.e = String((x && x.message) || x || "").slice(0, 160); };
+  window.addEventListener("error", (e) => { if (e.message) ldErr(e); });
+  window.addEventListener("unhandledrejection", ldErr);
+  setInterval(() => { const el = document.getElementById("ld"); if (el) el.textContent = ldText(); }, 1000);
+  function safeRender() { try { render(); } catch (e) { ldErr(e); const el = document.getElementById("ld"); if (el) el.textContent = ldText(); } } // chizishdagi xato so'rovni to'xtatib qo'ymasin
+  // Ro'yxat so'rovi: Google'dan 6 soniyada kelmasa, Worker orqali ham so'raladi — qaysi biri oldin kelsa o'sha
+  function apiRead(q) {
+    LD.t = Date.now(); LD.e = ""; LD.s = "1-yo'l";
+    return new Promise((ok, no) => {
+      let left = 2, fin = 0, second = 0;
+      const win = (r) => { if (!fin) { fin = 1; clearTimeout(tm); ok(r); } };
+      const lose = (n) => (e) => { if (fin) return; LD.e = n + ": " + e.message; if (/Juda ko|admin/.test(e.message) || !--left) { fin = 1; clearTimeout(tm); return no(e); } go2(); };
+      const go2 = () => { if (second || fin) return; second = 1; LD.s = "2-yo'l"; api(q, false, 40000, CFG.CATALOG_URL.replace("/catalog", "/api")).then(win, lose("2")); };
+      const tm = setTimeout(go2, 6000);
+      api(q, false, 30000).then(win, lose("1"));
+    });
+  }
   async function loadX(key, op, quiet, extra) {
     const ck = "pk_x_" + key + (extra ? JSON.stringify(extra) : "");
-    if (!quiet) { const c = load(ck, null); S.X[key] = c || { loading: true }; if (c && key === "bts" && c.list) c.ed = c.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, c.list.find((x) => x.r === r) || {})); render(); }
+    if (!quiet) { const c = load(ck, null); S.X[key] = c || { loading: true }; if (c && key === "bts" && c.list) c.ed = c.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, c.list.find((x) => x.r === r) || {})); safeRender(); }
     try {
       const q = Object.assign({ action: "admin", op: op }, extra || {});
-      const r = await api(q, false, 15000).catch((e) => { if (/Juda ko|admin/.test(e.message)) throw e; return api(q, false, 40000, CFG.CATALOG_URL.replace("/catalog", "/api")); }); // kelmasa — 2-urinish boshqa yo'ldan (Worker orqali)
+      const r = await apiRead(q);
       if (JSON.stringify(r).length < 400000) save(ck, r);
       if (S.X[key] && S.X[key]._dirty) return; // admin tahrirlayapti — ustidan yozilmaydi
       S.X[key] = r;
     } catch (e) { if (!S.X[key] || S.X[key].loading) S.X[key] = { err: e.message || "Error" }; else if (!quiet) toast(e.message || "Error"); }
     if (key === "bts" && S.X.bts.list) S.X.bts.ed = S.X.bts.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, S.X.bts.list.find((x) => x.r === r) || {}));
-    render();
+    safeRender();
   }
   function xState(key, head) {
     const a = S.X[key] || {};
-    if (a.loading || !S.X[key]) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}</div>`;
-    if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
+    if (a.loading || !S.X[key]) return head + `<div class="empty"><div class="big">⏳</div>${t("loading")}<div id="ld" class="muted" style="font-size:11px;margin-top:10px">${esc(ldText())}</div></div>`;
+    if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}<div class="muted" style="font-size:11px;margin-top:10px">${esc(ldText())}</div></div>`;
     return "";
   }
   function viewAdmPromos() {
@@ -2318,7 +2339,7 @@
     if (v === "home") S.hist = [];
     else if (!noHist && S.view !== v && S.view !== "done") S.hist.push(S.view);
     if (S.hist.length > 20) S.hist.shift();
-    S.view = v; closeSheet(); render(); window.scrollTo(0, 0);
+    S.view = v; closeSheet(); safeRender(); window.scrollTo(0, 0);
     if (v === "orders" || v === "profile") loadMe(v === "orders");
     if ((v === "admorders" || v === "admpack") && !(S.ao && S.ao.list)) loadAdm("orders");
     if (v === "admpack") S.pack = null;
@@ -2933,7 +2954,6 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 101;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
