@@ -458,10 +458,10 @@
   const inCat = (p, name) => (p.cats || [p.category]).some((k) => norm(k) === norm(name) || subsOf(name).some((s) => norm(s.name) === norm(k)));
 
   // ---------- Server ----------
-  async function api(body, keep, ms) {
+  async function api(body, keep, ms, url) {
     const ac = !keep && window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms || 60000) : 0;
     let txt;
-    try { const r = await fetch(CFG.API_URL, { method: "POST", keepalive: !!keep, signal: ac ? ac.signal : undefined, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) }); txt = await r.text(); } // javob matni ham shu chegara ichida (yarim yo'lda qotib qolmasin)
+    try { const r = await fetch(url || CFG.API_URL, { method: "POST", keepalive: !!keep, signal: ac ? ac.signal : undefined, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) }); txt = await r.text(); } // javob matni ham shu chegara ichida (yarim yo'lda qotib qolmasin)
     catch (e) { clearTimeout(tm); throw new Error(e && e.name === "AbortError" ? "Server javob bermadi. «Yangilash»ni bosing." : "Internet bilan muammo. Qayta urining."); }
     clearTimeout(tm);
     let res; try { res = JSON.parse(txt); } catch (e) { res = { ok: false, error: "Server band. Birozdan keyin qayta urining." }; }
@@ -1696,7 +1696,7 @@
     if (!quiet) { const c = load(ck, null); S.X[key] = c || { loading: true }; if (c && key === "bts" && c.list) c.ed = c.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, c.list.find((x) => x.r === r) || {})); render(); }
     try {
       const q = Object.assign({ action: "admin", op: op }, extra || {});
-      const r = await api(q, false, 25000).catch((e) => { if (/Juda ko/.test(e.message)) throw e; return api(q, false, 45000); }); // faqat o'qish — bir marta qayta urinadi
+      const r = await api(q, false, 15000).catch((e) => { if (/Juda ko|admin/.test(e.message)) throw e; return api(q, false, 40000, CFG.CATALOG_URL.replace("/catalog", "/api")); }); // kelmasa — 2-urinish boshqa yo'ldan (Worker orqali)
       if (JSON.stringify(r).length < 400000) save(ck, r);
       if (S.X[key] && S.X[key]._dirty) return; // admin tahrirlayapti — ustidan yozilmaydi
       S.X[key] = r;
@@ -2933,7 +2933,7 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 100;
+  const APP_V = 101;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
