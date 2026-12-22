@@ -130,7 +130,9 @@ input, textarea { font: inherit; color: var(--ink); }
 }
 .f textarea { min-height: 70px; resize: vertical; }
 .f input:focus, .f textarea:focus { border-color: var(--y); }
-.f.err input, .f.err textarea { border-color: var(--red); }
+.f.err input, .f.err textarea, .f.err .st-opt { border-color: var(--red); }
+.st-opt + .st-opt { margin-top: 8px; }
+.fx-still .price .old::after, .fx-still .trk-line i { animation: none; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .seg button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); font-weight: 600; font-size: 14px; }
 .seg button.on { border-color: var(--y); background: var(--y-soft); }

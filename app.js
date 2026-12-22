@@ -3,7 +3,7 @@
   const CFG = window.SHOP_CONFIG || {};
   const tg = window.Telegram && window.Telegram.WebApp;
   const IN_TG = !!(tg && tg.initData);
-  const APP_V = 102;
+  const APP_V = 103;
   const DEMO = !CFG.API_URL;
   const $ = (s) => document.querySelector(s);
   const app = $("#app");
@@ -36,6 +36,7 @@
     goods: ["Mahsulotlar", "Товары", "Items"], delivery: ["Yetkazib berish", "Доставка", "Delivery"], agreed: ["kelishiladi", "по договорённости", "by agreement"], total: ["Jami", "Итого", "Total"],
     checkout: ["Rasmiylashtirish", "Оформление", "Checkout"], your_name: ["Ismingiz", "Ваше имя", "Your name"], name: ["Ism", "Имя", "Name"],
     phone: ["Telefon raqam", "Номер телефона", "Phone number"], how_get: ["Olish usuli", "Способ получения", "How to receive"],
+    pick_store: ["Qaysi filialdan olib ketasiz?", "Из какого филиала заберёте?", "Which store will you pick up from?"], pick_store_err: ["Filialni tanlang", "Выберите филиал", "Choose a store"],
     deliv: ["📦 BTS pochta orqali", "📦 Почтой BTS", "📦 Via BTS post"], pickup: ["🏬 Do‘kondan olib ketish", "🏬 Самовывоз", "🏬 Pick up in store"],
     address: ["Manzil: viloyat, tuman va BTS filiali", "Адрес: область, район и отделение BTS", "Address: region, district and BTS office"], addr_ph: ["Masalan: Farg‘ona viloyati, Quva tumani, BTS filiali", "Например: Ферганская обл., Кувинский р-н, отделение BTS", "E.g.: Fergana region, Quva district, BTS office"],
     bts_note: ["📦 To‘lovdan keyin mahsulotni BTS pochta orqali jo‘natamiz — uni o‘zingizga yaqin BTS filialidan olasiz. To‘lov oldindan, kartaga o‘tkazma bilan.", "📦 После оплаты отправим товар почтой BTS — вы заберёте его в ближайшем отделении BTS. Оплата заранее, переводом на карту.", "📦 After payment we ship via BTS post — you pick it up at your nearest BTS office. Prepayment by card transfer."],
@@ -306,7 +307,7 @@
     products: [], cats: [], banners: [], reviews: {}, tr: { ru: {}, en: {} }, settings: {}, cart: load("pk_cart", {}), pick: load("pk_pick", {}), view: "home", hist: [], cat: "", sub: "", q: "",
     form: Object.assign({ name: "", phone: "", delivery: "yetkazish", address: "", comment: "", payment: "naqd" }, load("pk_form", {})),
     sending: false, orderNo: "", sheetId: null, me: load("pk_me", null), meFresh: false, meLoading: false, meError: "",
-    lang: load("pk_lang", ""), theme: load("pk_theme", ""), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false, waits: [], promo: { code: "", input: "" }, X: {}, pe: null, sort: "", fsale: false, fprice: "", recent: load("pk_recent", []), ask: null, rp: "day",
+    lang: load("pk_lang", ""), theme: load("pk_theme2", null), favs: load("pk_favs", []), age: "", ao: null, as: null, feedN: 12, rv: { stars: 0, text: "", busy: false }, ed: null, ce: null, be: null, saving: false, waits: [], promo: { code: "", input: "" }, X: {}, pe: null, sort: "", fsale: false, fprice: "", recent: load("pk_recent", []), ask: null, rp: "day",
   };
   if (!LANGS.some((l) => l[0] === S.lang)) S.lang = "uz"; // yangi kirgan odamga doim o'zbekcha
   const LI = () => Math.max(0, LANGS.findIndex((l) => l[0] === S.lang));
@@ -521,8 +522,10 @@
       }
       if (!data) { const r = await fetch(CFG.API_URL + "?action=catalog&t=" + Date.now()); data = await r.json(); }
       if (!data.ok) throw new Error(data.error || "katalog");
-      save("pk_catalog", data); setCatalog(data); render();
-      if (S.sheetId) openSheet(S.sheetId);
+      // Katalog o'zgarmagan bo'lsa ekran qayta chizilmaydi (ilova ochilganda «qaltirash» shundan edi)
+      const same = !fresh && cached && S.products.length && JSON.stringify(cached) === JSON.stringify(data);
+      if (!same) { save("pk_catalog", data); setCatalog(data); render(); }
+      if (S.sheetId) { if (!same) openSheet(S.sheetId); }
       else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const qs = new URLSearchParams(location.search);
         // t.me/<bot>/shop?startapp=p_<id> — kanal izohidagi «Narxini ko'rish» (/start bosmagan odam ham to'g'ri mahsulotga tushadi)
         const sp = String((IN_TG && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "");
@@ -1344,7 +1347,7 @@
         <div class="f" id="f-name"><label>${t("your_name")}</label><input data-f="name" value="${esc(f.name)}" placeholder="${t("name")}" autocomplete="name"></div>
         <div class="f" id="f-phone"><label>${t("phone")}</label><input data-f="phone" value="${esc(f.phone)}" placeholder="+998 __ ___ __ __" inputmode="tel" autocomplete="tel"></div>
         <div class="f"><label>${t("how_get")}</label>${seg("delivery", [["yetkazish", t("deliv")], ["olib", t("pickup")]])}</div>
-        ${f.delivery === "yetkazish" ? regionHtml() : ""}
+        ${f.delivery === "yetkazish" ? regionHtml() : storeHtml()}
         ${f.delivery === "yetkazish" ? `<div class="f" id="f-address"><label>${hasBts() ? t("address2") : t("address")}</label><textarea data-f="address" placeholder="${hasBts() ? t("addr_ph2") : t("addr_ph")}">${esc(f.address)}</textarea></div>` : ""}
         ${f.delivery === "yetkazish" ? `<div class="f"><label>${t("payment")}</label><div class="infobox">${t("pre_card")}<br><small>${t("bts_note")}</small></div></div>`
           : bandUse() ? `<div class="f"><label>${t("payment")}</label>${seg("payment", [["karta", t("pk_band")], ["naqd", t("pk_shop")]])}<div class="hint">${f.payment === "karta" ? esc(t("pk_band_h").replace("{m}", minsTxt(S.settings.band.min || 120))) : t("pk_shop_h")}</div></div>`
@@ -1362,6 +1365,14 @@
   }
   // BTS, promokod va do'st taklifi
   const hasBts = () => (S.settings.bts || []).length > 0;
+  // Olib ketish: filial tanlash (2 va undan ko'p do'kon bo'lsa)
+  const shops = () => (S.settings.stores || []).filter((d) => d.name);
+  const curShop = () => { const l = shops(); return l.length === 1 ? l[0].name : l.some((d) => d.name === S.form.store) ? S.form.store : ""; };
+  function storeHtml() {
+    const l = shops(), cur = curShop();
+    if (l.length < 2) return "";
+    return `<div class="f" id="f-store"><label>${t("pick_store")}</label>${l.map((d) => `<button class="wrap-tog st-opt ${d.name === cur ? "on" : ""}" data-store="${esc(d.name)}"><span class="wt-chk">${d.name === cur ? "✓" : ""}</span><span><b>🏬 ${esc(tx(d.name))}</b><small>${esc([d.landmark || d.address, d.hours].filter(Boolean).map(tx).join(" · "))}</small></span></button>`).join("")}</div>`;
+  }
   function regionHtml() {
     if (!hasBts()) return "";
     return `<div class="f" id="f-region"><label>${t("region")}</label><select data-f="region"><option value="">${t("pick_region")}</option>${S.settings.bts.map((b) =>
@@ -1586,7 +1597,7 @@
     if (!list.length) return head + `<div class="empty"><img class="emp" src="${empPic("orders")}" alt="">${t("no_orders")}<br><br><button class="chip on" data-go="home">${t("start")}</button></div>`;
     return head + list.map((o) => `<div class="order">
       <div class="o-top"><b>№${esc(o.no)}</b><span class="st ${statusCls(o.status)}">${esc(o.status)}</span></div>
-      <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>
+      <div class="muted">${esc(o.date)} · ${esc(o.delivery)}</div>${o.store ? `<div class="muted">🏬 ${esc(tx(o.store))}</div>` : ""}
       ${trackHtml(o)}
       <div class="o-items">${esc(o.items).replace(/\n/g, "<br>")}</div>
       ${o.band ? bandBox(o) : ""}
@@ -2252,9 +2263,16 @@
   function refreshSoon() { clearTimeout(refreshSoon._t); refreshSoon._t = setTimeout(() => { if (!BG.n) fetchCatalog(true); else refreshSoon(); }, 800); }
 
   // ---------- Mavzu: Kun / Tun ----------
-  function themeNow() { return S.theme === "day" || S.theme === "night" ? S.theme : (IN_TG && tg.colorScheme === "dark" ? "night" : "day"); }
+  // Toshkent vaqti bilan 06:00–18:00 kunduzgi, qolgan payt tungi. Qo'lda almashtirilsa — keyingi 06:00/18:00 gacha amal qiladi.
+  const TH_H = 36e5;
+  const thSlot = () => Math.floor((Date.now() - TH_H) / (12 * TH_H)); // UTC+5: chegaralar 01:00 va 13:00 UTC = 06:00 va 18:00
+  const themeAuto = () => (thSlot() % 2 === 0 ? "day" : "night");
+  function themeNow() { return S.theme && S.theme.s === thSlot() ? S.theme.th : themeAuto(); }
+  function themeTick() { const th = themeNow(); if (themeTick._l && themeTick._l !== th) { applyTheme(); if (["home", "profile"].includes(S.view) && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) render(); } themeTick._l = th; }
+  setInterval(themeTick, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) themeTick(); });
   function applyTheme() {
-    const th = themeNow();
+    const th = themeTick._l = themeNow();
     root.classList.toggle("dark", th === "night");
     if (IN_TG) { try { tg.setHeaderColor(th === "night" ? "#1A1A1A" : "#FCBA12"); tg.setBackgroundColor(th === "night" ? "#121212" : "#F6F6F4"); } catch (e) {} }
   }
@@ -2275,11 +2293,14 @@
       if (!keep[i]) return;
       if (el.classList.contains("banners") && el.children[0]) { // aylanish o'rtasida qayta chizilsa — butun bannerga to'g'rilash
         const w = el.children[0].offsetWidth + 12, n = Math.round(keep[i] / w);
+        if (el.classList.contains("loop")) { el.dataset.i = "1"; el.style.scrollSnapType = "none"; requestAnimationFrame(() => { el.style.scrollSnapType = ""; }); }
         el.scrollLeft = n * w;
         el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === n));
       } else el.scrollLeft = keep[i];
     });
-    if (S.view === render._last) window.scrollTo(0, y);
+    const nb = $(".banners.loop:not([data-i])"); if (nb && nb.children[0] && nb.children[0].offsetWidth) { nb.dataset.i = "1"; bJump(nb, 1); } // banner darrov joyida chiqsin, keyin sakramasin
+    app.classList.toggle("fx-still", S.view === render._last); // o'sha sahifa qayta chizilsa — animatsiya takrorlanmaydi
+    if (S.view === render._last) { app.classList.remove("fx-enter"); window.scrollTo(0, y); }
     else if (window.FX && !FX.off) { app.classList.remove("fx-enter"); void app.offsetWidth; app.classList.add("fx-enter"); clearTimeout(render._fx); render._fx = setTimeout(() => app.classList.remove("fx-enter"), 900); }
     render._last = S.view;
     if (window.FX) {
@@ -2363,7 +2384,7 @@
     if (c && c.parent) { S.cat = c.parent; S.sub = c.name; } else { S.cat = name; S.sub = ""; }
     go("cat");
   }
-  function saveForm() { save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment, region: S.form.region || "" }); }
+  function saveForm() { save("pk_form", { name: S.form.name, phone: S.form.phone, delivery: S.form.delivery, address: S.form.address, payment: S.form.payment, region: S.form.region || "", store: S.form.store || "" }); }
 
   // ---------- Mahsulot oynasi ----------
   function reviewsHtml(p) {
@@ -2496,10 +2517,11 @@
     mark("f-name", f.name.trim().length < 2);
     mark("f-phone", f.phone.replace(/\D/g, "").length < 9);
     if (f.delivery === "yetkazish") { mark("f-address", f.address.trim().length < 5); if (hasBts()) mark("f-region", !f.region); }
+    else if (shops().length > 1) mark("f-store", !curShop());
     return ok;
   }
   async function submit() {
-    if (!validate()) { toast(t("fill_red")); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {} return; }
+    if (!validate()) { const ns = document.querySelector("#f-store.err"); toast(t(ns ? "pick_store_err" : "fill_red")); if (ns) ns.scrollIntoView({ block: "center", behavior: "smooth" }); try { IN_TG && tg.HapticFeedback.notificationOccurred("error"); } catch (e) {} return; }
     saveForm();
     const nc = Object.keys(S.cart).find((id) => !kCol(id) && byId(id) && needColor(byId(id)));
     if (nc) { toast(t("pk_pick")); openSheet(nc); return; }
@@ -2507,7 +2529,7 @@
       action: "order", items: Object.entries(S.cart).map(([id, qty]) => ({ id: kId(id), qty, color: kCol(id) || pickedColor(byId(id)) })),
       name: S.form.name.trim(), phone: S.form.phone.trim(), delivery: S.form.delivery,
       address: S.form.delivery === "yetkazish" ? S.form.address.trim() : "", comment: S.form.comment.trim(), payment: S.form.delivery === "yetkazish" ? "karta" : S.form.payment,
-      region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "", useBall: !!ballD(),
+      region: S.form.delivery === "yetkazish" ? S.form.region || "" : "", store: S.form.delivery === "olib" ? curShop() : "", promo: S.promo.ok && S.promo.sub === total() ? S.promo.code : "", useBall: !!ballD(),
       wrap: wrapOn(), wrapNote: wrapOn() ? String(S.form.wrapNote || "").trim() : "",
     };
     // Darrov «Rahmat» ekrani; so'rov fonda (keepalive — ilova yopilsa ham yetib boradi). Xato bo'lsa savat qaytadi.
@@ -2523,7 +2545,7 @@
       else res = await api(payload, true);
       S.orderNo = res.order; S.lastBand = res.band ? { no: res.order, min: res.pay_min, card: res.card || "", total: res.total } : null;
       S.sending = false; S.orderPending = false;
-      if (S.me) { S.me.orders = [{ no: String(res.order), status: "Yangi", date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", ""), delivery: payload.delivery === "olib" ? "Olib ketish" : "BTS", items: Object.keys(back.cart).map((id) => { const q = byId(id); return (q ? q.name : id) + " × " + back.cart[id]; }).join("\n"), total: res.total || 0 }].concat(S.me.orders || []); }
+      if (S.me) { S.me.orders = [{ no: String(res.order), status: "Yangi", date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", ""), delivery: payload.delivery === "olib" ? "Olib ketish" : "BTS", store: payload.store, items: Object.keys(back.cart).map((id) => { const q = byId(id); return (q ? q.name : id) + " × " + back.cart[id]; }).join("\n"), total: res.total || 0 }].concat(S.me.orders || []); }
       S.meFresh = false; setTimeout(() => loadMe(true), 1500);
       if (S.view === "done") render();
     } catch (e) {
@@ -2541,7 +2563,7 @@
     else window.open(url, "_blank");
   }
   function setLang(l) { S.lang = l; save("pk_lang", l); haptic(); render(); if (S.sheetId) openSheet(S.sheetId, true); toast(t("lang_changed")); }
-  function setTheme(th) { S.theme = th; save("pk_theme", th); haptic(); applyTheme(); render(); }
+  function setTheme(th) { S.theme = th === themeAuto() ? null : { th: th, s: thSlot() }; save("pk_theme2", S.theme); haptic(); applyTheme(); render(); }
 
   document.addEventListener("change", (e) => { const x = e.target; if (S.as && x && x.dataset && (x.dataset.as || x.dataset.tun)) asAuto(); });
   document.addEventListener("click", (e) => {
@@ -2700,6 +2722,7 @@
     if (d.wrapTog !== undefined) { S.form.wrap = !S.form.wrap; haptic(); render(); return; }
     if (d.bRm !== undefined && S.ed) { S.ed.toplam.splice(Number(d.bRm), 1); haptic(); render(); return; }
     if (d.bQ && S.ed) { const [i, dd] = d.bQ.split(":"), it = S.ed.toplam[Number(i)]; if (it) { it.q = Math.max(1, Math.min(20, it.q + Number(dd))); render(); } return; }
+    if (d.store) { S.form.store = d.store; saveForm(); haptic(); render(); return; }
     if (d.seg) { S.form[d.seg] = d.v; if (d.seg === "delivery" && d.v === "olib" && bandUse()) S.form.payment = "karta"; saveForm(); haptic(); render(); return; }
     if (d.close !== undefined) { closeSheet(); return; }
     if (d.star) { S.rv.stars = Number(d.star); S.rv.text = ($("#rv-text") || {}).value || S.rv.text; haptic(); openSheet(S.sheetId, true); return; }
@@ -2963,7 +2986,7 @@
   // Tepadan tortib yangilash — profilda o'chirib-yoqiladi. Telegram'ning pastga surib yopishi hamma uchun doim o'chiq (yopish — ✕)
   function fxPtr() {
     const on = isAdmin() && load("pk_fx_ptr", "1") === "1"; // faqat adminlarga
-    if (window.FX) { FX.ptrOn = on; if (on) FX.ptr(async () => { haptic("light"); await fetchCatalog(true); toast("✓"); }); }
+    if (window.FX) { FX.ptrOn = on; if (on) FX.ptr(async () => { await fetchCatalog(true); toast("✓"); }); }
     try { if (IN_TG && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} // pastga surilganda ilova yopilib ketmasin (hammaga)
   }
   fxPtr();
