@@ -458,13 +458,13 @@
   const inCat = (p, name) => (p.cats || [p.category]).some((k) => norm(k) === norm(name) || subsOf(name).some((s) => norm(s.name) === norm(k)));
 
   // ---------- Server ----------
-  async function api(body, keep) {
-    const ac = !keep && window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 60000) : 0;
-    let r;
-    try { r = await fetch(CFG.API_URL, { method: "POST", keepalive: !!keep, signal: ac ? ac.signal : undefined, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) }); }
+  async function api(body, keep, ms) {
+    const ac = !keep && window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms || 60000) : 0;
+    let txt;
+    try { const r = await fetch(CFG.API_URL, { method: "POST", keepalive: !!keep, signal: ac ? ac.signal : undefined, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ initData: IN_TG ? tg.initData : "" }, body)) }); txt = await r.text(); } // javob matni ham shu chegara ichida (yarim yo'lda qotib qolmasin)
     catch (e) { clearTimeout(tm); throw new Error(e && e.name === "AbortError" ? "Server javob bermadi. «Yangilash»ni bosing." : "Internet bilan muammo. Qayta urining."); }
     clearTimeout(tm);
-    const res = await r.json().catch(() => ({ ok: false, error: "Server band. Birozdan keyin qayta urining." }));
+    let res; try { res = JSON.parse(txt); } catch (e) { res = { ok: false, error: "Server band. Birozdan keyin qayta urining." }; }
     if (!res.ok) throw new Error(res.error || "Xatolik");
     return res;
   }
@@ -575,6 +575,19 @@
     return v || left ? `<div class="tags">${v}${left}</div>` : "";
   }
   const fallback = (p) => `onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${emo(p.category)}'}))"`;
+  // Kartochkadagi rasmlar: guruhda har variantdan bittadan, bo'lmasa mahsulotning o'z rasmlari (5 tagacha)
+  function cardPics(p) {
+    const g = grpOf(p);
+    if (g.length > 1) { const v = [p].concat(g.filter((x) => x.id !== p.id)).filter((x) => x.image).slice(0, 5); if (v.length > 1) return v.map((x) => ({ s: x.image, id: x.id })); }
+    return (p.images || []).slice(0, 5).map((u) => ({ s: imgUrl(u, 600), id: p.id })).filter((x) => x.s);
+  }
+  function cardPic(p) {
+    const it = cardPics(p); if (it.length < 2) return pic(p);
+    // 2-rasmdan boshlab faqat barmoq tekkanda yuklanadi — internet tejaladi
+    return `<div class="pic cg-wrap"><div class="gal cg">${it.map((x, i) => `<img ${i ? "data-s" : "src"}="${esc(x.s)}" data-pid="${esc(x.id)}" alt="" ${i ? "" : `loading="lazy" ${fallback(p)}`}>`).join("")}</div>${badges(p)}<div class="cdots">${it.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>${heart(p)}</div>`;
+  }
+  const cgLoad = (e) => { const g = e.target.closest && e.target.closest(".cg"); if (g) g.querySelectorAll("img[data-s]").forEach((m) => { m.src = m.dataset.s; m.removeAttribute("data-s"); }); };
+  ["touchstart", "pointerover", "wheel"].forEach((ev) => document.addEventListener(ev, cgLoad, { passive: true }));
   function pic(p) {
     const inner = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" ${fallback(p)}>` : `<span class="emo">${emo(p.category)}</span>`;
     const nd = (p.images || []).length > 1 ? `<div class="cdots">${p.images.slice(0, 5).map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : "";
@@ -621,7 +634,7 @@
   }, 1000);
   const soldLine = (p) => S.sold && S.sold[p.id] >= 2 ? `<div class="sold">🔥 ${t("sold_w").replace("{n}", S.sold[p.id])}</div>` : "";
   function card(p) {
-    return `<div class="card" data-open="${esc(p.id)}">${pic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${isColorGrp(grpOf(p)) ? `<span class="v-dots">${grpOf(p).map((x) => `<i class="v-dot${x.available ? "" : " off"}" style="background:${colorOf(x.variant)}"></i>`).join("")}</span>` + t("pk_colors").replace("{n}", grpOf(p).length) : t(szKey(grpOf(p), 1)).replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${soldLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
+    return `<div class="card" data-open="${esc(p.id)}">${cardPic(p)}<div class="info">${tags(p)}<div class="name">${esc(tx(p.name))}</div>${grpOf(p).length > 1 ? `<div class="vn">${isColorGrp(grpOf(p)) ? `<span class="v-dots">${grpOf(p).map((x) => `<i class="v-dot${x.available ? "" : " off"}" style="background:${colorOf(x.variant)}"></i>`).join("")}</span>` + t("pk_colors").replace("{n}", grpOf(p).length) : t(szKey(grpOf(p), 1)).replace("{n}", grpOf(p).length)}</div>` : ""}${rateLine(p)}${soldLine(p)}${priceHtml(p)}<div class="buy">${buyBlock(p)}</div></div></div>`;
   }
   function catTile(c) {
     const n = S.products.filter((p) => inCat(p, c.name)).length;
@@ -665,7 +678,7 @@
     const w = el.children[0] ? el.children[0].offsetWidth + (el.classList.contains("banners") ? 12 : 0) : 1;
     const i = Math.round(el.scrollLeft / w);
     if (el.dataset.grp !== undefined) { clearTimeout(gEnd); gEnd = setTimeout(() => { const im = el.children[Math.round(el.scrollLeft / (el.clientWidth || 1))]; if (im && im.dataset.pid && im.dataset.pid !== S.sheetId && byId(im.dataset.pid)) { haptic("light"); openSheet(im.dataset.pid, true); } }, 160); }
-    if (!el.classList.contains("loop")) return el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+    if (!el.classList.contains("loop")) return el.parentElement.querySelectorAll(".dots i, .cdots i").forEach((d, j) => d.classList.toggle("on", j === i));
     const n = el.children.length - 2;
     el.parentElement.querySelectorAll(".dots i").forEach((d, j) => d.classList.toggle("on", j === (i - 1 + n) % n));
     // Aylanish to'xtagach: nusxada turgan bo'lsa — asl bannerga sezdirmasdan o'tadi
@@ -1682,11 +1695,12 @@
     const ck = "pk_x_" + key + (extra ? JSON.stringify(extra) : "");
     if (!quiet) { const c = load(ck, null); S.X[key] = c || { loading: true }; if (c && key === "bts" && c.list) c.ed = c.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, c.list.find((x) => x.r === r) || {})); render(); }
     try {
-      const r = await api(Object.assign({ action: "admin", op: op }, extra || {}));
+      const q = Object.assign({ action: "admin", op: op }, extra || {});
+      const r = await api(q, false, 25000).catch((e) => { if (/Juda ko/.test(e.message)) throw e; return api(q, false, 45000); }); // faqat o'qish — bir marta qayta urinadi
       if (JSON.stringify(r).length < 400000) save(ck, r);
       if (S.X[key] && S.X[key]._dirty) return; // admin tahrirlayapti — ustidan yozilmaydi
       S.X[key] = r;
-    } catch (e) { if (!S.X[key] || S.X[key].loading) S.X[key] = { err: e.message || "Error" }; }
+    } catch (e) { if (!S.X[key] || S.X[key].loading) S.X[key] = { err: e.message || "Error" }; else if (!quiet) toast(e.message || "Error"); }
     if (key === "bts" && S.X.bts.list) S.X.bts.ed = S.X.bts.regions.map((r) => Object.assign({ r: r, price: "", days: "" }, S.X.bts.list.find((x) => x.r === r) || {}));
     render();
   }
@@ -2808,7 +2822,11 @@
         .catch((er) => toast(er.message || t("send_fail"))).finally(() => { S.qr.busy = false; render(); });
       return;
     }
-    if (d.open) { if (window.FX) FX.mark(el.closest(".card")); openSheet(d.open); return; }
+    if (d.open) {
+      if (window.FX) FX.mark(el.closest(".card"));
+      const cg = el.querySelector(".cg"), im = cg && cg.children[Math.round(cg.scrollLeft / (cg.clientWidth || 1))]; // surib ko'rilgan variant ochiladi
+      openSheet(im && im.dataset.pid && byId(im.dataset.pid) ? im.dataset.pid : d.open); return;
+    }
     if (el.id === "clear") { S.cart = {}; save("pk_cart", {}); render(); return; }
     if (el.id === "fbtn") onMain();
   });
@@ -2915,18 +2933,18 @@
     if (u && !S.form.name) S.form.name = [u.first_name, u.last_name].filter(Boolean).join(" ");
   }
   // Telegram eski versiyani keshda saqlab qolsa — yangisi chiqqanda o'zi yangilanadi
-  const APP_V = 99;
+  const APP_V = 100;
   fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then((r) => r.json()).then((v) => {
     if (Number(v.v) > APP_V && !location.search.includes("r=" + v.v)) { const q = new URLSearchParams(location.search); q.set("r", v.v); location.replace(location.pathname + "?" + q + location.hash); }
   }).catch(() => {});
   applyTheme();
   app.innerHTML = `<div class="empty"><div class="big">🐼</div>${t("loading")}</div>`;
   fetchCatalog();
-  // Tepadan tortib yangilash — profilda o'chirib-yoqiladi. O'chiq bo'lsa Telegram'ning pastga surib yopishi qaytadi
+  // Tepadan tortib yangilash — profilda o'chirib-yoqiladi. Telegram'ning pastga surib yopishi hamma uchun doim o'chiq (yopish — ✕)
   function fxPtr() {
     const on = isAdmin() && load("pk_fx_ptr", "1") === "1"; // faqat adminlarga
     if (window.FX) { FX.ptrOn = on; if (on) FX.ptr(async () => { haptic("light"); await fetchCatalog(true); toast("✓"); }); }
-    try { if (IN_TG) on ? tg.disableVerticalSwipes && tg.disableVerticalSwipes() : tg.enableVerticalSwipes && tg.enableVerticalSwipes(); } catch (e) {}
+    try { if (IN_TG && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {} // pastga surilganda ilova yopilib ketmasin (hammaga)
   }
   fxPtr();
   loadMe();

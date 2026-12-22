@@ -674,3 +674,13 @@ body.has-nav { padding-bottom: calc(160px + var(--safe-b)); }
 .cdots i { width: 5px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.6); }
 .cdots i.on { background: #fff; width: 12px; }
 .v-q { background: var(--accent, #ff7a00); color: #fff; border-radius: 8px; padding: 0 6px; font-size: 12px; margin-left: 4px; }
+
+/* Kartochkada rasmni surish (katak ro'yxatda; yonga suriladigan qatorda qatorning o'zi suriladi) */
+.pic.cg-wrap { display: block; }
+.cg { overscroll-behavior-x: contain; }
+.cg img { scroll-snap-stop: always; }
+.row .cg { overflow: hidden; }
+.row .cg-wrap .cdots { display: none; }
+/* Tor kartochkada tugma yozuvi ikki qatorga bo'linib, belgisi ustiga chiqmasin */
+.card .add { font-size: 13.5px; line-height: 1.15; }
+.row .card .add { font-size: 12px; padding: 0 4px; white-space: nowrap; gap: 3px; }
