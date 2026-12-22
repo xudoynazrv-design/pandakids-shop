@@ -3,7 +3,7 @@
   const CFG = window.SHOP_CONFIG || {};
   const tg = window.Telegram && window.Telegram.WebApp;
   const IN_TG = !!(tg && tg.initData);
-  const APP_V = 103;
+  const APP_V = 104;
   const DEMO = !CFG.API_URL;
   const $ = (s) => document.querySelector(s);
   const app = $("#app");
@@ -238,6 +238,8 @@
     pk_shop_h: ["Mahsulot band qilinmaydi — do‘konga kelganingizda bor bo‘lsa olasiz.", "Товар не бронируется — купите в магазине, если он будет в наличии.", "Items are not reserved — buy in store if still in stock."],
     pk_hours: [" soat", " ч", " h"], pk_mins: [" daqiqa", " мин", " min"],
     pk_done: ["📍 Band qilindi!", "📍 Забронировано!", "📍 Reserved!"],
+    pk_doing: ["📍 Band qilinyapti…", "📍 Бронируем…", "📍 Reserving…"], ord_doing: ["Buyurtma yuborilmoqda…", "Отправляем заказ…", "Sending your order…"],
+    pk_nocard: ["Karta raqamini operatorimiz yuboradi. {m} ichida to‘lab, chekni yuboring:", "Номер карты пришлёт оператор. Оплатите в течение {m} и отправьте чек:", "Our operator will send the card number. Pay within {m} and send the receipt:"],
     pk_pay: ["{m} ichida kartaga to‘lab, chekni yuboring:", "Оплатите на карту в течение {m} и отправьте чек:", "Pay by card within {m} and send the receipt:"],
     pk_left: ["⏳ To‘lov uchun qoldi:", "⏳ Осталось на оплату:", "⏳ Time left to pay:"],
     pk_prep: ["🧺 To‘lov qabul qilindi — mahsulotni tayyorlayapmiz. Tayyor bo‘lganda shu yerda QR-kod chiqadi.", "🧺 Оплата получена — готовим товар. Когда будет готово, здесь появится QR-код.", "🧺 Payment received — we're preparing your items. A QR code will appear here when ready."],
@@ -1449,8 +1451,13 @@
   }
   function viewDone() {
     const b = S.lastBand && S.lastBand.no === S.orderNo ? S.lastBand : null;
+    // Javob kelguncha ham o'sha «Band» ekrani turadi — «Rahmat» dan sakrab o'zgarmasin
+    if (S.orderPending && S.pendBand) return `<div class="done"><div class="big">📍</div><h1>${t("pk_doing")}</h1><p><b class="muted">№ …</b> · ${money(S.pendBand.total)}</p>
+      <p class="muted" style="font-size:13px">${esc(t("pk_band_h").replace("{m}", minsTxt(S.pendBand.min)))}</p>
+      <button class="chip" data-go="orders">${t("my_orders")}</button> <button class="chip on" data-go="home">${t("to_home")}</button></div>`;
+    if (S.orderPending) return `<div class="done"><div class="big panda-dance">🐼</div><h1>${t("ord_doing")}</h1><p class="muted">№ …</p><br><button class="chip on" data-go="home">${t("to_home")}</button></div>`;
     if (b) return `<div class="done"><div class="big">📍</div><h1>${t("pk_done")}</h1><p><b>№${esc(b.no)}</b> · ${money(b.total)}</p>
-      <p>${esc(t("pk_pay").replace("{m}", minsTxt(b.min)))}</p>
+      <p>${esc(t(b.card || clickBtn(b.no, b.total) ? "pk_pay" : "pk_nocard").replace("{m}", minsTxt(b.min)))}</p>
       ${clickBtn(b.no, b.total)}${b.card ? `<div class="card-num">${esc(b.card)}</div><button class="c-btn" data-copy="${esc(b.card.replace(/\s/g, ""))}">📋 ${t("trek_copy").replace(/^\S+\s/, "")}</button>` : ""}
       <br><br><label class="c-btn rcpt">${S.rcptBusy === b.no ? t("rcpt_busy") : t("rcpt_send")}<input type="file" accept="image/*" data-rcpt="${esc(b.no)}" hidden></label>
       <p class="muted" style="font-size:13px">${esc(t("pk_band_h").replace("{m}", minsTxt(b.min)))}</p>
@@ -2535,6 +2542,7 @@
     // Darrov «Rahmat» ekrani; so'rov fonda (keepalive — ilova yopilsa ham yetib boradi). Xato bo'lsa savat qaytadi.
     const back = { cart: Object.assign({}, S.cart), comment: S.form.comment, promo: Object.assign({}, S.promo), ball: S.useBall, wrap: S.form.wrap, wrapNote: S.form.wrapNote };
     S.sending = true; S.orderNo = ""; S.lastBand = null; S.orderPending = true;
+    S.pendBand = payload.delivery === "olib" && payload.payment === "karta" && bandUse() ? { total: payable(), min: (S.settings.band || {}).min || 120 } : null;
     Object.keys(back.cart).forEach((k) => bump(byId(k), 5));
     S.cart = {}; save("pk_cart", {}); S.form.comment = ""; S.promo = { code: "", input: "" }; S.useBall = false; S.form.wrap = false; S.form.wrapNote = "";
     try { IN_TG && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
