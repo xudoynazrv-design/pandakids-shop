@@ -3,7 +3,7 @@
   const CFG = window.SHOP_CONFIG || {};
   const tg = window.Telegram && window.Telegram.WebApp;
   const IN_TG = !!(tg && tg.initData);
-  const APP_V = 104;
+  const APP_V = 105;
   const DEMO = !CFG.API_URL;
   const $ = (s) => document.querySelector(s);
   const app = $("#app");
@@ -500,7 +500,7 @@
     S.sold = data.sold || {};
     if (S.favs.length && Date.now() - (load("pk_favsync", 0) || 0) > 864e5) favSync();
     S.also = data.also || {};
-    S.tr = data.tr || { ru: {}, en: {} };
+    S.tr = data.tr || {};
     S.settings = data.settings || {};
     Object.keys(S.cart).forEach((id) => { if (!canBuy(byId(id))) delete S.cart[id]; });
     save("pk_cart", S.cart);
@@ -509,7 +509,7 @@
   async function fetchCatalog(fresh) {
     fresh = fresh === true;
     if (DEMO) { setCatalog(window.DEMO_CATALOG || { products: [] }); render(); return; }
-    const cached = load("pk_catalog", null);
+    const cached = load("pk_catalog", null), lg = S.lang; // faqat tanlangan til tarjimasi yuklanadi (katalog 3 baravar yengil)
     if (cached && !S.products.length) { setCatalog(cached); render(); }
     else if (!S.products.length) app.innerHTML = `<div class="skel"><div class="sk sk-search"></div><div class="sk sk-ban"></div><div class="sk-row">${"<div class='sk sk-chip'></div>".repeat(4)}</div><div class="sk-grid">${"<div class='sk-card'><div class='sk sk-img'></div><div class='sk sk-t'></div><div class='sk sk-t s'></div><div class='sk sk-p'></div></div>".repeat(4)}</div></div>`;
     try {
@@ -518,14 +518,16 @@
       if (CFG.CATALOG_URL) {
         try {
           const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
-          const r0 = await fetch(CFG.CATALOG_URL + (fresh ? "?fresh=1&t=" + Date.now() : ""), { signal: ctl.signal });
+          const r0 = await fetch(CFG.CATALOG_URL + "?l=" + lg + (cached && cached.v && cached.l === lg ? "&v=" + cached.v : "") + (fresh ? "&fresh=1&t=" + Date.now() : ""), { signal: ctl.signal });
           clearTimeout(tm); data = await r0.json(); if (!data.ok) data = null;
         } catch (e) { data = null; }
       }
       if (!data) { const r = await fetch(CFG.API_URL + "?action=catalog&t=" + Date.now()); data = await r.json(); }
       if (!data.ok) throw new Error(data.error || "katalog");
+      if (data.same) data = cached; // serverda o'zgarish yo'q
+      if (S.lang !== lg) return fetchCatalog(); // yuklanayotganda til almashtirildi
       // Katalog o'zgarmagan bo'lsa ekran qayta chizilmaydi (ilova ochilganda «qaltirash» shundan edi)
-      const same = !fresh && cached && S.products.length && JSON.stringify(cached) === JSON.stringify(data);
+      const same = !fresh && cached && S.products.length && (data === cached || JSON.stringify(cached) === JSON.stringify(data));
       if (!same) { save("pk_catalog", data); setCatalog(data); render(); }
       if (S.sheetId) { if (!same) openSheet(S.sheetId); }
       else if (!fetchCatalog._dl) { fetchCatalog._dl = 1; const qs = new URLSearchParams(location.search);
@@ -2570,7 +2572,7 @@
     if (IN_TG) { /^https:\/\/t\.me\//.test(url) && tg.openTelegramLink ? tg.openTelegramLink(url) : tg.openLink(url); }
     else window.open(url, "_blank");
   }
-  function setLang(l) { S.lang = l; save("pk_lang", l); haptic(); render(); if (S.sheetId) openSheet(S.sheetId, true); toast(t("lang_changed")); }
+  function setLang(l) { S.lang = l; save("pk_lang", l); if (l !== "uz" && !DEMO && !Object.keys(S.tr[l] || {}).length) fetchCatalog(); haptic(); render(); if (S.sheetId) openSheet(S.sheetId, true); toast(t("lang_changed")); }
   function setTheme(th) { S.theme = th === themeAuto() ? null : { th: th, s: thSlot() }; save("pk_theme2", S.theme); haptic(); applyTheme(); render(); }
 
   document.addEventListener("change", (e) => { const x = e.target; if (S.as && x && x.dataset && (x.dataset.as || x.dataset.tun)) asAuto(); });
