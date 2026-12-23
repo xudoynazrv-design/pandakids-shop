@@ -3,7 +3,7 @@
   const CFG = window.SHOP_CONFIG || {};
   const tg = window.Telegram && window.Telegram.WebApp;
   const IN_TG = !!(tg && tg.initData);
-  const APP_V = 106;
+  const APP_V = 107;
   const DEMO = !CFG.API_URL;
   const $ = (s) => document.querySelector(s);
   const app = $("#app");
@@ -46,6 +46,8 @@
     thanks: ["Rahmat!", "Спасибо!", "Thank you!"], accepted: ["Buyurtmangiz qabul qilindi", "Ваш заказ принят", "Your order has been received"],
     op_call: ["Operatorimiz tez orada siz bilan bog‘lanadi.", "Наш оператор скоро свяжется с вами.", "Our operator will contact you soon."],
     to_home: ["Bosh sahifaga", "На главную", "Home"], my_orders: ["Buyurtmalarim", "Мои заказы", "My orders"],
+    nt_h: ["Bildirishnomalar", "Уведомления", "Notifications"], nt_empty: ["Hozircha bildirishnoma yo‘q. Buyurtma holati va yangiliklar shu yerda chiqadi.", "Пока нет уведомлений. Здесь появятся статус заказа и новости.", "No notifications yet. Order updates and news will appear here."],
+    nt_new: ["yangi", "новое", "new"], nt_open: ["Ochish", "Открыть", "Open"], nt_order: ["Buyurtmani ko‘rish", "Посмотреть заказ", "View order"], nt_prod: ["Mahsulotni ko‘rish", "Посмотреть товар", "View product"], nt_shop: ["Do‘konni ochish", "Открыть магазин", "Open shop"], nt_cart: ["Savatni ochish", "Открыть корзину", "Open cart"], nt_gone: ["Bu mahsulot hozir do‘konda yo‘q", "Этого товара сейчас нет", "This product is unavailable now"],
     n_home: ["Bosh", "Главная", "Home"], n_cats: ["Bo‘limlar", "Каталог", "Catalog"], n_cart: ["Savat", "Корзина", "Cart"], n_orders: ["Buyurtmalar", "Заказы", "Orders"], n_profile: ["Profil", "Профиль", "Profile"],
     refresh: ["Yangilash", "Обновить", "Refresh"], retry: ["Qayta urinish", "Повторить", "Retry"], loading: ["Yuklanmoqda...", "Загрузка...", "Loading..."],
     open_in_tg: ["Buyurtmalaringizni ko‘rish uchun do‘konni Telegram'dagi bot orqali oching.", "Откройте магазин через бота в Telegram, чтобы увидеть заказы.", "Open the store via the Telegram bot to see your orders."],
@@ -538,6 +540,7 @@
         else if (qs.get("promo")) { S.promo.input = String(qs.get("promo")).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30); go("cart"); toast("🎁 " + S.promo.input); }
         else if (qs.get("go") === "cart") go("cart");
         else if (qs.get("go") === "orders") go("orders");
+        else if (qs.get("go") === "notes") go("notes");
         else if (qs.get("reorder")) { S.pendingReorder = String(qs.get("reorder")); tryReorder(); }
         else if (qs.get("go") === "bday") { go("profile"); setTimeout(() => { const x = $("#bd-box"); if (x) x.scrollIntoView({ block: "center", behavior: "smooth" }); }, 600); }
         else if (qs.get("age") && AGES.includes(qs.get("age"))) { S.age = qs.get("age"); go("age"); }
@@ -649,7 +652,29 @@
     return `<button class="tile rnd" data-cat="${esc(c.name)}"><span class="ti">${c.img ? `<img src="${esc(imgUrl(c.img, 300))}" alt="" loading="lazy">` : emo(c.name)}</span><b>${esc(tx(c.name))}</b>${n ? `<small>${n} ${t("pcs")}</small>` : ""}</button>`;
   }
   function header(title, extra) {
-    return `<div class="top">${IN_TG ? "" : `<button class="back" data-back>←</button>`}<h1>${title}</h1>${extra || ""}</div>`;
+    return `<div class="top">${IN_TG ? "" : `<button class="back" data-back>←</button>`}<h1>${title}</h1>${extra || ""}${S.view === "notes" ? "" : bellHtml()}</div>`;
+  }
+  // ---------- 🔔 Bildirishnomalar ----------
+  const notesOf = () => (S.me && Array.isArray(S.me.notes) ? S.me.notes : []);
+  const notesNew = () => notesOf().filter((x) => x.ts > ((S.me && S.me.nread) || 0)).length;
+  const bellIn = (n) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}`;
+  function bellHtml(cls) { return IN_TG ? `<button class="bell ${cls || ""}" data-go="notes" aria-label="${esc(t("nt_h"))}">${bellIn(notesNew())}</button>` : ""; }
+  function bellSync() { document.querySelectorAll(".bell").forEach((b) => { b.innerHTML = bellIn(notesNew()); }); }
+  /** Sahifa ochilganda o'qilgan deb belgilash; «yangi» belgisi shu ochilishda ko'rinib turadi (S.nSeen). */
+  function notesSeen() {
+    const top = notesOf()[0];
+    if (!top || top.ts <= (S.me.nread || 0)) return;
+    S.me.nread = top.ts; save("pk_me", S.me);
+    api({ action: "notes_read", ts: top.ts }, true).catch(() => {});
+  }
+  const noteDate = (ts) => { const d = new Date(ts), z = (n) => String(n).padStart(2, "0"), hm = z(d.getHours()) + ":" + z(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? hm : `${z(d.getDate())}.${z(d.getMonth() + 1)} · ${hm}`; };
+  function viewNotes() {
+    const l = notesOf(), IC = { buyurtma: "🧾", keldi: "🎉", umumiy: "📣", xabar: "💬", eslatma: "⏰", sovga: "🎁" };
+    const btn = (x) => x.b || (x.u === "orders" ? t("nt_order") : x.u === "cart" ? t("nt_cart") : x.u === "shop" ? t("nt_shop") : /^p:/.test(x.u) ? t("nt_prod") : t("nt_open"));
+    return header("🔔 " + t("nt_h")) + `<div class="sec nts" style="padding-top:8px">${l.length ? l.map((x, i) => `<div class="nt ${x.ts > (S.nSeen || 0) ? "new" : ""}">
+      <span class="nt-i">${IC[x.k] || "🔔"}</span><div class="nt-m"><small>${noteDate(x.ts)}${x.ts > (S.nSeen || 0) ? ` <em>${t("nt_new")}</em>` : ""}</small>
+      ${x.im ? `<img src="${esc(imgUrl(x.im, 800))}" alt="" loading="lazy">` : ""}<p>${esc(x.t).replace(/\n/g, "<br>")}</p>${x.u ? `<button class="c-btn" data-note="${i}">${esc(btn(x))} ›</button>` : ""}</div></div>`).join("")
+      : S.meLoading || (IN_TG && !S.me && !S.meError) ? `<div class="empty">${t("loading")}</div>` : `<div class="empty"><div class="big">🔔</div>${esc(S.meError || t("nt_empty"))}</div>`}</div>`;
   }
 
   // ---------- Banner karuseli (har 5 soniyada aylanadi, cheksiz: oxiridan keyin yana 1-banner) ----------
@@ -797,7 +822,7 @@
     const th = themeNow();
     return `<div class="hero">
       <div class="hero-top"><img src="logo.png" alt="Panda Kids"><div class="hero-t"><div class="hero-hi">${hi}</div><div class="hero-name">${esc(CFG.SHOP_NAME || "Panda Kids")} ${t("shop")}</div></div>
-        <div class="hero-btns"><button class="hb" data-lang-next>🌐 ${LANGS[LI()][2]}</button><button class="hb" data-theme-next>${th === "night" ? "🌙" : "☀️"}</button></div></div>
+        <div class="hero-btns"><button class="hb" data-lang-next>🌐 ${LANGS[LI()][2]}</button><button class="hb" data-theme-next>${th === "night" ? "🌙" : "☀️"}</button>${bellHtml("hb")}</div></div>
       <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="${esc(t("search_ph"))}" value="${esc(S.q)}" autocomplete="off">${S.settings.imgs && IN_TG ? `<span class="cam">📷<input type="file" id="img-q" accept="image/*" hidden></span>` : ""}</label>
     </div>`;
@@ -1546,14 +1571,17 @@
     try {
       const res = await api({ action: "me" });
       const wasAdmin = isTeam();
+      if (S.me && S.me.nread > (res.nread || 0) && notesOf().length) res.nread = S.me.nread; // hozirgina o'qilgani serverga hali yetmagan
+      if (!S.me) S.nSeen = res.nread || 0;
       S.me = res; S.meFresh = true; save("pk_me", res); fxPtr();
       if (Array.isArray(res.waits)) S.waits = res.waits;
       if (res.phone && !S.form.phone) { S.form.phone = res.phone; saveForm(); }
       if (res.admin && !S.costs) loadCosts();
-      if ((!!res.admin || !!res.staff) !== wasAdmin) { render(); S.meLoading = false; return; }
+      if ((!!res.admin || !!res.staff) !== wasAdmin) { S.meLoading = false; render(); if (S.view === "notes") notesSeen(); return; }
     } catch (e) { if (!S.me) S.meError = e.message || "Error"; }
     S.meLoading = false;
-    if (["orders", "profile", "ref", "checkout"].includes(S.view)) render();
+    if (["orders", "profile", "ref", "checkout", "notes"].includes(S.view)) render(); else bellSync();
+    if (S.view === "notes") notesSeen();
     maybeAsk();
     maybeSub();
     tryReorder();
@@ -1805,7 +1833,7 @@
         <small>📞 ${esc(x.phone || "—")}${x.bday ? " · 🎂 " + esc(bd(x.bday)) : ""}${x.kid ? " · 👶 " + esc(x.kid) : ""}</small>
         <small>➕ ${esc(x.joined || "—")} · 👁 ${esc(x.last || "—")}${x.visits ? " · " + x.visits + " marta" : ""}${x.src ? " · " + esc(x.src) : ""}</small>
         ${x.n ? `<small>🧾 ${x.n} ta buyurtma · ${money(x.paid)}</small>` : ""}</div>
-        <div class="ap-btns">${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : `<button class="c-btn" data-dm="${esc(x.id)}" data-dmn="${esc(x.name)}" data-dmno="${esc("")}">✉️ ${t("dm_btn")}</button>`}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
+        <div class="ap-btns">${x.id ? `<button class="c-btn" data-note-to="${esc(x.id)}" data-note-n="${esc(x.name || x.username)}">🔔</button>` : ""}${x.phone ? `<a class="c-btn" href="tel:${esc(x.phone.replace(/[^+\d]/g, ""))}">📞</a>` : ""}${/^@\w+/.test(x.username) ? `<a class="c-btn" href="https://t.me/${esc(x.username.slice(1))}" data-tg>✍️</a>` : `<button class="c-btn" data-dm="${esc(x.id)}" data-dmn="${esc(x.name)}" data-dmno="${esc("")}">✉️ ${t("dm_btn")}</button>`}</div></div>`).join("") || `<div class="empty">${t("nothing")}</div>`}</div>`;
   }
   function viewAdmSearch() {
     const head = header(t("adm_srch"), `<button class="link" data-xreload="search">${t("refresh")}</button>`) +
@@ -2019,15 +2047,15 @@
     const j = b.job, run = j && !j.done;
     return head + `<div class="sec" style="padding-top:4px">
       ${run ? `<div class="infobox">📣 Yuborilmoqda: ${j.pos}/${j.total} · ✅ ${j.sent}${j.blocked ? " · 🚫 " + j.blocked : ""}<br><small>«${esc(j.text)}…»</small><br><button class="c-btn red" data-bc-cancel style="margin-top:6px">To‘xtatish</button></div>` : ""}
-      <div class="hint" style="margin-bottom:10px">Xabar bot orqali yuboriladi (daqiqasiga ~1300 kishi). Botni bloklaganlar keyingi safar o‘tkazib yuboriladi. Avval «O‘zimga sinab ko‘rish» tugmasini bosing.</div>
-      <div class="f"><label>Kimga</label><div class="seg">${Object.keys(A).map((k) => `<button data-bc-aud="${k}" class="${f.aud === k ? "on" : ""}">${A[k]} (${b.counts[k]})</button>`).join("")}</div></div>
+      <div class="hint" style="margin-bottom:10px">Xabar bot orqali yuboriladi (daqiqasiga ~1300 kishi). Botni bloklaganlar keyingi safar o‘tkazib yuboriladi. Avval «O‘zimga sinab ko‘rish» tugmasini bosing.<br>🔔 Xabar ilovadagi qo‘ng‘iroqchada ham chiqadi. 3 soat ichida kirmaganlarga bot bir marta eslatadi.</div>
+      <div class="f"><label>Kimga</label>${f.to ? `<div class="ap-row"><div class="ap-pic">👤</div><div class="ap-mid"><b>${esc(f.toName || f.to)}</b><small>faqat shu odamga</small></div><button class="c-btn" data-bc-all>✕ Hammaga</button></div>` : `<div class="seg">${Object.keys(A).map((k) => `<button data-bc-aud="${k}" class="${f.aud === k ? "on" : ""}">${A[k]} (${b.counts[k]})</button>`).join("")}</div>`}</div>
       <div class="f"><label>Matn</label><textarea id="bc-text" rows="6" placeholder="Masalan: Yangi kalyaskalar keldi! 🎉">${esc(f.text)}</textarea></div>
       <div class="f"><label>Rasm (ixtiyoriy)</label><div class="phs">${f.image ? `<div class="ph wide"><img src="${esc(f.image)}" alt=""><button class="c-btn red" data-bc-noimg>✕</button></div>` : ""}<label class="ph add-ph">📷<input type="file" accept="image/*" id="bc-file" hidden></label></div></div>
       <div class="f"><label>Tugma</label><div class="seg"><button data-bc-btn="shop" class="${f.btn === "shop" ? "on" : ""}">🛍 Do‘kon</button><button data-bc-btn="url" class="${f.btn === "url" ? "on" : ""}">🔗 Havola</button><button data-bc-btn="" class="${!f.btn ? "on" : ""}">Yo‘q</button></div></div>
       ${f.btn ? `<div class="f">${ival("bcf.btnText", f.btnText, `placeholder="${f.btn === "shop" ? "🛍 Do‘konni ochish" : "Tugma matni"}"`)}</div>` : ""}
       ${f.btn === "url" ? `<div class="f">${ival("bcf.url", f.url, 'placeholder="https://..." inputmode="url"')}</div>` : ""}
       <div class="c-btns"><button class="c-btn" data-bc-test ${S.saving ? "disabled" : ""}>👀 O‘zimga sinab ko‘rish</button></div>
-      <button class="add big-btn" data-bc-send ${S.saving || run ? "disabled" : ""}>${"📣 " + b.counts[f.aud] + " kishiga yuborish"}</button>
+      <button class="add big-btn" data-bc-send ${S.saving || (run && !f.to) ? "disabled" : ""}>${f.to ? "🔔 Yuborish" : "📣 " + b.counts[f.aud] + " kishiga yuborish"}</button>
       ${(b.hist || []).length ? `<div class="lbl" style="margin-top:14px">Oxirgi xabarlar</div>${b.hist.map((x) => `<div class="ap-row"><div class="ap-pic">📣</div><div class="ap-mid"><b>${esc(x.text)}</b><small>${esc(String(x.at || "").slice(0, 10))} · ${A[x.aud] || ""} · ✅ ${x.sent}/${x.total}${x.blocked ? " · 🚫 " + x.blocked : ""}${x.cancelled ? " · to‘xtatilgan" : ""}</small></div></div>`).join("")}` : ""}</div>`;
   }
   // ---------- v28: kassa importi, rasmsiz mahsulotlar ----------
@@ -2287,7 +2315,7 @@
   }
 
   // ---------- Chizish ----------
-  const VIEWS = { plist: viewPlist, gift: viewGift, admgrp: viewAdmGrp, admtanlov: viewAdmTanlov, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
+  const VIEWS = { notes: viewNotes, plist: viewPlist, gift: viewGift, admgrp: viewAdmGrp, admtanlov: viewAdmTanlov, admpack: viewAdmPack, admscan: viewAdmScan, admprofit: viewAdmProfit, admqr: viewAdmQr, admzf: viewAdmZf, admnp: viewAdmNp, admbday: viewAdmBday, admearn: viewAdmEarn, admcontest: viewAdmContest, admbc: viewAdmBc, admusers: viewAdmUsers, admbackup: viewAdmBackup, admclients: viewAdmClients, admtpl: viewAdmTpl, ref: viewRef, admpromos: viewAdmPromos, promoedit: viewPromoEdit, admreport: viewAdmReport, admsearch: viewAdmSearch, admpeople: viewAdmPeople, admbts: viewAdmBts, admref: viewAdmRef, admin: viewAdmin, admprods: viewAdmProds, admcats: viewAdmCats, admbanners: viewAdmBanners, admguide: viewAdmGuide, age: viewAge, favs: viewFavs, admorders: viewAdmOrders, admsettings: viewAdmSettings, home: viewHome, cats: viewCats, cat: viewCat, cart: viewCart, checkout: viewCheckout, orders: viewOrders, profile: viewProfile, help: viewHelp, edit: viewEdit, catedit: viewCatEdit, banner: viewBannerEdit, done: viewDone };
   function render() {
     const v = S.view;
     root.lang = S.lang;
@@ -2369,8 +2397,10 @@
     if (v === "home") S.hist = [];
     else if (!noHist && S.view !== v && S.view !== "done") S.hist.push(S.view);
     if (S.hist.length > 20) S.hist.shift();
+    if (v === "notes") S.nSeen = (S.me && S.me.nread) || 0;
     S.view = v; closeSheet(); safeRender(); window.scrollTo(0, 0);
     if (v === "orders" || v === "profile") loadMe(v === "orders");
+    if (v === "notes") { notesSeen(); loadMe(true); }
     if ((v === "admorders" || v === "admpack") && !(S.ao && S.ao.list)) loadAdm("orders");
     if (v === "admpack") S.pack = null;
     if (v === "admprofit") loadX("profit", "profit", false, { days: S.pfd || 30 });
@@ -2599,6 +2629,14 @@
     if (d.dec) { e.stopPropagation(); setQty(d.dec, (S.cart[d.dec] || 0) - 1); return; }
     if (d.nav) { haptic(); go(d.nav); if (d.nav === "admin" && !(S.ao && S.ao.list)) loadAdm("orders", true); return; }
     if (d.back !== undefined) { goBack(); return; }
+    if (d.note !== undefined) {
+      const x = notesOf()[Number(d.note)], u = x ? x.u : ""; haptic();
+      if (/^https:\/\//.test(u)) openLink(u);
+      else if (/^p:/.test(u)) { if (byId(u.slice(2))) openSheet(u.slice(2)); else toast(t("nt_gone")); }
+      else if (u) go(u === "shop" ? "home" : u);
+      return;
+    }
+    if (d.noteTo) { S.bcf = { text: "", aud: "all", btn: "", btnText: "", url: "", image: "", to: d.noteTo, toName: d.noteN || "" }; go("admbc"); return; }
     if (d.link) { openLink(d.link); return; }
     if (d.langNext !== undefined) { setLang(LANGS[(LI() + 1) % LANGS.length][0]); return; }
     if (d.lang) { setLang(d.lang); return; }
@@ -2759,11 +2797,18 @@
     if (d.contestFinish !== undefined) { if (!confirm("Tanlov yakunlanadi va top-3 ga tabrik xabari yuboriladi. Davom etasizmi?")) return; xAct("contest", { op: "contest_finish" }, "🏁 Yakunlandi"); return; }
     if (d.bcAud) { S.bcf.aud = d.bcAud; render(); return; }
     if (d.bcBtn !== undefined) { S.bcf.btn = d.bcBtn; render(); return; }
+    if (d.bcAll !== undefined) { S.bcf.to = ""; S.bcf.toName = ""; S.bcf.btn = "shop"; render(); return; }
     if (d.bcNoimg !== undefined) { S.bcf.image = ""; render(); return; }
     if (d.bcTest !== undefined) { xAct("", Object.assign({ op: "bc_test" }, S.bcf), "✅ Sizga yuborildi — botni tekshiring"); return; }
     if (d.bcSend !== undefined) {
       const n = S.X.bc.counts[S.bcf.aud];
       if (!S.bcf.text.trim() && !S.bcf.image) return toast("Xabar matnini yozing");
+      if (S.bcf.to) { // bitta odamga
+        if (S.saving) return;
+        S.saving = true; render();
+        api(Object.assign({ action: "admin", op: "bc_one" }, S.bcf)).then((r) => { S.X.bc = r; S.bcf = null; toast(r.warn || "✅ Yuborildi"); haptic("medium"); }).catch((er) => toast(er.message)).finally(() => { S.saving = false; render(); });
+        return;
+      }
       if (!confirm(n + " kishiga xabar yuboriladi. Ishonchingiz komilmi?")) return;
       xAct("bc", Object.assign({ op: "bc_start" }, S.bcf), "📣 Yuborish boshlandi").then(() => { if (S.X.bc && S.X.bc.job && !S.X.bc.job.done) S.bcf = null; });
       return;
