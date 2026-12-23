@@ -3,7 +3,7 @@
   const CFG = window.SHOP_CONFIG || {};
   const tg = window.Telegram && window.Telegram.WebApp;
   const IN_TG = !!(tg && tg.initData);
-  const APP_V = 107;
+  const APP_V = 108;
   const DEMO = !CFG.API_URL;
   const $ = (s) => document.querySelector(s);
   const app = $("#app");
@@ -1148,10 +1148,10 @@
   // ---------- 📸 Rasm tanlovi sozlamalari ----------
   const TV_SET = [
     ["📸 Asosiy", "Yoqing, mavzu va muddatni kiriting. E'lon, tasdiqlash va kanalga chiqarish: «Yangi postlar» guruhida /tanlov. Rasmlar ovozdan 15 daqiqa oldin o'zi chiqadi.", ["tanlov_faol", "tanlov_mavzu", "tanlov_boshi", "tanlov_ovoz", "tanlov_oxiri"]],
-    ["🎁 Sovg'alar", "Yakunda g'oliblar kanalda e'lon qilinadi, har biriga botdan tabrik boradi.", ["tanlov_sovga1", "tanlov_sovga2", "tanlov_sovga3", "tanlov_tabrik"]],
+    ["🎁 Sovg'alar", "Yakunda bot TOP-5 ni sizga ko'rsatadi, siz tasdiqlagach g'oliblar kanalda e'lon qilinadi.", ["tanlov_sovga1", "tanlov_sovga2", "tanlov_sovga3", "tanlov_tabrik"]],
     ["📝 Ro'yxat", "Botda: ismi (noyob tanlov nomi) → farzand ismi → rasm → telefon. Har ariza admin tasdig'idan o'tadi.", ["tanlov_obuna", "tanlov_yopish", "tanlov_limit", "tanlov_ariza", "tanlov_shartlar"]],
     ["❤️ Ovoz va ball", "Ball = obunachilar ❤️ si + guruhga odam qo'shgani uchun ❤️. Kanaldan yoki guruhdan chiqib ketganlar ayiriladi.", ["tanlov_ovoz_soni", "tanlov_qoshish", "tanlov_guruh"]],
-    ["📊 Xabarlar", "Kunlik TOP-3 va ishtirokchiga yangiliklar (yangi ❤️, o'rni, TOP-3 ga kirdi/tushdi).", ["tanlov_top", "tanlov_top_soat", "tanlov_xabar"]],
+    ["📊 Xabarlar", "Kunlik TOP-3 va ishtirokchiga yangiliklar (yangi ❤️, o'rni, TOP-3 ga kirdi/tushdi).", ["tanlov_top", "tanlov_top_soat", "tanlov_xabar", "tanlov_joy_post", "tanlov_24", "tanlov_chegirma"]],
     ["🛡 Nakrutka", "Shubha sezilsa (tez ko'p ovoz, qo'shilganlar chiqib ketishi) — adminga dalillar bilan xabar yoki avtomatik chetlatish.", ["tanlov_shubha", "tanlov_chetlatish"]],
   ];
   function viewAdmTanlov() {
@@ -1161,7 +1161,7 @@
     if (a.err) return head + `<div class="empty"><div class="big">⚠️</div>${esc(a.err)}</div>`;
     if (!a.list) return head;
     const by = {}; a.list.forEach((x) => { by[x.key] = x; });
-    const DEF = { tanlov_faol: "yo'q", tanlov_mavzu: "Eng shirin tabassum", tanlov_obuna: "ha", tanlov_yopish: "3", tanlov_limit: "50", tanlov_ariza: "1", tanlov_ovoz_soni: "0", tanlov_qoshish: "3", tanlov_guruh: "@PandaKids01", tanlov_top: "kanal", tanlov_top_soat: "20", tanlov_xabar: "30", tanlov_shubha: "40", tanlov_chetlatish: "yo'q" };
+    const DEF = { tanlov_faol: "yo'q", tanlov_mavzu: "Eng shirin tabassum", tanlov_obuna: "ha", tanlov_yopish: "3", tanlov_limit: "50", tanlov_ariza: "1", tanlov_ovoz_soni: "0", tanlov_qoshish: "3", tanlov_guruh: "@PandaKids01", tanlov_top: "kanal", tanlov_top_soat: "20", tanlov_xabar: "30", tanlov_shubha: "40", tanlov_chegirma: "5", tanlov_joy_post: "ha", tanlov_24: "ha", tanlov_chetlatish: "yo'q" };
     const val = (k) => (k in a.values ? a.values[k] : (by[k] || {}).value) || DEF[k] || "";
     const long = (k) => k === "tanlov_tabrik" || k === "tanlov_shartlar";
     const field = (k) => {
